@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F3EBD9">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="icon" href="icons/icon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>多巴胺脑力锻炼营</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{margin:0;font-family:'Nunito','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+       color:#2A2440;background:#F3EBD9;overflow:hidden;}
+  :root{--purple:#9B5DE5;--pink:#FF6B9D;--teal:#4ECDC4;--yellow:#FFC93C;--blue:#5B8DEF;--orange:#FF9F1C;--green:#6BCB77;--text:#2A2440;--text2:#6B6480;}
+  .blob{position:fixed;border-radius:50%;z-index:0;pointer-events:none;}
+  .b1{width:46vmin;height:46vmin;background:radial-gradient(circle at 30% 30%,#FFE08A,#FF9F1C);top:-14vmin;left:-12vmin;opacity:.35;}
+  .b2{width:42vmin;height:42vmin;background:radial-gradient(circle at 30% 30%,#A7F3E4,#4ECDC4);bottom:-14vmin;right:-12vmin;opacity:.32;}
+  .b3{width:34vmin;height:34vmin;background:radial-gradient(circle at 30% 30%,#FFC2DB,#FF6B9D);top:38%;right:-16vmin;opacity:.28;}
+
+  .screen{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:flex-start;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:calc(env(safe-area-inset-top,0px) + 14px) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 22px) calc(env(safe-area-inset-left,0px) + 16px);}
+  .screen.active{display:flex;animation:in .35s ease;}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .wrap{width:100%;max-width:720px;display:flex;flex-direction:column;gap:16px;margin:0 auto;}
+
+  .hero{text-align:center;}
+  .hero .logo{font-size:clamp(46px,12vw,74px);line-height:1;}
+  .hero h1{font-size:clamp(26px,7vw,40px);margin:6px 0 4px;font-weight:900;letter-spacing:.5px;}
+  .hero p{margin:0;color:var(--text2);font-weight:600;font-size:clamp(12px,3.4vw,15px);}
+  .sec-title{font-size:clamp(15px,4vw,18px);font-weight:900;margin:4px 0 -2px;}
+
+  .projects{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .proj-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;background:#fff;border:none;border-radius:20px;padding:14px;
+    box-shadow:0 10px 24px rgba(90,70,140,.12);cursor:pointer;text-align:left;font-family:inherit;transition:transform .15s;color:var(--text);}
+  .proj-card:active{transform:scale(.97);}
+  .proj-card .p-emoji{font-size:30px;line-height:1.1;}
+  .proj-card .p-ico{width:46px;height:46px;border-radius:13px;display:block;margin-bottom:3px;}
+  .proj-card .p-name{font-weight:900;font-size:16px;}
+  .proj-card .p-desc{font-size:12px;color:var(--text2);font-weight:600;line-height:1.35;}
+  .proj-card .p-badge{margin-top:6px;font-size:11px;font-weight:800;color:#6E4FD0;background:#EFEAF9;border-radius:8px;padding:2px 8px;}
+  .proj-card.soon{opacity:.62;}
+  .proj-card.soon .p-badge{color:#8B87A0;background:#F2EFF8;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;}
+  .icon-btn{width:42px;height:42px;border-radius:14px;border:none;background:#fff;box-shadow:0 6px 16px rgba(90,70,140,.14);font-size:22px;color:#6E4FD0;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .top-title{font-weight:900;font-size:18px;}
+
+  .detail-card{background:#fff;border-radius:24px;padding:22px 18px;box-shadow:0 16px 40px rgba(90,70,140,.16);display:flex;flex-direction:column;gap:12px;align-items:center;}
+  .d-emoji{font-size:54px;line-height:1;}
+  .d-ico{width:88px;height:88px;border-radius:22px;box-shadow:0 12px 28px rgba(90,70,140,.18);display:block;}
+  .detail-card h2{margin:0;font-size:24px;font-weight:900;}
+  .d-sub{margin:0 0 6px;color:var(--text2);font-weight:600;font-size:13.5px;text-align:center;line-height:1.5;}
+  .menu-btn{width:100%;border:none;border-radius:16px;padding:15px;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer;background:#F2EFF8;color:#5b4a86;}
+  .menu-btn.primary{background:linear-gradient(135deg,#9B5DE5,#FF6B9D);color:#fff;box-shadow:0 10px 24px rgba(155,93,229,.3);}
+
+  .size-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .size-card{background:#fff;border:2px solid transparent;border-radius:18px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;box-shadow:0 10px 24px rgba(90,70,140,.12);color:var(--text);}
+  .size-card.on{border-color:#9B5DE5;box-shadow:0 12px 28px rgba(155,93,229,.25);}
+  .size-card .sz{font-size:22px;font-weight:900;}
+  .size-card .sd{font-size:13px;font-weight:800;color:#6E4FD0;}
+  .size-card .sx{font-size:11px;color:var(--text2);font-weight:600;}
+  .size-card.small{padding:12px;}
+  .start-btn{width:100%;border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:900;font-family:inherit;color:#fff;background:linear-gradient(135deg,#4ECDC4,#5B8DEF);box-shadow:0 12px 26px rgba(91,141,239,.3);cursor:pointer;}
+
+  .play-wrap{align-items:center;}
+  .topbar .mid{display:flex;flex-direction:column;align-items:center;gap:1px;}
+  .topbar .tm{font-size:22px;font-weight:900;letter-spacing:.5px;}
+  .topbar .lv{font-size:12px;color:var(--text2);font-weight:700;}
+  .topbar .room{font-size:10.5px;color:#9A96B0;font-weight:700;min-height:12px;}
+  .board-wrap{width:min(92vw,58vh,520px);}
+  .board{--n:3;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);
+    gap:clamp(6px,1.6vw,12px);background:#EAE3F6;border-radius:22px;padding:clamp(8px,2.2vw,14px);box-shadow:0 16px 40px rgba(90,70,140,.16);}
+  .cell{display:flex;align-items:center;justify-content:center;border-radius:14px;font-weight:900;color:#fff;user-select:none;}
+  .cell.blank{background:#DAD2EE;}
+  .cell.tile{cursor:pointer;box-shadow:inset 0 -4px rgba(0,0,0,.12),0 4px 10px rgba(90,70,140,.14);transition:transform .08s;}
+  .cell.tile:active{transform:scale(.96);}
+  .board[data-n="3"] .cell.tile{font-size:clamp(30px,12vmin,70px);}
+  .board[data-n="4"] .cell.tile{font-size:clamp(20px,8vmin,46px);}
+  .hud{width:min(92vw,58vh,520px);display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--text2);font-size:13px;}
+  .hud b{color:var(--text);font-size:16px;}
+
+  .pk-card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 16px 40px rgba(90,70,140,.16);display:flex;flex-direction:column;gap:10px;}
+  .lab{font-size:13px;font-weight:800;color:var(--text2);}
+  .nickrow,.joinrow{display:flex;gap:8px;}
+  .nickrow input,.joinrow input{flex:1;border:1px solid #E7E2F2;border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;color:var(--text);min-width:0;}
+  .nickrow button{border:none;border-radius:12px;padding:0 14px;background:#EFEAF9;color:#6E4FD0;font-weight:800;font-family:inherit;font-size:13px;cursor:pointer;}
+  .joinrow button{border:none;border-radius:12px;padding:0 16px;background:#6E4FD0;color:#fff;font-weight:800;font-family:inherit;font-size:14px;cursor:pointer;}
+  .or{text-align:center;color:#9A96B0;font-weight:700;font-size:12px;margin:2px 0;}
+  .tiny{font-size:11px;color:#9A96B0;text-align:center;margin:0;line-height:1.5;}
+
+  .tut-card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 16px 40px rgba(90,70,140,.16);display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .tut-mini{width:min(52vw,220px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;background:#EAE3F6;border-radius:16px;padding:10px;}
+  .tut-mini .c{border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:clamp(20px,6vw,34px);}
+  .tut-mini .c.blank{background:#DAD2EE;}
+  .tut-mini .c.hl{outline:4px solid #FFC93C;outline-offset:2px;animation:pulse 1s infinite;}
+  .tut-mini .c.dim{opacity:.45;}
+  @keyframes pulse{0%,100%{outline-color:#FFC93C;}50%{outline-color:#FF6B9D;}}
+  .tut-card h2{margin:0;font-size:20px;font-weight:900;}
+  .tut-card p{margin:0;color:var(--text2);font-weight:600;font-size:14px;text-align:center;line-height:1.6;}
+  .tut-dots{display:flex;gap:6px;}
+  .tut-dots i{width:8px;height:8px;border-radius:50%;background:#DAD2EE;display:block;}
+  .tut-dots i.on{background:#9B5DE5;}
+  .tut-btns{display:flex;gap:10px;width:100%;}
+  .tut-btns button{flex:1;border:none;border-radius:14px;padding:13px;font-weight:900;font-family:inherit;font-size:15px;background:#F2EFF8;color:#5b4a86;cursor:pointer;}
+  .tut-btns button.primary{background:linear-gradient(135deg,#9B5DE5,#FF6B9D);color:#fff;}
+
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(30,20,60,.45);padding:18px;}
+  .overlay.on{display:flex;}
+  .win-card{background:#fff;border-radius:24px;padding:24px 20px;width:min(92vw,380px);box-shadow:0 24px 60px rgba(90,70,140,.3);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
+  .win-card .we{font-size:52px;line-height:1;}
+  .win-card h2{margin:0;font-size:24px;font-weight:900;}
+  .win-card .ws{color:var(--text2);font-weight:700;font-size:14px;line-height:1.5;}
+  .win-card .wstats{display:flex;gap:20px;font-weight:800;color:var(--text);font-size:15px;}
+  .codebox{width:100%;border:1px dashed #C9BFF0;border-radius:12px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#FAF8FF;color:#4A4066;word-break:break-all;}
+  .win-btns{display:flex;gap:10px;width:100%;flex-wrap:wrap;}
+  .win-btns button{flex:1;min-width:120px;border:none;border-radius:14px;padding:13px;font-weight:900;font-family:inherit;font-size:15px;cursor:pointer;background:#F2EFF8;color:#5b4a86;}
+  .win-btns button.primary{background:linear-gradient(135deg,#9B5DE5,#FF6B9D);color:#fff;}
+
+  .size-grid.three{grid-template-columns:repeat(3,1fr);}
+  .mem-board-wrap{width:min(92vw,58vh,520px);}
+  .mem-board{width:100%;display:grid;grid-template-columns:repeat(var(--mc,3),1fr);gap:clamp(8px,2vw,14px);}
+  .mcard{aspect-ratio:1;border:none;background:none;padding:0;cursor:pointer;perspective:900px;transition:transform .12s;}
+  .mcard:active{transform:scale(.97);}
+  .mcard .mi{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.75,.25,1.05);will-change:transform;}
+  .mcard.flipped .mi{transform:rotateY(180deg);}
+  .mface{position:absolute;inset:0;border-radius:16px;display:flex;align-items:center;justify-content:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 6px 14px rgba(90,70,140,.14);}
+  .mface.back{background:linear-gradient(135deg,#8E6BE0,#E0568A);}
+  .mface.back::after{content:'?';color:rgba(255,255,255,.95);font-weight:900;font-size:clamp(18px,7vw,42px);}
+  .mface.front{transform:rotateY(180deg);background:#fff;box-shadow:inset 0 -4px rgba(0,0,0,.08),0 6px 14px rgba(90,70,140,.16);}
+  .mface.front svg{width:58%;height:58%;}
+  .mcard.matched{opacity:.92;animation:matchPop .35s ease;}
+  .mcard.matched .mface.front{box-shadow:inset 0 0 0 4px rgba(255,255,255,.65),0 6px 16px rgba(90,70,140,.18);}
+  @keyframes matchPop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .mtut-mini{width:min(52vw,240px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#EAE3F6;border-radius:16px;padding:10px;}
+  .mtut-mini .mc{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:clamp(18px,5vw,30px);}
+  .mtut-mini .mc.back{background:linear-gradient(135deg,#8E6BE0,#E0568A);}
+  .mtut-mini .mc.back::after{content:'?';}
+  .mtut-mini .mc.face svg{width:58%;height:58%;}
+  .mtut-mini .mc.hl{outline:4px solid #FFC93C;outline-offset:2px;animation:pulse 1s infinite;}
+  .mtut-mini .mc.dim{opacity:.4;}
+  .link-board-wrap{width:min(92vw,56vh,520px);}
+  .link-board{width:100%;display:grid;grid-template-columns:repeat(var(--lc,6),1fr);gap:clamp(4px,1.2vw,8px);background:#EAE3F6;border-radius:20px;padding:clamp(6px,1.6vw,10px);box-shadow:0 16px 40px rgba(90,70,140,.16);}
+  .lcell{aspect-ratio:1;border-radius:10px;}
+  .lcell.empty{background:rgba(255,255,255,.22);}
+  .ltile{width:100%;height:100%;border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 -3px rgba(0,0,0,.12),0 3px 8px rgba(90,70,140,.12);transition:transform .1s,box-shadow .15s;padding:0;}
+  .ltile:active{transform:scale(.94);}
+  .ltile svg{width:64%;height:64%;}
+  .ltile.sel{box-shadow:0 0 0 4px #FFC93C,0 3px 8px rgba(90,70,140,.18);transform:scale(1.06);}
+  .lcell.removing .ltile{animation:linkOut .22s ease forwards;}
+  @keyframes linkOut{to{transform:scale(.25) rotate(10deg);opacity:0;}}
+  .ltut-mini{width:min(56vw,240px);display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#EAE3F6;border-radius:16px;padding:10px;}
+  .ltut-mini .lc{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;}
+  .ltut-mini .lc.empty{background:rgba(255,255,255,.22);}
+  .ltut-mini .lc svg{width:62%;height:62%;}
+  .ltut-mini .lc.hl{outline:4px solid #FFC93C;outline-offset:1px;}
+  .ltut-mini .lc.dim{opacity:.4;}
+  .sch-board-wrap{width:min(92vw,58vh,520px);}
+  .sch-board{width:100%;display:grid;grid-template-columns:repeat(var(--sn,5),1fr);gap:clamp(6px,1.6vw,10px);background:#EAE3F6;border-radius:20px;padding:clamp(6px,1.6vw,10px);box-shadow:0 16px 40px rgba(90,70,140,.16);}
+  .stile{aspect-ratio:1;border:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(15px,4.6vw,30px);color:#fff;background:#fff;box-shadow:inset 0 -3px rgba(0,0,0,.06),0 3px 8px rgba(90,70,140,.12);cursor:pointer;transition:transform .08s,opacity .2s,background .2s;}
+  .stile:active{transform:scale(.95);}
+  .stile.done{opacity:.42;transform:scale(.95);filter:grayscale(.25) saturate(.6);}
+  .stile.wrong{animation:schShake .3s;}
+  @keyframes schShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .sch-mini{width:min(56vw,240px);display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#EAE3F6;border-radius:16px;padding:10px;}
+  .sch-mini .sc{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(14px,4vw,22px);color:#fff;background:#fff;}
+  .sch-mini .sc.hl{outline:3px solid #FFC93C;outline-offset:1px;box-shadow:0 0 0 3px rgba(255,201,60,.35);transform:scale(1.06);}
+  .sch-mini .sc.dim{opacity:.35;}
+  .fl-stage{width:min(92vw,520px);min-height:clamp(110px,20vh,180px);display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;background:#fff;border-radius:22px;box-shadow:0 14px 34px rgba(90,70,140,.16);font-weight:900;letter-spacing:0;color:#2A2440;font-size:clamp(24px,9vw,50px);padding:10px;white-space:nowrap;overflow:hidden;}
+  .fl-digit{display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;height:1.5em;padding:0 .1em;border-radius:12px;color:#fff;font-weight:900;box-shadow:inset 0 -3px rgba(0,0,0,.12);flex:0 0 auto;}
+  .fl-stage.hide{color:transparent;}
+  .fl-prompt{font-size:14px;color:#8B87A0;font-weight:700;text-align:center;min-height:18px;}
+  .fl-input{display:flex;gap:8px;justify-content:center;min-height:56px;flex-wrap:wrap;}
+  .fl-slot{width:clamp(34px,8.6vw,50px);height:clamp(46px,11vw,62px);border-radius:12px;background:#EFEAF9;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(22px,6.5vw,32px);color:#2A2440;}
+  .fl-slot.filled{background:#fff;box-shadow:0 4px 10px rgba(90,70,140,.14);}
+  .fl-slot.ok{background:#E7F7EE;color:#22894F;}
+  .fl-slot.bad{background:#FDECF1;color:#D6336C;}
+  .fl-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(92vw,340px);}
+  .fl-key{border:none;border-radius:14px;background:#fff;padding:13px 0;font-size:22px;font-weight:900;font-family:inherit;color:#2A2440;box-shadow:0 6px 14px rgba(90,70,140,.12);cursor:pointer;}
+  .fl-key:active{transform:scale(.95);}
+  .fl-key.del{background:#F2EFF8;color:#6E4FD0;font-size:16px;}
+  .fl-mini{width:min(70vw,300px);min-height:96px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:#fff;border-radius:18px;box-shadow:0 8px 20px rgba(90,70,140,.14);font-weight:900;letter-spacing:0;font-size:clamp(18px,5vw,30px);color:#2A2440;padding:10px;}
+  .mg-board-wrap{width:min(92vw,54vh,500px);}
+  .mg-board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:clamp(6px,1.6vw,10px);background:#EAE3F6;border-radius:20px;padding:clamp(8px,2vw,12px);box-shadow:0 16px 40px rgba(90,70,140,.16);}
+  .mg-cell{border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;background:#DED6F0;color:transparent;font-size:clamp(18px,6vw,40px);transition:background .12s;}
+  .mg-cell.on{box-shadow:inset 0 -3px rgba(0,0,0,.10),0 3px 8px rgba(90,70,140,.14);}
+  .mg-cell.pop{animation:mgPop .16s ease;}
+  @keyframes mgPop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .mg-keys{display:flex;gap:10px;justify-content:center;}
+  .mg-key{width:56px;height:44px;border:none;border-radius:12px;background:#fff;box-shadow:0 6px 14px rgba(90,70,140,.14);font-size:20px;font-weight:900;color:#6E4FD0;cursor:pointer;}
+  .mg-key:active{transform:scale(.94);}
+  .mg-mini{width:min(52vw,220px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:6px;background:#EAE3F6;border-radius:16px;padding:8px;}
+  .mg-mini .mc{border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(11px,3.2vw,18px);color:#2A2440;background:#fff;}
+  .mg-mini .mc.empty{background:#DED6F0;}
+  .mg-mini .mc.hl{outline:3px solid #FFC93C;outline-offset:1px;}
+  .iron-list{display:flex;flex-direction:column;gap:8px;}
+  .iron-row{display:flex;align-items:center;gap:8px;background:#F7F4FD;border-radius:12px;padding:8px 10px;}
+  .iron-row .ir-rank{width:18px;text-align:center;font-weight:900;color:#9B5DE5;font-size:12px;}
+  .iron-row .ir-name{flex:1;min-width:0;font-weight:800;font-size:13.5px;color:#2A2440;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .iron-row select{border:1px solid #E7E2F2;border-radius:10px;padding:6px;font-family:inherit;font-weight:800;font-size:12.5px;color:#2A2440;background:#fff;max-width:100px;}
+  .iron-row .ir-badge{font-size:12px;font-weight:800;color:#6E4FD0;background:#EFEAF9;border-radius:8px;padding:5px 9px;white-space:nowrap;}
+  .iron-row input[type=checkbox]{width:18px;height:18px;accent-color:#9B5DE5;flex:0 0 auto;}
+  .iron-hint{font-size:12px;color:#8B87A0;font-weight:700;margin:0 0 6px;}
+  .app-logo{width:clamp(84px,22vw,116px);height:clamp(84px,22vw,116px);border-radius:26px;box-shadow:0 14px 34px rgba(90,70,140,.24);display:block;margin:0 auto;}
+  .modes3{display:grid;grid-template-columns:1fr;gap:10px;}
+  .mode-card2{display:flex;align-items:center;gap:12px;background:#fff;border:none;border-radius:18px;padding:14px;box-shadow:0 10px 24px rgba(90,70,140,.12);cursor:pointer;font-family:inherit;text-align:left;position:relative;color:var(--text);}
+  .mode-card2:active{transform:scale(.98);}
+  .mode-card2.primary{background:linear-gradient(135deg,#7A5AE0,#E0568A);color:#fff;box-shadow:0 14px 30px rgba(122,90,224,.3);}
+  .m2-ico{font-size:26px;line-height:1;}
+  .m2-ico-img{width:30px;height:30px;object-fit:contain;flex:0 0 auto;}
+  .m2-body{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+  .m2-t{font-weight:900;font-size:16px;}
+  .m2-d{font-size:12px;font-weight:600;opacity:.82;line-height:1.35;}
+  .mode-card2.primary .m2-d{opacity:.95;}
+  .m2-badge{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:800;background:#F2EFF8;color:#8B87A0;border-radius:8px;padding:2px 7px;}
+  .tri-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:#F7F4FD;font-weight:800;color:#5b4a86;font-size:14px;}
+  .tri-item .tri-n{flex:1;}
+  .tri-item .tri-s{font-size:12px;font-weight:700;color:#9A96B0;}
+  .sd-play-wrap{align-items:center;justify-content:center;gap:10px;}
+  .sd-top{width:var(--sdw,min(92vw,52vh,460px));}
+  .sd-board-wrap{width:var(--sdw,min(92vw,52vh,460px));}
+  .sd-board{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(var(--sdn,9),1fr);grid-template-rows:repeat(var(--sdn,9),1fr);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px rgba(90,70,140,.16);}
+  .sd-cell{position:relative;border:0;border-right:1.4px solid #E7E2F2;border-bottom:1.4px solid #E7E2F2;background:var(--boxc,#F3EFFC);display:flex;align-items:center;justify-content:center;font-weight:800;color:#3A2E5C;cursor:pointer;padding:0;font-family:inherit;transition:background .15s;}
+  .sd-cell.thick-r{border-right:2.6px solid #B9AEE0;}
+  .sd-cell.thick-b{border-bottom:2.6px solid #B9AEE0;}
+  .sd-cell.fixed .val{color:#2A2440;font-weight:900;}
+  .sd-cell.peer{background:rgba(91,139,239,.10);}
+  .sd-cell.same{background:rgba(255,201,60,.45);}
+  .sd-cell.sel{background:rgba(91,139,239,.22);box-shadow:inset 0 0 0 2.5px #5B8DEF;z-index:2;}
+  .sd-cell.sel.ansHint{background:rgba(78,205,196,.25);box-shadow:inset 0 0 0 2.5px #43AA8B,0 0 14px rgba(78,205,196,.55);animation:sdGlow 1.3s ease-in-out infinite;}
+  @keyframes sdGlow{0%,100%{box-shadow:inset 0 0 0 2.5px #43AA8B,0 0 8px rgba(78,205,196,.4);}50%{box-shadow:inset 0 0 0 2.5px #43AA8B,0 0 18px rgba(78,205,196,.7);}}
+  .sd-cell.error{background:rgba(255,77,109,.22);}
+  .sd-cell.error .val{color:#E23A5E!important;}
+  .sd-cell .val{font-size:calc(var(--sdw,400px) / var(--sdn,9) * 0.56);font-weight:800;line-height:1;pointer-events:none;}
+  .sd-cell.pop .val{animation:sdPop .28s ease;}
+  @keyframes sdPop{0%{transform:scale(.4)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .sd-cell .notes{display:grid;width:100%;height:100%;padding:2px;color:#9A96B0;font-weight:700;font-size:calc(var(--sdw,400px) / var(--sdn,9) * 0.2);}
+  .sd-cell .notes span{display:flex;align-items:center;justify-content:center;}
+  .sd-status{width:var(--sdw,min(92vw,52vh,460px));display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--text2);font-size:13px;}
+  .sd-status b{color:var(--text);font-size:16px;}
+  .sd-actions{width:var(--sdw,min(92vw,52vh,460px));display:flex;gap:8px;}
+  .sd-act{flex:1;background:#fff;border:none;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;font-weight:800;font-size:11px;color:#6E6A86;box-shadow:0 6px 16px rgba(90,70,140,.10);cursor:pointer;transition:transform .1s,background .2s;}
+  .sd-act:active{transform:scale(.93);}
+  .sd-act .ic{font-size:18px;line-height:1;}
+  .sd-act.on{background:linear-gradient(135deg,#FFD93D,#FF9F1C);color:#fff;box-shadow:0 8px 20px rgba(255,159,28,.34);}
+  .sd-pad{width:var(--sdw,min(92vw,52vh,460px));display:grid;gap:6px;}
+  .sd-key{border:none;border-radius:12px;padding:10px 0;font-weight:900;font-size:clamp(15px,4.4vw,20px);background:#F2EFF8;color:#5b4a86;font-family:inherit;cursor:pointer;transition:transform .1s,opacity .2s;}
+  .sd-key:active{transform:scale(.9);}
+  .sd-key.done{opacity:.24;}
+  .sd-key.uniq{box-shadow:0 0 0 3px rgba(78,205,196,.9),0 6px 18px rgba(78,205,196,.5);transform:translateY(-2px);}
+  .sd-mini{width:min(48vw,210px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#F3EFFC;border-radius:16px;padding:10px;}
+  .sd-mini .sdc{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(14px,4vw,22px);background:#fff;color:#6E4FD0;border:1px solid #E7E2F2;}
+  .sd-mini .sdc.hl{background:#FFE9A8;color:#8A5A00;box-shadow:inset 0 0 0 2px #FFC93C;}
+.hub-net{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-weight:800;font-size:13px;color:var(--text2);flex-wrap:wrap;}
+  .hub-net b{color:#E0568A;font-size:16px;}
+  .hn-dot{width:9px;height:9px;border-radius:50%;background:#43AA8B;box-shadow:0 0 0 3px rgba(67,170,139,.2);}
+  .hn-dot.off{background:#C9C3D8;box-shadow:none;}
+  .hn-acc{border:none;border-radius:20px;padding:6px 12px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;background:#E7F7EE;color:#2f8f5b;}
+  .hn-acc.off{background:#F2EFF8;color:#9A96B0;}
+  .ol-list{display:flex;flex-direction:column;gap:8px;width:100%;max-height:46vh;overflow:auto;}
+  .ol-user{display:flex;align-items:center;gap:10px;background:#F7F4FD;border-radius:12px;padding:9px 11px;width:100%;}
+  .ol-user .nm{flex:1;text-align:left;font-weight:800;font-size:14px;color:#2A2440;}
+  .ol-user input{width:18px;height:18px;accent-color:#9B5DE5;flex:0 0 auto;}
+  .ol-user .st{font-size:12px;font-weight:800;color:#9A96B0;}
+  .ol-rank{width:100%;text-align:left;font-size:13px;font-weight:700;color:#3A2E5C;line-height:1.6;max-height:44vh;overflow:auto;}
+  @media(min-width:700px){ .projects{grid-template-columns:repeat(4,1fr);gap:16px;} .modes3{grid-template-columns:repeat(2,1fr);gap:14px;} }
+  @media (orientation:landscape) and (max-height:520px){
+    .hero .logo{display:none;}
+    .hero h1{font-size:clamp(20px,4vw,30px);}
+    .board-wrap{width:min(70vw,54vh,460px);}
+    .wrap{gap:10px;}
+  }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <!-- 入口：脑力锻炼 -->
+  <section id="hub" class="screen active">
+    <div class="wrap">
+      <header class="hero">
+        <img class="app-logo" src="icons/icon-192.png" alt="多巴胺脑力锻炼营">
+        <h1>多巴胺脑力锻炼营</h1>
+        <p>每天几分钟 · 动动脑筋更轻松</p>
+        <div class="hub-net">
+          <span class="hn-dot" id="hubDot"></span>
+          <span>当前在线 <b id="hubOnline">1</b> 人</span>
+          <button class="hn-acc" id="hubAccept">接受PK · 开</button>
+        </div>
+      </header>
+      <h2 class="sec-title">思维小练习</h2>
+      <div class="projects">
+        <button class="proj-card" data-proj="slide">
+          <img class="p-ico" src="icons/proj-slide.png" alt="">
+          <span class="p-name">滑块归位</span>
+          <span class="p-desc">把数字按顺序滑回原位</span>
+          <span class="p-badge">可练习 / PK</span>
+        </button>
+        <button class="proj-card" data-proj="memory">
+          <img class="p-ico" src="icons/proj-memory.png" alt="">
+          <span class="p-name">记忆配对</span>
+          <span class="p-desc">翻开配对，考验记忆</span>
+          <span class="p-badge">可练习 / PK</span>
+        </button>
+        <button class="proj-card" data-proj="link">
+          <img class="p-ico" src="icons/proj-link.png" alt="">
+          <span class="p-name">图形连连看</span>
+          <span class="p-desc">找出相同图案并连线</span>
+          <span class="p-badge">可练习 / PK</span>
+        </button>
+        <button class="proj-card" data-proj="merge">
+          <img class="p-ico" src="icons/proj-merge.png" alt="">
+          <span class="p-name">数字合成</span>
+          <span class="p-desc">合并相同数字，挑战更高</span>
+          <span class="p-badge">可练习 / PK</span>
+        </button>
+        <button class="proj-card" data-proj="schulte">
+          <img class="p-ico" src="icons/proj-schulte.png" alt="">
+          <span class="p-name">舒尔特方格</span>
+          <span class="p-desc">按顺序快速找数字</span>
+          <span class="p-badge">可练习 / PK</span>
+        </button>
+        <button class="proj-card" data-proj="flash">
+          <img class="p-ico" src="icons/proj-flash.png" alt="">
+          <span class="p-name">快闪记忆</span>
+          <span class="p-desc">数字闪现，按顺序输入</span>
+          <span class="p-badge">可练习 / PK</span>
+        </button>
+        <button class="proj-card" data-proj="sudoku">
+          <img class="p-ico" src="icons/proj-sudoku.svg" alt="">
+          <span class="p-name">数独</span>
+          <span class="p-desc">逻辑填格，每行每列不重复</span>
+          <span class="p-badge">可练习 / PK</span>
+        </button>
+      </div>
+
+      <h2 class="sec-title" style="margin-top:6px">更多模式</h2>
+      <div class="modes3">
+        <button class="mode-card2" data-mode="tri">
+          <img class="m2-ico-img" src="icons/iron3.png" alt="">
+          <span class="m2-body"><span class="m2-t">铁人三项</span><span class="m2-d">随机抽 3 项或自选 3 项连做，比拼累计用时</span></span>
+        </button>
+        <button class="mode-card2" data-mode="penta">
+          <img class="m2-ico-img" src="icons/iron5.png" alt="">
+          <span class="m2-body"><span class="m2-t">铁人五项</span><span class="m2-d">随机抽 5 项或自选 5 项连做，比拼累计用时</span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 二级菜单：滑块归位 -->
+  <section id="detail" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="hub">‹</button>
+        <div class="top-title">滑块归位</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="detail-card">
+        <img class="d-ico" src="icons/proj-slide.png" alt="滑块归位">
+        <h2>滑块归位</h2>
+        <p class="d-sub">把 1 到 N 的数字按顺序排好，右下角留空。用时越短越强。</p>
+        <button class="menu-btn primary" data-go="practice">练习模式</button>
+        <button class="menu-btn" data-go="pk">PK 对战</button>
+        <button class="menu-btn" data-online="slide">在线 PK</button>
+        <button class="menu-btn" data-go="tutorial">新手教学</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 练习模式：选择盘面 -->
+  <section id="practice" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="detail">‹</button>
+        <div class="top-title">练习模式</div>
+        <div style="width:42px"></div>
+      </div>
+      <p class="sec-title">选择盘面</p>
+      <div class="size-grid">
+        <button class="size-card on" data-size="3"><div class="sz">3×3</div><div class="sd">入门</div><div class="sx">8 块 + 1 空格</div></button>
+        <button class="size-card" data-size="4"><div class="sz">4×4</div><div class="sd">进阶</div><div class="sx">15 块 + 1 空格</div></button>
+      </div>
+      <button class="start-btn" id="practiceStart">开始练习</button>
+    </div>
+  </section>
+
+  <!-- PK 对战 -->
+  <section id="pk" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="detail">‹</button>
+        <div class="top-title">PK 对战</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="pk-card">
+        <p class="sec-title" style="margin:0">同盘竞速 · 同一道盘面比谁用时更短</p>
+        <label class="lab">我的昵称（1-5 位字母/数字）</label>
+        <div class="nickrow">
+          <input id="nick" maxlength="5" placeholder="设置昵称" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').slice(0,5)">
+          <button id="saveNick">保存</button>
+        </div>
+        <div class="size-grid">
+          <button class="size-card small on" data-pksize="3"><div class="sz">3×3</div></button>
+          <button class="size-card small" data-pksize="4"><div class="sz">4×4</div></button>
+        </div>
+        <button class="start-btn" id="pkCreate">发起挑战（先完成再出码）</button>
+        <p class="or">或 加入好友挑战</p>
+        <div class="joinrow">
+          <input id="pkCodeInput" placeholder="粘贴挑战码" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="pkJoin">开始</button>
+        </div>
+        <p class="tiny">联网版将接入在线同盘竞速；当前为本地同盘比试演示</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 对局 -->
+  <section id="play" class="screen">
+    <div class="wrap play-wrap">
+      <div class="topbar">
+        <button class="icon-btn" id="playBack">‹</button>
+        <div class="mid">
+          <div class="tm" id="timer">00:00</div>
+          <div class="lv" id="playModeLabel">练习模式</div>
+          <div class="room" id="roomNo"></div>
+        </div>
+        <button class="icon-btn" id="btnShuffle" title="重新打乱" aria-label="重新打乱">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 11"/><path d="M1 13a9 9 0 0 0 14.85 3.36L23 13"/></svg>
+        </button>
+      </div>
+      <div class="board-wrap"><div class="board" id="board" data-n="3"></div></div>
+      <div class="hud"><span>步数 <b id="moves">0</b></span><span>点击与空格相邻的数字</span></div>
+    </div>
+  </section>
+
+
+  <!-- 铁人三项 / 五项 -->
+  <section id="tri" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="hub">‹</button>
+        <div class="top-title" id="triTitle">铁人三项</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="pk-card">
+        <p class="sec-title" style="margin:0" id="triSub">从 7 个项目中随机抽 3 项，或自选 3 项，依次完成比拼累计用时</p>
+        <div class="rt-sizes" id="ironMode" style="margin-top:8px">
+          <button data-im="random" class="on">随机抽取</button>
+          <button data-im="self">自选项目</button>
+        </div>
+        <div id="ironRandom" style="margin-top:10px">
+          <div id="ironDraw" class="iron-list"></div>
+          <button class="start-btn" id="ironReroll" style="margin-top:10px;background:linear-gradient(135deg,#9B5DE5,#FF6B9D)">重新抽签</button>
+        </div>
+        <div id="ironSelf" style="margin-top:8px;display:none">
+          <div class="iron-hint">勾选项目，并在右侧选择难度</div>
+          <div id="ironPick" class="iron-list"></div>
+        </div>
+        <button class="start-btn" id="ironStart" style="margin-top:12px">开始（本地）</button>
+        <button class="start-btn" id="ironOnline" style="margin-top:10px;background:linear-gradient(135deg,#4ECDC4,#5B8DEF)">在线PK · 选对手（最多5人）</button>
+        <p class="tiny" id="ironTip">依次完成所有项目，累计总用时越短越好</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 新手教学 -->
+  <section id="tutorial" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="detail">‹</button>
+        <div class="top-title">新手教学</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="tut-card">
+        <div class="tut-mini" id="tutMini"></div>
+        <h2 id="tutTitle"></h2>
+        <p id="tutDesc"></p>
+        <div class="tut-dots" id="tutDots"></div>
+        <div class="tut-btns">
+          <button id="tutPrev">上一步</button>
+          <button id="tutNext" class="primary">下一步</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 记忆配对 · 二级菜单 -->
+  <section id="memdetail" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="hub">‹</button>
+        <div class="top-title">记忆配对</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="detail-card">
+        <img class="d-ico" src="icons/proj-memory.png" alt="记忆配对">
+        <h2>记忆配对</h2>
+        <p class="d-sub">翻开两张相同图案即配对成功，把全部图案配完，用时越短越好。</p>
+        <button class="menu-btn primary" data-go="mempractice">练习模式</button>
+        <button class="menu-btn" data-go="mempk">PK 对战</button>
+        <button class="menu-btn" data-online="memory">在线 PK</button>
+        <button class="menu-btn" data-go="memtutorial">新手教学</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 记忆配对 · 练习 -->
+  <section id="mempractice" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="memdetail">‹</button>
+        <div class="top-title">练习模式</div>
+        <div style="width:42px"></div>
+      </div>
+      <p class="sec-title">选择盘面</p>
+      <div class="size-grid three" id="memSizes">
+        <button class="size-card on" data-mem="6"><div class="sz">3×2</div><div class="sd">入门</div><div class="sx">3 对</div></button>
+        <button class="size-card" data-mem="12"><div class="sz">4×3</div><div class="sd">进阶</div><div class="sx">6 对</div></button>
+        <button class="size-card" data-mem="16"><div class="sz">4×4</div><div class="sd">挑战</div><div class="sx">8 对</div></button>
+      </div>
+      <button class="start-btn" id="memStart">开始练习</button>
+    </div>
+  </section>
+
+  <!-- 记忆配对 · 对局 -->
+  <section id="memplay" class="screen">
+    <div class="wrap play-wrap">
+      <div class="topbar">
+        <button class="icon-btn" id="memBack">‹</button>
+        <div class="mid">
+          <div class="tm" id="memTimer">00:00</div>
+          <div class="lv" id="memLabel">练习模式</div>
+          <div class="room" id="memRoom"></div>
+        </div>
+        <button class="icon-btn" id="memShuffle" title="重新打乱" aria-label="重新打乱">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 11"/><path d="M1 13a9 9 0 0 0 14.85 3.36L23 13"/></svg>
+        </button>
+      </div>
+      <div class="mem-board-wrap"><div class="mem-board" id="memBoard"></div></div>
+      <div class="hud"><span>配对 <b id="memPairs">0/0</b></span><span>步数 <b id="memMoves">0</b></span></div>
+    </div>
+  </section>
+
+  <!-- 记忆配对 · PK -->
+  <section id="mempk" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="memdetail">‹</button>
+        <div class="top-title">PK 对战</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="pk-card">
+        <p class="sec-title" style="margin:0">同盘竞速 · 同一组卡片比谁用时更短</p>
+        <label class="lab">我的昵称（1-5 位字母/数字）</label>
+        <div class="nickrow">
+          <input id="memNick" maxlength="5" placeholder="设置昵称" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').slice(0,5)">
+          <button id="memSaveNick">保存</button>
+        </div>
+        <div class="size-grid three">
+          <button class="size-card small on" data-memsize="6"><div class="sz">3×2</div></button>
+          <button class="size-card small" data-memsize="12"><div class="sz">4×3</div></button>
+          <button class="size-card small" data-memsize="16"><div class="sz">4×4</div></button>
+        </div>
+        <button class="start-btn" id="memCreate">发起挑战（先完成再出码）</button>
+        <p class="or">或 加入好友挑战</p>
+        <div class="joinrow">
+          <input id="memCodeInput" placeholder="粘贴挑战码" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="memJoin">开始</button>
+        </div>
+        <p class="tiny">联网版将接入在线同盘竞速；当前为本地同盘比试演示</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 记忆配对 · 教学 -->
+  <section id="memtutorial" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="memdetail">‹</button>
+        <div class="top-title">新手教学</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="tut-card">
+        <div class="mtut-mini" id="memTutMini"></div>
+        <h2 id="memTutTitle"></h2>
+        <p id="memTutDesc"></p>
+        <div class="tut-dots" id="memTutDots"></div>
+        <div class="tut-btns">
+          <button id="memTutPrev">上一步</button>
+          <button id="memTutNext" class="primary">下一步</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 图形连连看 · 二级菜单 -->
+  <section id="linkdetail" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="hub">‹</button>
+        <div class="top-title">图形连连看</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="detail-card">
+        <img class="d-ico" src="icons/proj-link.png" alt="图形连连看">
+        <h2>图形连连看</h2>
+        <p class="d-sub">找出两张相同图案，用不超过两个转弯的线连起来，即可消除。</p>
+        <button class="menu-btn primary" data-go="linkpractice">练习模式</button>
+        <button class="menu-btn" data-go="linkpk">PK 对战</button>
+        <button class="menu-btn" data-online="link">在线 PK</button>
+        <button class="menu-btn" data-go="linktutorial">新手教学</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 图形连连看 · 练习 -->
+  <section id="linkpractice" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="linkdetail">‹</button>
+        <div class="top-title">练习模式</div>
+        <div style="width:42px"></div>
+      </div>
+      <p class="sec-title">选择盘面</p>
+      <div class="size-grid three" id="linkSizes">
+        <button class="size-card on" data-link="6x4"><div class="sz">6×4</div><div class="sd">入门</div><div class="sx">12 对</div></button>
+        <button class="size-card" data-link="6x6"><div class="sz">6×6</div><div class="sd">进阶</div><div class="sx">18 对</div></button>
+        <button class="size-card" data-link="8x6"><div class="sz">8×6</div><div class="sd">挑战</div><div class="sx">24 对</div></button>
+      </div>
+      <button class="start-btn" id="linkStart">开始练习</button>
+    </div>
+  </section>
+
+  <!-- 图形连连看 · 对局 -->
+  <section id="linkplay" class="screen">
+    <div class="wrap play-wrap">
+      <div class="topbar">
+        <button class="icon-btn" id="linkBack">‹</button>
+        <div class="mid">
+          <div class="tm" id="linkTimer">00:00</div>
+          <div class="lv" id="linkLabel">练习模式</div>
+          <div class="room" id="linkRoom"></div>
+        </div>
+        <button class="icon-btn" id="linkShuffle" title="重新打乱" aria-label="重新打乱">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 11"/><path d="M1 13a9 9 0 0 0 14.85 3.36L23 13"/></svg>
+        </button>
+      </div>
+      <div class="link-board-wrap"><div class="link-board" id="linkBoard"></div></div>
+      <div class="hud"><span>剩余 <b id="linkLeft">0</b> 对</span><span>步数 <b id="linkMoves">0</b></span></div>
+    </div>
+  </section>
+
+  <!-- 图形连连看 · PK -->
+  <section id="linkpk" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="linkdetail">‹</button>
+        <div class="top-title">PK 对战</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="pk-card">
+        <p class="sec-title" style="margin:0">同盘竞速 · 同一盘面比谁用时更短</p>
+        <label class="lab">我的昵称（1-5 位字母/数字）</label>
+        <div class="nickrow">
+          <input id="linkNick" maxlength="5" placeholder="设置昵称" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').slice(0,5)">
+          <button id="linkSaveNick">保存</button>
+        </div>
+        <div class="size-grid three">
+          <button class="size-card small on" data-linksize="6x4"><div class="sz">6×4</div></button>
+          <button class="size-card small" data-linksize="6x6"><div class="sz">6×6</div></button>
+          <button class="size-card small" data-linksize="8x6"><div class="sz">8×6</div></button>
+        </div>
+        <button class="start-btn" id="linkCreate">发起挑战（先完成再出码）</button>
+        <p class="or">或 加入好友挑战</p>
+        <div class="joinrow">
+          <input id="linkCodeInput" placeholder="粘贴挑战码" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="linkJoin">开始</button>
+        </div>
+        <p class="tiny">联网版将接入在线同盘竞速；当前为本地同盘比试演示</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 图形连连看 · 教学 -->
+  <section id="linktutorial" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="linkdetail">‹</button>
+        <div class="top-title">新手教学</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="tut-card">
+        <div class="ltut-mini" id="linkTutMini"></div>
+        <h2 id="linkTutTitle"></h2>
+        <p id="linkTutDesc"></p>
+        <div class="tut-dots" id="linkTutDots"></div>
+        <div class="tut-btns">
+          <button id="linkTutPrev">上一步</button>
+          <button id="linkTutNext" class="primary">下一步</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 舒尔特方格 · 二级菜单 -->
+  <section id="schdetail" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="hub">‹</button>
+        <div class="top-title">舒尔特方格</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="detail-card">
+        <img class="d-ico" src="icons/proj-schulte.png" alt="舒尔特方格">
+        <h2>舒尔特方格</h2>
+        <p class="d-sub">按 1 到 N 的顺序快速点击数字，用时越短、失误越少越好。</p>
+        <button class="menu-btn primary" data-go="schpractice">练习模式</button>
+        <button class="menu-btn" data-go="schpk">PK 对战</button>
+        <button class="menu-btn" data-online="schulte">在线 PK</button>
+        <button class="menu-btn" data-go="schtutorial">新手教学</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 舒尔特方格 · 练习 -->
+  <section id="schpractice" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="schdetail">‹</button>
+        <div class="top-title">练习模式</div>
+        <div style="width:42px"></div>
+      </div>
+      <p class="sec-title">选择盘面</p>
+      <div class="size-grid three">
+        <button class="size-card on" data-sch="4"><div class="sz">4×4</div><div class="sd">入门</div><div class="sx">1–16</div></button>
+        <button class="size-card" data-sch="5"><div class="sz">5×5</div><div class="sd">标准</div><div class="sx">1–25</div></button>
+        <button class="size-card" data-sch="6"><div class="sz">6×6</div><div class="sd">挑战</div><div class="sx">1–36</div></button>
+      </div>
+      <button class="start-btn" id="schStart">开始练习</button>
+    </div>
+  </section>
+
+  <!-- 舒尔特方格 · 对局 -->
+  <section id="schplay" class="screen">
+    <div class="wrap play-wrap">
+      <div class="topbar">
+        <button class="icon-btn" id="schBack">‹</button>
+        <div class="mid">
+          <div class="tm" id="schTimer">00:00</div>
+          <div class="lv" id="schLabel">练习模式</div>
+          <div class="room" id="schRoom"></div>
+        </div>
+        <button class="icon-btn" id="schShuffle" title="重新打乱" aria-label="重新打乱">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 11"/><path d="M1 13a9 9 0 0 0 14.85 3.36L23 13"/></svg>
+        </button>
+      </div>
+      <div class="sch-board-wrap"><div class="sch-board" id="schBoard"></div></div>
+      <div class="hud"><span>目标 <b id="schNext">1</b></span><span>失误 <b id="schErr">0</b></span></div>
+    </div>
+  </section>
+
+  <!-- 舒尔特方格 · PK -->
+  <section id="schpk" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="schdetail">‹</button>
+        <div class="top-title">PK 对战</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="pk-card">
+        <p class="sec-title" style="margin:0">同盘竞速 · 同一盘面比谁用时更短</p>
+        <label class="lab">我的昵称（1-5 位字母/数字）</label>
+        <div class="nickrow">
+          <input id="schNick" maxlength="5" placeholder="设置昵称" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').slice(0,5)">
+          <button id="schSaveNick">保存</button>
+        </div>
+        <div class="size-grid three">
+          <button class="size-card small on" data-schsize="4"><div class="sz">4×4</div></button>
+          <button class="size-card small" data-schsize="5"><div class="sz">5×5</div></button>
+          <button class="size-card small" data-schsize="6"><div class="sz">6×6</div></button>
+        </div>
+        <button class="start-btn" id="schCreate">发起挑战（先完成再出码）</button>
+        <p class="or">或 加入好友挑战</p>
+        <div class="joinrow">
+          <input id="schCodeInput" placeholder="粘贴挑战码" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="schJoin">开始</button>
+        </div>
+        <p class="tiny">失误每 1 次计入 +1 秒；联网版接入在线同盘竞速，当前为本地同盘比试</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 舒尔特方格 · 教学 -->
+  <section id="schtutorial" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="schdetail">‹</button>
+        <div class="top-title">新手教学</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="tut-card">
+        <div class="sch-mini" id="schTutMini"></div>
+        <h2 id="schTutTitle"></h2>
+        <p id="schTutDesc"></p>
+        <div class="tut-dots" id="schTutDots"></div>
+        <div class="tut-btns">
+          <button id="schTutPrev">上一步</button>
+          <button id="schTutNext" class="primary">下一步</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 快闪记忆 · 二级菜单 -->
+  <section id="fldetail" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="hub">‹</button>
+        <div class="top-title">快闪记忆</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="detail-card">
+        <img class="d-ico" src="icons/proj-flash.png" alt="快闪记忆">
+        <h2>快闪记忆</h2>
+        <p class="d-sub">数字闪现后按原顺序输入，共 8 题，由易到难，考验工作记忆。</p>
+        <button class="menu-btn primary" id="flStartBtn">练习模式</button>
+        <button class="menu-btn" data-go="flpk">PK 对战</button>
+        <button class="menu-btn" data-online="flash">在线 PK</button>
+        <button class="menu-btn" data-go="fltutorial">新手教学</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 快闪记忆 · 对局 -->
+  <section id="flplay" class="screen">
+    <div class="wrap play-wrap">
+      <div class="topbar">
+        <button class="icon-btn" id="flBack">‹</button>
+        <div class="mid">
+          <div class="tm" id="flTimer">00:00</div>
+          <div class="lv" id="flLabel">第 1/8 题</div>
+          <div class="room" id="flRoom"></div>
+        </div>
+        <button class="icon-btn" id="flShuffle" title="重新开始" aria-label="重新开始">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 11"/><path d="M1 13a9 9 0 0 0 14.85 3.36L23 13"/></svg>
+        </button>
+      </div>
+      <div class="fl-stage" id="flStage">—</div>
+      <div class="fl-prompt" id="flPrompt">记住这串数字</div>
+      <div class="fl-input" id="flInput"></div>
+      <div class="fl-pad" id="flPad"></div>
+      <div class="hud"><span>正确 <b id="flCorrect">0</b>/8</span><span id="flDiff">难度 3 位</span></div>
+    </div>
+  </section>
+
+  <!-- 快闪记忆 · PK -->
+  <section id="flpk" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="fldetail">‹</button>
+        <div class="top-title">PK 对战</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="pk-card">
+        <p class="sec-title" style="margin:0">同题竞速 · 同一题组比正确数与用时</p>
+        <label class="lab">我的昵称（1-5 位字母/数字）</label>
+        <div class="nickrow">
+          <input id="flNick" maxlength="5" placeholder="设置昵称" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').slice(0,5)">
+          <button id="flSaveNick">保存</button>
+        </div>
+        <button class="start-btn" id="flCreate">发起挑战（先完成再出码）</button>
+        <p class="or">或 加入好友挑战</p>
+        <div class="joinrow">
+          <input id="flCodeInput" placeholder="粘贴挑战码" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="flJoin">开始</button>
+        </div>
+        <p class="tiny">同题组、同闪现节奏；先比正确数，再比用时。当前为本地同盘演示</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 快闪记忆 · 教学 -->
+  <section id="fltutorial" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="fldetail">‹</button>
+        <div class="top-title">新手教学</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="tut-card">
+        <div class="fl-mini" id="flTutMini">5 2 9</div>
+        <h2 id="flTutTitle"></h2>
+        <p id="flTutDesc"></p>
+        <div class="tut-dots" id="flTutDots"></div>
+        <div class="tut-btns">
+          <button id="flTutPrev">上一步</button>
+          <button id="flTutNext" class="primary">下一步</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数字合成 · 二级菜单 -->
+  <section id="mgdetail" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="hub">‹</button>
+        <div class="top-title">数字合成</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="detail-card">
+        <img class="d-ico" src="icons/proj-merge.png" alt="数字合成">
+        <h2>数字合成</h2>
+        <p class="d-sub">滑动方块，相同数字合并翻倍，合成到目标数字即可过关。</p>
+        <button class="menu-btn primary" data-go="mgpractice">练习模式</button>
+        <button class="menu-btn" data-go="mgpk">PK 对战</button>
+        <button class="menu-btn" data-online="merge">在线 PK</button>
+        <button class="menu-btn" data-go="mgtutorial">新手教学</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数字合成 · 练习 -->
+  <section id="mgpractice" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="mgdetail">‹</button>
+        <div class="top-title">练习模式</div>
+        <div style="width:42px"></div>
+      </div>
+      <p class="sec-title">选择难度</p>
+      <div class="size-grid three">
+        <button class="size-card on" data-mg="easy"><div class="sz">简单</div><div class="sd">目标 128</div><div class="sx">轻松热身</div></button>
+        <button class="size-card" data-mg="medium"><div class="sz">中等</div><div class="sd">目标 512</div><div class="sx">稳步挑战</div></button>
+        <button class="size-card" data-mg="hard"><div class="sz">困难</div><div class="sd">目标 1024</div><div class="sx">不太难</div></button>
+      </div>
+      <button class="start-btn" id="mgStart">开始练习</button>
+    </div>
+  </section>
+
+  <!-- 数字合成 · 对局 -->
+  <section id="mgplay" class="screen">
+    <div class="wrap play-wrap">
+      <div class="topbar">
+        <button class="icon-btn" id="mgBack">‹</button>
+        <div class="mid">
+          <div class="tm" id="mgTimer">00:00</div>
+          <div class="lv" id="mgLabel">练习</div>
+          <div class="room" id="mgRoom"></div>
+        </div>
+        <button class="icon-btn" id="mgShuffle" title="重新开始" aria-label="重新开始">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 11"/><path d="M1 13a9 9 0 0 0 14.85 3.36L23 13"/></svg>
+        </button>
+      </div>
+      <div class="mg-board-wrap"><div class="mg-board" id="mgBoard"></div></div>
+      <div class="mg-keys">
+        <button class="mg-key" data-mv="up">↑</button>
+        <button class="mg-key" data-mv="left">←</button>
+        <button class="mg-key" data-mv="down">↓</button>
+        <button class="mg-key" data-mv="right">→</button>
+      </div>
+      <div class="hud"><span>分数 <b id="mgScore">0</b></span><span>目标 <b id="mgTarget">128</b></span></div>
+    </div>
+  </section>
+
+  <!-- 数字合成 · PK -->
+  <section id="mgpk" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="mgdetail">‹</button>
+        <div class="top-title">PK 对战</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="pk-card">
+        <p class="sec-title" style="margin:0">同盘竞速 · 同一初始盘面，先到目标者胜</p>
+        <label class="lab">我的昵称（1-5 位字母/数字）</label>
+        <div class="nickrow">
+          <input id="mgNick" maxlength="5" placeholder="设置昵称" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').slice(0,5)">
+          <button id="mgSaveNick">保存</button>
+        </div>
+        <div class="size-grid three">
+          <button class="size-card small on" data-mgsize="easy"><div class="sz">简单</div></button>
+          <button class="size-card small" data-mgsize="medium"><div class="sz">中等</div></button>
+          <button class="size-card small" data-mgsize="hard"><div class="sz">困难</div></button>
+        </div>
+        <button class="start-btn" id="mgCreate">发起挑战（先到目标再出码）</button>
+        <p class="or">或 加入好友挑战</p>
+        <div class="joinrow">
+          <input id="mgCodeInput" placeholder="粘贴挑战码" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="mgJoin">开始</button>
+        </div>
+        <p class="tiny">同初始盘面与目标；先合成到目标者胜，比用时。当前为本地同盘演示</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数字合成 · 教学 -->
+  <section id="mgtutorial" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="mgdetail">‹</button>
+        <div class="top-title">新手教学</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="tut-card">
+        <div class="mg-mini" id="mgTutMini"></div>
+        <h2 id="mgTutTitle"></h2>
+        <p id="mgTutDesc"></p>
+        <div class="tut-dots" id="mgTutDots"></div>
+        <div class="tut-btns">
+          <button id="mgTutPrev">上一步</button>
+          <button id="mgTutNext" class="primary">下一步</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数独 · 二级菜单 -->
+  <section id="sddetail" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="hub">‹</button>
+        <div class="top-title">数独</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="detail-card">
+        <img class="d-ico" src="icons/proj-sudoku.svg" alt="数独">
+        <h2>数独</h2>
+        <p class="d-sub">每行、每列、每个小宫格里数字不重复，用逻辑把空格填满。</p>
+        <button class="menu-btn primary" data-go="sdpractice">练习模式</button>
+        <button class="menu-btn" data-go="sdpk">PK 对战</button>
+        <button class="menu-btn" data-online="sudoku">在线 PK</button>
+        <button class="menu-btn" data-go="sdtutorial">新手教学</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数独 · 练习 -->
+  <section id="sdpractice" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="sddetail">‹</button>
+        <div class="top-title">练习模式</div>
+        <div style="width:42px"></div>
+      </div>
+      <p class="sec-title">选择盘面</p>
+      <div class="size-grid three">
+        <button class="size-card on" data-sd="4"><div class="sz">4×4</div><div class="sd">入门</div><div class="sx">4 宫</div></button>
+        <button class="size-card" data-sd="6"><div class="sz">6×6</div><div class="sd">进阶</div><div class="sx">6 宫</div></button>
+        <button class="size-card" data-sd="9"><div class="sz">9×9</div><div class="sd">挑战</div><div class="sx">9 宫</div></button>
+      </div>
+      <p class="sec-title" style="margin-top:14px">选择难度</p>
+      <div class="size-grid three">
+        <button class="size-card small on" data-sddiff="easy"><div class="sz">简单</div></button>
+        <button class="size-card small" data-sddiff="medium"><div class="sz">中等</div></button>
+        <button class="size-card small" data-sddiff="hard"><div class="sz">困难</div></button>
+      </div>
+      <button class="start-btn" id="sdStart" style="margin-top:14px">开始练习</button>
+      <p class="tiny" style="text-align:center;margin-top:8px">难度已下调一档，最难的「困难」相当于原独立数独的中等难度</p>
+    </div>
+  </section>
+
+  <!-- 数独 · 对局 -->
+  <section id="sdplay" class="screen">
+    <div class="wrap play-wrap sd-play-wrap">
+      <div class="topbar sd-top">
+        <button class="icon-btn" id="sdBack">‹</button>
+        <div class="mid">
+          <div class="tm" id="sdTimer">00:00</div>
+          <div class="lv" id="sdLabel">练习模式</div>
+          <div class="room" id="sdRoom"></div>
+        </div>
+        <button class="icon-btn" id="sdShuffle" title="换一题" aria-label="换一题">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 11"/><path d="M1 13a9 9 0 0 0 14.85 3.36L23 13"/></svg>
+        </button>
+      </div>
+      <div class="sd-board-wrap"><div class="sd-board" id="sdBoard"></div></div>
+      <div class="sd-status"><span>剩余 <b id="sdLeft">0</b></span><span>失误 <b id="sdErr">0</b></span></div>
+      <div class="sd-actions">
+        <button class="sd-act" id="sdUndo"><span class="ic">↶</span>撤销</button>
+        <button class="sd-act" id="sdErase"><span class="ic">⌫</span>擦除</button>
+        <button class="sd-act" id="sdNotes"><span class="ic">✎</span>笔记</button>
+        <button class="sd-act" id="sdHint"><span class="ic">💡</span><span id="sdHintLbl">提示 3</span></button>
+      </div>
+      <div class="sd-pad" id="sdPad"></div>
+    </div>
+  </section>
+
+  <!-- 数独 · PK -->
+  <section id="sdpk" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="sddetail">‹</button>
+        <div class="top-title">PK 对战</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="pk-card">
+        <p class="sec-title" style="margin:0">同题竞速 · 同一道题比谁用时更短</p>
+        <label class="lab">我的昵称（1-5 位字母/数字）</label>
+        <div class="nickrow">
+          <input id="sdNick" maxlength="5" placeholder="设置昵称" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').slice(0,5)">
+          <button id="sdSaveNick">保存</button>
+        </div>
+        <div class="size-grid three">
+          <button class="size-card small on" data-sdsize="4"><div class="sz">4×4</div></button>
+          <button class="size-card small" data-sdsize="6"><div class="sz">6×6</div></button>
+          <button class="size-card small" data-sdsize="9"><div class="sz">9×9</div></button>
+        </div>
+        <div class="size-grid three" style="margin-top:8px">
+          <button class="size-card small on" data-sdpkdiff="easy"><div class="sz">简单</div></button>
+          <button class="size-card small" data-sdpkdiff="medium"><div class="sz">中等</div></button>
+          <button class="size-card small" data-sdpkdiff="hard"><div class="sz">困难</div></button>
+        </div>
+        <button class="start-btn" id="sdCreate">发起挑战（先完成再出码）</button>
+        <p class="or">或 加入好友挑战</p>
+        <div class="joinrow">
+          <input id="sdCodeInput" placeholder="粘贴挑战码" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="sdJoin">开始</button>
+        </div>
+        <p class="tiny">失误仅作记录，不影响用时；联网版接入在线同题竞速，当前为本地同题比试</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数独 · 教学 -->
+  <section id="sdtutorial" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="sddetail">‹</button>
+        <div class="top-title">新手教学</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="tut-card">
+        <div class="sd-mini" id="sdTutMini"></div>
+        <h2 id="sdTutTitle"></h2>
+        <p id="sdTutDesc"></p>
+        <div class="tut-dots" id="sdTutDots"></div>
+        <div class="tut-btns">
+          <button id="sdTutPrev">上一步</button>
+          <button id="sdTutNext" class="primary">下一步</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 在线 PK（统一大厅，含难度选择） -->
+  <section id="online" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="detail">‹</button>
+        <div class="top-title" id="olTitle">在线 PK</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="pk-card">
+        <div style="text-align:center;font-weight:800;color:#6E4FD0;font-size:15px">当前在线 <b style="color:#E0568A;font-size:22px">1</b> 人</div>
+        <div style="text-align:center;color:#9A96B0;font-size:13px;padding:10px 0;line-height:1.5">暂无其他在线用户，约好友一起打开吧</div>
+        <div id="olDiffWrap"><p class="lab">选择难度</p><div id="olDiff" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div></div>
+        <button class="start-btn" id="onlineStart">同盘竞速</button>
+        <p class="tiny">真实联机（在线人数 / 点名邀请 / 接受拒绝）接入后端后开放；当前先本地同盘比试</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结算浮层 -->
+  <div id="winOverlay" class="overlay"><div class="win-card" id="winCard"></div></div>
+  <div id="olPickOverlay" class="overlay"><div class="win-card" id="olPickCard"></div></div>
+  <div id="olInviteOverlay" class="overlay"><div class="win-card" id="olInviteCard"></div></div>
+
+<script src="supabase.js"></script>
+<script>
+"use strict";
+/* ===== 通用 ===== */
+const $ = function(s){ return document.querySelector(s); };
+const $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+const PALETTE = ['#FF6B9D','#4ECDC4','#FFC93C','#5B8DEF','#9B5DE5','#FF9F1C','#6BCB77','#F15BB5','#00B4D8','#B5179E','#F7B801','#43AA8B','#577590','#F9844A','#90BE6D'];
+function pad2(n){ return n<10 ? '0'+n : ''+n; }
+function fmtTime(s){ s=Math.max(0,s|0); return pad2((s/60)|0)+':'+pad2(s%60); }
+function show(id){ $$('.screen').forEach(function(e){ e.classList.toggle('active', e.id===id); }); }
+
+/* ===== 确定性随机 ===== */
+function hashSeed(str){ var h=2166136261>>>0; for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function rndSeed(){ return (Math.random()*4294967296)>>>0; }
+
+/* ===== 滑块逻辑 ===== */
+function solvedBoard(n){ var a=[]; for(var i=1;i<n*n;i++) a.push(i); a.push(0); return a; }
+function isSolved(arr,n){ for(var i=0;i<n*n-1;i++){ if(arr[i]!==i+1) return false; } return arr[n*n-1]===0; }
+function neighbors(n,idx){ var r=(idx/n)|0, c=idx%n, out=[]; if(r>0)out.push(idx-n); if(r<n-1)out.push(idx+n); if(c>0)out.push(idx-1); if(c<n-1)out.push(idx+1); return out; }
+function genBoard(n, seed){
+  var rng=mulberry32((seed>>>0)||1);
+  var a=solvedBoard(n), b=n*n-1, last=-1;
+  var steps=n*n*30;
+  for(var k=0;k<steps;k++){
+    var nb=neighbors(n,b).filter(function(x){ return x!==last; });
+    var pick=nb[(rng()*nb.length)|0];
+    a[b]=a[pick]; a[pick]=0; last=b; b=pick;
+  }
+  if(isSolved(a,n)) return genBoard(n,(seed+101)>>>0);
+  return { board:a, blank:b };
+}
+
+/* ===== 对局状态 ===== */
+var S = { n:3, board:[], blank:0, moves:0, startAt:0, timer:null, elapsed:0, solved:false,
+          mode:'practice', seed:0, pk:null, nickname:'PLAYER' };
+function setNick(v){ v=String(v||'').replace(/[^A-Za-z0-9]/g,'').slice(0,5); return v||'PLAYER'; }
+try{ S.nickname = setNick(localStorage.getItem('bt_nick')||'') || 'PLAYER'; }catch(e){}
+
+function startPlay(n, mode, seed, pk){
+  S.n=n; S.mode=mode; S.pk=pk||null; S.seed=seed>>>0; S.solved=false; S.moves=0; S.elapsed=0;
+  var g=genBoard(n,S.seed); S.board=g.board; S.blank=g.blank;
+  var board=$('#board'); board.setAttribute('data-n', String(n));
+  board.style.setProperty('--n', n);
+  renderBoard(); updateHUD(); show('play');
+  var lbl = (mode==='pkhost')?'PK · 发起挑战' : (mode==='pkguest' ? ('PK · 挑战 ' + (S.pk?S.pk.name:'对手') + ' ' + fmtTime(S.pk?S.pk.time:0)) : '练习模式');
+  $('#playModeLabel').textContent = lbl;
+  $('#roomNo').textContent = '题号 ' + S.seed.toString(36).toUpperCase();
+  startTimer();
+}
+function renderBoard(){
+  var board=$('#board'); board.innerHTML='';
+  var n=S.n;
+  for(var i=0;i<n*n;i++){
+    var v=S.board[i];
+    var cell=document.createElement('div');
+    if(v===0){ cell.className='cell blank'; }
+    else {
+      cell.className='cell tile';
+      cell.textContent=String(v);
+      cell.style.background=PALETTE[(v-1)%PALETTE.length];
+      (function(idx){ cell.addEventListener('click', function(){ tryMove(idx); }); })(i);
+    }
+    board.appendChild(cell);
+  }
+}
+function updateHUD(){ $('#moves').textContent=String(S.moves); }
+function startTimer(){
+  stopTimer(); S.startAt=Date.now(); S.elapsed=0; $('#timer').textContent='00:00';
+  S.timer=setInterval(function(){ S.elapsed=Math.floor((Date.now()-S.startAt)/1000); $('#timer').textContent=fmtTime(S.elapsed); },250);
+}
+function stopTimer(){ if(S.timer){ clearInterval(S.timer); S.timer=null; } }
+function tryMove(idx){
+  if(S.solved) return;
+  if(neighbors(S.n,S.blank).indexOf(idx)<0) return;
+  S.board[S.blank]=S.board[idx]; S.board[idx]=0; S.blank=idx; S.moves++;
+  renderBoard(); updateHUD();
+  if(isSolved(S.board,S.n)) finish();
+}
+
+/* ===== 结算 ===== */
+function finish(){
+  if(S.solved) return; S.solved=true; stopTimer();
+  S.elapsed=Math.floor((Date.now()-S.startAt)/1000);
+  var secs=S.elapsed;
+  if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(S.mode==='practice'){
+    showWin('🎉','完成！','用时'+fmtTime(secs)+' · '+S.moves+' 步',
+      [ {t:'再来一局',p:true,fn:function(){ startPlay(S.n,'practice',rndSeed()); }},
+        {t:'返回',fn:function(){ hideWin(); show('practice'); }} ]);
+  } else if(S.mode==='pkhost'){
+    var code=pkEncode();
+    showWin('🏁','本局完成','用时'+fmtTime(secs)+' · '+S.moves+' 步',
+      [ {t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
+        {t:'再来一局',fn:function(){ hideWin(); startPlay(S.n,'pkhost',rndSeed()); }},
+        {t:'返回',fn:function(){ hideWin(); show('pk'); }} ], {code:code});
+  } else {
+    var op=S.pk?S.pk.time:0, win = secs<op, tie = secs===op;
+    var head = win?'🏆 你更快！':(tie?'打平！':'再接再厉');
+    var line = '你 '+fmtTime(secs)+' · 对手 '+(S.pk?S.pk.name:'对手')+' '+fmtTime(op);
+    showWin(win?'🏆':(tie?'🤝':'💪'), head, line,
+      [ {t:'再挑战一次',p:true,fn:function(){ hideWin(); startPlay(S.n,'pkguest',S.seed,S.pk); }},
+        {t:'返回',fn:function(){ hideWin(); show('pk'); }} ]);
+  }
+}
+function showWin(emoji,title,sub,buttons,opt){
+  opt=opt||{};
+  var card=$('#winCard');
+  var html='<div class="we">'+emoji+'</div><h2>'+title+'</h2><div class="ws">'+sub+'</div>';
+  if(opt.code){ html+='<div class="codebox" id="codeBox">'+opt.code+'</div>'; }
+  html+='<div class="win-btns" id="winBtns"></div>';
+  card.innerHTML=html;
+  var box=$('#winBtns');
+  buttons.forEach(function(b){
+    var el=document.createElement('button'); el.textContent=b.t; if(b.p) el.className='primary';
+    el.addEventListener('click', b.fn); box.appendChild(el);
+  });
+  $('#winOverlay').classList.add('on');
+}
+function hideWin(){ $('#winOverlay').classList.remove('on'); }
+
+/* ===== PK 编码 ===== */
+function pkEncode(){
+  return ['H1', S.n, S.seed.toString(36).toUpperCase(), Math.max(0,S.elapsed|0), S.nickname].join('-');
+}
+function pkDecode(code){
+  code=String(code||'').trim();
+  var a=code.split('-');
+  if(a.length<5 || a[0]!=='H1') return null;
+  var n=+a[1], seed=parseInt(a[2],36)>>>0, time=+a[3], name=setNick(a[4]);
+  if([3,4].indexOf(n)<0 || !(time>0)) return null;
+  return {n:n,seed:seed,time:time,name:name};
+}
+function copyText(t){
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t); return; } }catch(e){}
+  try{ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }catch(e){}
+}
+function toast(msg){
+  var d=document.createElement('div');
+  d.textContent=msg;
+  d.style.cssText='position:fixed;left:50%;bottom:12%;transform:translateX(-50%);background:rgba(42,36,64,.92);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;font-size:14px;z-index:99;';
+  document.body.appendChild(d); setTimeout(function(){ d.style.opacity='0'; d.style.transition='opacity .4s'; },900);
+  setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },1400);
+}
+
+/* ===== 选择状态 ===== */
+var practiceSize=3, pkSize=3;
+$$('.size-card[data-size]').forEach(function(b){ b.addEventListener('click', function(){
+  practiceSize=+b.getAttribute('data-size');
+  $$('.size-card[data-size]').forEach(function(x){ x.classList.toggle('on', x===b); });
+}); });
+$$('.size-card[data-pksize]').forEach(function(b){ b.addEventListener('click', function(){
+  pkSize=+b.getAttribute('data-pksize');
+  $$('.size-card[data-pksize]').forEach(function(x){ x.classList.toggle('on', x===b); });
+}); });
+
+/* ===== 导航 ===== */
+document.addEventListener('click', function(e){
+  var onl=e.target.closest('[data-online]');
+  if(onl){ openOnline(onl.getAttribute('data-online')); return; }
+  var go=e.target.closest('[data-go]');
+  if(go){ show(go.getAttribute('data-go')); return; }
+  var bk=e.target.closest('[data-back]');
+  if(bk){ show(bk.getAttribute('data-back')); return; }
+  var md=e.target.closest('[data-mode]');
+  if(md){ var mm=md.getAttribute('data-mode'); if(mm==='online') show('online'); else openTri(mm); return; }
+  var pj=e.target.closest('[data-proj]');
+  if(pj){ var pp=pj.getAttribute('data-proj'); if(pp==='slide') show('detail'); else if(pp==='memory') show('memdetail'); else if(pp==='link') show('linkdetail'); else if(pp==='schulte') show('schdetail'); else if(pp==='flash') show('fldetail'); else if(pp==='merge') show('mgdetail'); else if(pp==='sudoku') show('sddetail'); }
+});
+
+/* ===== 顶部按钮 ===== */
+$('#practiceStart').addEventListener('click', function(){ startPlay(practiceSize,'practice',rndSeed()); });
+$('#pkCreate').addEventListener('click', function(){ startPlay(pkSize,'pkhost',rndSeed()); });
+$('#pkJoin').addEventListener('click', function(){
+  var code=$('#pkCodeInput').value;
+  var pk=pkDecode(code);
+  if(!pk){ toast('挑战码无效'); return; }
+  startPlay(pk.n,'pkguest',pk.seed,pk);
+});
+$('#saveNick').addEventListener('click', function(){
+  var v=setNick($('#nick').value); $('#nick').value=v; S.nickname=v;
+  try{ localStorage.setItem('bt_nick', v); }catch(e){} toast('昵称已保存');
+});
+$('#playBack').addEventListener('click', function(){ stopTimer(); if(S.mode==='pkhost'||S.mode==='pkguest') show('pk'); else show('practice'); });
+$('#btnShuffle').addEventListener('click', function(){
+  if(S.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; }
+  stopTimer();
+  var m=(S.mode==='pkhost')?'pkhost':'practice';
+  startPlay(S.n, m, rndSeed());
+});
+
+/* ===== 新手教学 ===== */
+var TUT=[
+  { title:'目标：按顺序归位', desc:'把数字 1、2、3……依次排好，最后右下角留一个空格，就完成了。',
+    board:[1,2,3,4,5,6,7,8,0], hl:[8], dim:[] },
+  { title:'操作：点旁边的数字', desc:'点击与空格相邻的数字，它就会滑进空格里。',
+    board:[1,2,3,4,5,6,7,0,8], hl:[8], dim:[] },
+  { title:'规则：只能上下左右', desc:'数字只能向相邻的空格滑动，不能斜着走，也不能跳过其它数字。',
+    board:[1,2,3,4,0,6,7,8,5], hl:[1,3,5,7], dim:[0,2,4,6,8] },
+  { title:'技巧：先排第一行', desc:'先把第一行和第一列排好，再逐步处理剩下的区域，会容易很多。',
+    board:[1,2,3,4,5,6,7,8,0], hl:[0,1,2], dim:[3,4,5,6,7,8] }
+];
+var tutIdx=0;
+function renderTut(i){
+  tutIdx=i;
+  var t=TUT[i];
+  var mini=$('#tutMini'); mini.innerHTML='';
+  for(var k=0;k<9;k++){
+    var v=t.board[k];
+    var c=document.createElement('div');
+    c.className='c';
+    if(v===0){ c.className+=' blank'; }
+    else { c.textContent=String(v); c.style.background=PALETTE[(v-1)%PALETTE.length]; }
+    if(t.hl && t.hl.indexOf(k)>=0) c.className+=' hl';
+    if(t.dim && t.dim.indexOf(k)>=0) c.className+=' dim';
+    mini.appendChild(c);
+  }
+  $('#tutTitle').textContent=t.title;
+  $('#tutDesc').textContent=t.desc;
+  var dots=$('#tutDots'); dots.innerHTML='';
+  for(var d=0;d<TUT.length;d++){ var it=document.createElement('i'); if(d===i) it.className='on'; dots.appendChild(it); }
+  $('#tutPrev').style.visibility = (i===0?'hidden':'visible');
+  $('#tutNext').textContent = (i===TUT.length-1?'完成':'下一步');
+}
+$('#tutPrev').addEventListener('click', function(){ if(tutIdx>0) renderTut(tutIdx-1); });
+$('#tutNext').addEventListener('click', function(){ if(tutIdx<TUT.length-1) renderTut(tutIdx+1); else { renderTut(0); show('detail'); } });
+
+/* ===== 记忆配对 ===== */
+var MEM_SYMBOLS=[
+ '<svg viewBox="0 0 100 100"><path d="M50 12 L61 39 L90 42 L68 62 L75 90 L50 74 L25 90 L32 62 L10 42 L39 39 Z" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 100 100"><path d="M50 88 C10 60 8 30 26 20 C38 13 50 22 50 34 C50 22 62 13 74 20 C92 30 90 60 50 88 Z" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 100 100"><rect x="28" y="28" width="44" height="44" rx="9" transform="rotate(45 50 50)" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 100 100"><path d="M50 18 L86 80 H14 Z" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 100 100"><path d="M58 10 L30 55 H48 L40 90 L74 42 H54 Z" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 100 100"><circle cx="35" cy="35" r="17" fill="#fff"/><circle cx="65" cy="35" r="17" fill="#fff"/><circle cx="35" cy="65" r="17" fill="#fff"/><circle cx="65" cy="65" r="17" fill="#fff"/><circle cx="50" cy="50" r="15" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 100 100"><rect x="42" y="16" width="16" height="68" rx="8" fill="#fff"/><rect x="16" y="42" width="68" height="16" rx="8" fill="#fff"/></svg>',
+ '<svg viewBox="0 0 100 100"><path d="M50 12 C53 40 60 47 88 50 C60 53 53 60 50 88 C47 60 40 53 12 50 C40 47 47 40 50 12 Z" fill="#fff"/></svg>'
+];
+var M={cols:3,total:6,pairs:3,cards:[],first:-1,second:-1,lock:false,matched:0,moves:0,startAt:0,timer:null,elapsed:0,mode:'practice',seed:0,pk:null,solved:false};
+function memDeck(pairs,seed){
+  var arr=[]; for(var i=0;i<pairs;i++){ arr.push(i); arr.push(i); }
+  var rng=mulberry32((seed>>>0)||1);
+  for(var j=arr.length-1;j>0;j--){ var k=(rng()*(j+1))|0; var t=arr[j]; arr[j]=arr[k]; arr[k]=t; }
+  return arr.map(function(sym){ return {sym:sym,flipped:false,matched:false}; });
+}
+function memStart(total,mode,seed,pk){
+  M.total=total; M.cols=(total===6?3:4); M.pairs=total/2; M.mode=mode; M.seed=seed>>>0; M.pk=pk||null;
+  M.cards=memDeck(M.pairs,M.seed); M.first=-1; M.second=-1; M.lock=false; M.matched=0; M.moves=0; M.solved=false;
+  $('#memBoard').style.setProperty('--mc',M.cols);
+  buildMemBoard(); updateMemHUD();
+  $('#memLabel').textContent = (mode==='pkhost')?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+(M.pk?M.pk.name:'对手')+' '+fmtTime(M.pk?M.pk.time:0)):'练习模式');
+  $('#memRoom').textContent='题号 '+M.seed.toString(36).toUpperCase();
+  show('memplay'); startMemTimer();
+}
+function buildMemBoard(){
+  var b=$('#memBoard'); b.innerHTML=''; M.els=[];
+  M.cards.forEach(function(c,i){
+    var el=document.createElement('button'); el.className='mcard';
+    var mi=document.createElement('div'); mi.className='mi';
+    var bk=document.createElement('div'); bk.className='mface back';
+    var fr=document.createElement('div'); fr.className='mface front';
+    fr.style.background=PALETTE[c.sym%PALETTE.length];
+    fr.innerHTML=MEM_SYMBOLS[c.sym%MEM_SYMBOLS.length];
+    mi.appendChild(bk); mi.appendChild(fr); el.appendChild(mi);
+    el.addEventListener('click', function(){ flipMem(i); });
+    b.appendChild(el); M.els.push(el);
+  });
+}
+function syncMemCard(i){ var el=M.els&&M.els[i]; if(!el) return; el.classList.toggle('flipped', !!(M.cards[i].flipped||M.cards[i].matched)); el.classList.toggle('matched', !!M.cards[i].matched); }
+function updateMemHUD(){ $('#memPairs').textContent=M.matched+'/'+M.pairs; $('#memMoves').textContent=String(M.moves); }
+function startMemTimer(){ stopMemTimer(); M.startAt=Date.now(); M.elapsed=0; $('#memTimer').textContent='00:00'; M.timer=setInterval(function(){ M.elapsed=Math.floor((Date.now()-M.startAt)/1000); $('#memTimer').textContent=fmtTime(M.elapsed); },250); }
+function stopMemTimer(){ if(M.timer){ clearInterval(M.timer); M.timer=null; } }
+function flipMem(i){
+  if(M.lock||M.solved) return;
+  var c=M.cards[i]; if(c.matched||c.flipped) return;
+  c.flipped=true; syncMemCard(i);
+  if(M.first<0){ M.first=i; return; }
+  M.second=i; M.moves++; updateMemHUD();
+  var idxA=M.first, idxB=M.second, a=M.cards[idxA], b=M.cards[idxB];
+  if(a.sym===b.sym){
+    a.matched=b.matched=true; M.matched++; M.first=-1; M.second=-1; updateMemHUD();
+    syncMemCard(idxA); syncMemCard(idxB);
+    if(M.matched>=M.pairs) finishMem();
+  } else {
+    M.lock=true;
+    setTimeout(function(){ M.cards[idxA].flipped=false; M.cards[idxB].flipped=false; M.first=-1; M.second=-1; M.lock=false; syncMemCard(idxA); syncMemCard(idxB); },760);
+  }
+}
+function finishMem(){
+  if(M.solved) return; M.solved=true; stopMemTimer(); M.elapsed=Math.floor((Date.now()-M.startAt)/1000);
+  var secs=M.elapsed;
+  if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(M.mode==='practice'){
+    showWin('🎉','全部配对完成！','用时'+fmtTime(secs)+' · '+M.moves+' 步',
+      [{t:'再来一局',p:true,fn:function(){ hideWin(); memStart(M.total,'practice',rndSeed()); }},
+       {t:'返回',fn:function(){ hideWin(); show('mempractice'); }}]);
+  } else if(M.mode==='pkhost'){
+    var code=memEncode();
+    showWin('🏁','本局完成','用时'+fmtTime(secs)+' · '+M.moves+' 步',
+      [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
+       {t:'再来一局',fn:function(){ hideWin(); memStart(M.total,'pkhost',rndSeed()); }},
+       {t:'返回',fn:function(){ hideWin(); show('mempk'); }}],{code:code});
+  } else {
+    var op=M.pk?M.pk.time:0, win=secs<op, tie=secs===op;
+    showWin(win?'🏆':(tie?'🤝':'💪'), win?'你更快！':(tie?'打平！':'再接再厉'),
+      '你 '+fmtTime(secs)+' · 对手 '+(M.pk?M.pk.name:'对手')+' '+fmtTime(op),
+      [{t:'再挑战一次',p:true,fn:function(){ hideWin(); memStart(M.total,'pkguest',M.seed,M.pk); }},
+       {t:'返回',fn:function(){ hideWin(); show('mempk'); }}]);
+  }
+}
+function memEncode(){ return ['M1',M.total,M.seed.toString(36).toUpperCase(),Math.max(0,M.elapsed|0),S.nickname].join('-'); }
+function memDecode(code){
+  code=String(code||'').trim(); var a=code.split('-');
+  if(a.length<5||a[0]!=='M1') return null;
+  var total=+a[1], seed=parseInt(a[2],36)>>>0, time=+a[3], name=setNick(a[4]);
+  if([6,12,16].indexOf(total)<0||!(time>0)) return null;
+  return {total:total,seed:seed,time:time,name:name};
+}
+var MEM_TUT=[
+  {title:'目标：全部配对',desc:'翻开两张图案相同的卡片即配对成功；把全部图案配完就完成。',cards:['m0','m0','m1','m1','m2','m2'],hl:[]},
+  {title:'操作：一次翻两张',desc:'先点一张，再点另一张；两张相同就会保持翻开。',cards:['b','b','b','b','b','b'],hl:[0]},
+  {title:'不同会翻回去',desc:'两张图案不同时，会短暂显示后翻回去，记住它们的位置。',cards:['f0','f1','b','b','b','b'],hl:[0,1]},
+  {title:'技巧：成对记忆',desc:'先记角落与边缘，按“先配对已知、再探索未知”的顺序更稳。',cards:['m0','m0','m1','m1','m2','m2'],hl:[]}
+];
+var memTutIdx=0;
+function renderMemTut(i){
+  memTutIdx=i; var t=MEM_TUT[i]; var mini=$('#memTutMini'); mini.innerHTML='';
+  t.cards.forEach(function(v,k){
+    var c=document.createElement('div'); c.className='mc';
+    if(v==='b'){ c.classList.add('back'); }
+    else { var sym=+v.slice(1); c.classList.add('face'); c.style.background=PALETTE[sym%PALETTE.length]; c.innerHTML=MEM_SYMBOLS[sym%MEM_SYMBOLS.length]; if(v.charAt(0)==='m') c.classList.add('dim'); }
+    if(t.hl.indexOf(k)>=0) c.classList.add('hl');
+    mini.appendChild(c);
+  });
+  $('#memTutTitle').textContent=t.title; $('#memTutDesc').textContent=t.desc;
+  var dots=$('#memTutDots'); dots.innerHTML='';
+  for(var d=0;d<MEM_TUT.length;d++){ var it=document.createElement('i'); if(d===i) it.className='on'; dots.appendChild(it); }
+  $('#memTutPrev').style.visibility=(i===0?'hidden':'visible');
+  $('#memTutNext').textContent=(i===MEM_TUT.length-1?'完成':'下一步');
+}
+var memPracticeSize=6, memPkSize=6;
+$$('.size-card[data-mem]').forEach(function(b){ b.addEventListener('click', function(){ memPracticeSize=+b.getAttribute('data-mem'); $$('.size-card[data-mem]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$$('.size-card[data-memsize]').forEach(function(b){ b.addEventListener('click', function(){ memPkSize=+b.getAttribute('data-memsize'); $$('.size-card[data-memsize]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$('#memStart').addEventListener('click', function(){ memStart(memPracticeSize,'practice',rndSeed()); });
+$('#memCreate').addEventListener('click', function(){ memStart(memPkSize,'pkhost',rndSeed()); });
+$('#memJoin').addEventListener('click', function(){ var pk=memDecode($('#memCodeInput').value); if(!pk){ toast('挑战码无效'); return; } memStart(pk.total,'pkguest',pk.seed,pk); });
+$('#memSaveNick').addEventListener('click', function(){ var v=setNick($('#memNick').value); $('#memNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
+$('#memBack').addEventListener('click', function(){ stopMemTimer(); if(M.mode==='pkhost'||M.mode==='pkguest') show('mempk'); else show('mempractice'); });
+$('#memShuffle').addEventListener('click', function(){ if(M.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopMemTimer(); var mo=(M.mode==='pkhost')?'pkhost':'practice'; memStart(M.total,mo,rndSeed()); });
+$('#memTutPrev').addEventListener('click', function(){ if(memTutIdx>0) renderMemTut(memTutIdx-1); });
+$('#memTutNext').addEventListener('click', function(){ if(memTutIdx<MEM_TUT.length-1) renderMemTut(memTutIdx+1); else { renderMemTut(0); show('memdetail'); } });
+
+/* ===== 图形连连看 ===== */
+var L={cols:6,rows:4,total:24,remaining:0,grid:[],sel:null,moves:0,startAt:0,timer:null,elapsed:0,mode:'practice',seed:0,pk:null,solved:false,cellEls:[],lock:false,shuffleCount:0};
+var LINK_SYMBOLS=MEM_SYMBOLS;
+function linkDeck(cols,rows,seed){
+  var total=cols*rows, pairs=total/2, arr=[];
+  for(var i=0;i<pairs;i++){ var s=i%LINK_SYMBOLS.length; arr.push(s); arr.push(s); }
+  var rng=mulberry32((seed>>>0)||1);
+  for(var j=arr.length-1;j>0;j--){ var k=(rng()*(j+1))|0; var t=arr[j]; arr[j]=arr[k]; arr[k]=t; }
+  var grid=[]; for(var r=0;r<rows;r++) grid.push(arr.slice(r*cols,(r+1)*cols));
+  return grid;
+}
+function linkStart(cols,rows,mode,seed,pk){
+  L.cols=cols; L.rows=rows; L.total=cols*rows; L.remaining=L.total; L.mode=mode; L.seed=seed>>>0; L.pk=pk||null;
+  L.sel=null; L.moves=0; L.solved=false; L.lock=false; L.shuffleCount=0;
+  L.grid=linkDeck(cols,rows,L.seed);
+  var guard=0; while(L.remaining>0 && !linkFindAny() && guard++<80){ linkShuffleValues(); }
+  buildLinkBoard(); updateLinkHUD();
+  $('#linkLabel').textContent=(mode==='pkhost')?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+(L.pk?L.pk.name:'对手')+' '+fmtTime(L.pk?L.pk.time:0)):'练习模式');
+  $('#linkRoom').textContent='题号 '+L.seed.toString(36).toUpperCase();
+  show('linkplay'); startLinkTimer();
+}
+function buildLinkBoard(){
+  var b=$('#linkBoard'); b.innerHTML=''; b.style.setProperty('--lc',L.cols); L.cellEls=[];
+  for(var r=0;r<L.rows;r++) for(var c=0;c<L.cols;c++){
+    var cell=document.createElement('div'); cell.className='lcell';
+    var v=L.grid[r][c];
+    if(v===null){ cell.classList.add('empty'); }
+    else {
+      var t=document.createElement('button'); t.className='ltile'; t.style.background=PALETTE[v%PALETTE.length]; t.innerHTML=LINK_SYMBOLS[v%LINK_SYMBOLS.length];
+      (function(rr,cc,tt){ tt.addEventListener('click', function(){ clickLink(rr,cc); }); })(r,c,t);
+      cell.appendChild(t);
+    }
+    b.appendChild(cell); L.cellEls.push(cell);
+  }
+}
+function linkTileEl(r,c){ var cell=L.cellEls[r*L.cols+c]; return cell?cell.querySelector('.ltile'):null; }
+function linkSelect(r,c,on){ var t=linkTileEl(r,c); if(t) t.classList.toggle('sel', !!on); }
+function updateLinkHUD(){ $('#linkLeft').textContent=String(Math.ceil(L.remaining/2)); $('#linkMoves').textContent=String(L.moves); }
+function startLinkTimer(){ stopLinkTimer(); L.startAt=Date.now(); L.elapsed=0; $('#linkTimer').textContent='00:00'; L.timer=setInterval(function(){ L.elapsed=Math.floor((Date.now()-L.startAt)/1000); $('#linkTimer').textContent=fmtTime(L.elapsed); },250); }
+function stopLinkTimer(){ if(L.timer){ clearInterval(L.timer); L.timer=null; } }
+function clickLink(r,c){
+  if(L.lock||L.solved) return;
+  if(L.grid[r][c]===null) return;
+  if(!L.sel){ L.sel={r:r,c:c}; linkSelect(r,c,true); return; }
+  var s=L.sel;
+  if(s.r===r&&s.c===c){ linkSelect(r,c,false); L.sel=null; return; }
+  if(L.grid[s.r][s.c]===L.grid[r][c] && linkConnect(s,{r:r,c:c})){
+    linkSelect(s.r,s.c,false); var a=s, b={r:r,c:c}; L.sel=null; L.moves++; updateLinkHUD(); linkRemove(a,b);
+  } else {
+    linkSelect(s.r,s.c,false); linkSelect(r,c,true); L.sel={r:r,c:c};
+  }
+}
+function linkConnect(a,b){
+  var R=L.rows,C=L.cols,H=R+2,W=C+2, AR=a.r+1,AC=a.c+1,BR=b.r+1,BC=b.c+1;
+  function emp(r,c){
+    if(r<0||c<0||r>=H||c>=W) return false;
+    if(r===0||c===0||r===H-1||c===W-1) return true;   // 棋盘外侧通道
+    if(r===AR&&c===AC) return true;
+    if(r===BR&&c===BC) return true;
+    return L.grid[r-1][c-1]===null;
+  }
+  var DR=[-1,1,0,0], DC=[0,0,-1,1], dist={}, dq=[], head=0;
+  function key(r,c,d){ return (r*W+c)*4+d; }
+  for(var d=0;d<4;d++){
+    var nr=AR+DR[d], nc=AC+DC[d];
+    if(!emp(nr,nc)) continue;
+    var k=key(nr,nc,d);
+    if(dist[k]===undefined){ dist[k]=0; dq.push({r:nr,c:nc,d:d,t:0}); }
+  }
+  while(head<dq.length){
+    var st=dq[head++];
+    if(st.r===BR&&st.c===BC) return true;
+    for(var d2=0;d2<4;d2++){
+      var nr2=st.r+DR[d2], nc2=st.c+DC[d2];
+      if(!emp(nr2,nc2)) continue;
+      var nt=st.t+(d2===st.d?0:1); if(nt>2) continue;
+      var k2=key(nr2,nc2,d2);
+      if(dist[k2]===undefined||nt<dist[k2]){
+        dist[k2]=nt;
+        if(d2===st.d) dq.splice(head,0,{r:nr2,c:nc2,d:d2,t:nt});
+        else dq.push({r:nr2,c:nc2,d:d2,t:nt});
+      }
+    }
+  }
+  return false;
+}
+function linkFindAny(){
+  var groups={}, r, c, v;
+  for(r=0;r<L.rows;r++) for(c=0;c<L.cols;c++){ v=L.grid[r][c]; if(v===null) continue; (groups[v]=groups[v]||[]).push({r:r,c:c}); }
+  for(var k in groups){ var g=groups[k]; for(var i=0;i<g.length;i++) for(var j=i+1;j<g.length;j++){ if(linkConnect(g[i],g[j])) return true; } }
+  return false;
+}
+function linkShuffleValues(){
+  L.shuffleCount=(L.shuffleCount||0)+1;
+  var rng=mulberry32((L.seed ^ Math.imul(L.shuffleCount,2654435761))>>>0);
+  var cells=[], syms=[], r, c;
+  for(r=0;r<L.rows;r++) for(c=0;c<L.cols;c++){ if(L.grid[r][c]!==null){ cells.push([r,c]); syms.push(L.grid[r][c]); } }
+  for(var i=syms.length-1;i>0;i--){ var j=(rng()*(i+1))|0; var t=syms[i]; syms[i]=syms[j]; syms[j]=t; }
+  cells.forEach(function(p,i){ L.grid[p[0]][p[1]]=syms[i]; });
+}
+function linkRemove(a,b){
+  L.lock=true;
+  var c1=L.cellEls[a.r*L.cols+a.c], c2=L.cellEls[b.r*L.cols+b.c];
+  if(c1) c1.classList.add('removing'); if(c2) c2.classList.add('removing');
+  setTimeout(function(){
+    L.grid[a.r][a.c]=null; L.grid[b.r][b.c]=null; L.remaining-=2;
+    [c1,c2].forEach(function(cell){ if(cell){ cell.classList.remove('removing'); cell.classList.add('empty'); cell.innerHTML=''; } });
+    L.lock=false;
+    if(L.remaining<=0){ finishLink(); return; }
+    if(!linkFindAny()){ linkShuffleValues(); buildLinkBoard(); toast('无可用连线，已重新排列'); }
+    updateLinkHUD();
+  },240);
+}
+function finishLink(){
+  if(L.solved) return; L.solved=true; stopLinkTimer(); L.elapsed=Math.floor((Date.now()-L.startAt)/1000);
+  var secs=L.elapsed;
+  if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(L.mode==='practice'){
+    showWin('🎉','全部消除！','用时'+fmtTime(secs)+' · '+L.moves+' 步',
+      [{t:'再来一局',p:true,fn:function(){ hideWin(); linkStart(L.cols,L.rows,'practice',rndSeed()); }},
+       {t:'返回',fn:function(){ hideWin(); show('linkpractice'); }}]);
+  } else if(L.mode==='pkhost'){
+    var code=linkEncode();
+    showWin('🏁','本局完成','用时'+fmtTime(secs)+' · '+L.moves+' 步',
+      [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
+       {t:'再来一局',fn:function(){ hideWin(); linkStart(L.cols,L.rows,'pkhost',rndSeed()); }},
+       {t:'返回',fn:function(){ hideWin(); show('linkpk'); }}],{code:code});
+  } else {
+    var op=L.pk?L.pk.time:0, win=secs<op, tie=secs===op;
+    showWin(win?'🏆':(tie?'🤝':'💪'), win?'你更快！':(tie?'打平！':'再接再厉'),
+      '你 '+fmtTime(secs)+' · 对手 '+(L.pk?L.pk.name:'对手')+' '+fmtTime(op),
+      [{t:'再挑战一次',p:true,fn:function(){ hideWin(); linkStart(L.cols,L.rows,'pkguest',L.seed,L.pk); }},
+       {t:'返回',fn:function(){ hideWin(); show('linkpk'); }}]);
+  }
+}
+function linkEncode(){ return ['L1',L.cols,L.rows,L.seed.toString(36).toUpperCase(),Math.max(0,L.elapsed|0),S.nickname].join('-'); }
+function linkDecode(code){
+  code=String(code||'').trim(); var a=code.split('-');
+  if(a.length<6||a[0]!=='L1') return null;
+  var cols=+a[1], rows=+a[2], seed=parseInt(a[3],36)>>>0, time=+a[4], name=setNick(a[5]);
+  if(cols<4||rows<4||cols>9||rows>9||!(time>0)) return null;
+  if((cols*rows)%2!==0) return null;
+  return {cols:cols,rows:rows,seed:seed,time:time,name:name};
+}
+var LINK_TUT=[
+  {title:'目标：连掉相同图案',desc:'找出两张相同图案，把它们连接起来就能消除；全部消除即完成。',board:[0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7],hl:[0,8]},
+  {title:'规则：最多两个转弯',desc:'连线只能走水平或垂直，转弯不超过两次；中间不能穿过其它图案。',board:[0,1,2,3,4,5,6,7,1,0,2,3,4,5,6,7],hl:[0,9]},
+  {title:'可以绕到外侧',desc:'如果中间被挡住，可以沿着棋盘外侧绕过去，只要转弯不超过两次。',board:[0,1,2,3,4,5,6,7,1,0,2,3,4,5,6,7],hl:[0,9]},
+  {title:'技巧：先清边缘',desc:'先消除边缘的图案，能打开更多通路，后面会越来越顺。',board:[0,1,2,0,3,4,5,6,7,1,2,3,4,5,6,7],hl:[0,3]}
+];
+var linkTutIdx=0;
+function renderLinkTut(i){
+  linkTutIdx=i; var t=LINK_TUT[i]; var mini=$('#linkTutMini'); mini.innerHTML='';
+  t.board.forEach(function(v,k){
+    var c=document.createElement('div'); c.className='lc';
+    if(v===null||v===undefined){ c.classList.add('empty'); }
+    else { c.style.background=PALETTE[v%PALETTE.length]; c.innerHTML=LINK_SYMBOLS[v%LINK_SYMBOLS.length]; }
+    if(t.hl.indexOf(k)>=0) c.classList.add('hl');
+    mini.appendChild(c);
+  });
+  $('#linkTutTitle').textContent=t.title; $('#linkTutDesc').textContent=t.desc;
+  var dots=$('#linkTutDots'); dots.innerHTML='';
+  for(var d=0;d<LINK_TUT.length;d++){ var it=document.createElement('i'); if(d===i) it.className='on'; dots.appendChild(it); }
+  $('#linkTutPrev').style.visibility=(i===0?'hidden':'visible');
+  $('#linkTutNext').textContent=(i===LINK_TUT.length-1?'完成':'下一步');
+}
+function parseDim(str){ var p=String(str||'').split('x'); return {cols:+p[0]||6, rows:+p[1]||4}; }
+var linkPracticeDim=parseDim('6x4'), linkPkDim=parseDim('6x4');
+$$('.size-card[data-link]').forEach(function(b){ b.addEventListener('click', function(){ linkPracticeDim=parseDim(b.getAttribute('data-link')); $$('.size-card[data-link]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$$('.size-card[data-linksize]').forEach(function(b){ b.addEventListener('click', function(){ linkPkDim=parseDim(b.getAttribute('data-linksize')); $$('.size-card[data-linksize]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$('#linkStart').addEventListener('click', function(){ linkStart(linkPracticeDim.cols,linkPracticeDim.rows,'practice',rndSeed()); });
+$('#linkCreate').addEventListener('click', function(){ linkStart(linkPkDim.cols,linkPkDim.rows,'pkhost',rndSeed()); });
+$('#linkJoin').addEventListener('click', function(){ var pk=linkDecode($('#linkCodeInput').value); if(!pk){ toast('挑战码无效'); return; } linkStart(pk.cols,pk.rows,'pkguest',pk.seed,pk); });
+$('#linkSaveNick').addEventListener('click', function(){ var v=setNick($('#linkNick').value); $('#linkNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
+$('#linkBack').addEventListener('click', function(){ stopLinkTimer(); if(L.mode==='pkhost'||L.mode==='pkguest') show('linkpk'); else show('linkpractice'); });
+$('#linkShuffle').addEventListener('click', function(){ if(L.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopLinkTimer(); var mo=(L.mode==='pkhost')?'pkhost':'practice'; linkStart(L.cols,L.rows,mo,rndSeed()); });
+$('#linkTutPrev').addEventListener('click', function(){ if(linkTutIdx>0) renderLinkTut(linkTutIdx-1); });
+$('#linkTutNext').addEventListener('click', function(){ if(linkTutIdx<LINK_TUT.length-1) renderLinkTut(linkTutIdx+1); else { renderLinkTut(0); show('linkdetail'); } });
+
+/* ===== 舒尔特方格 ===== */
+var C={n:5,total:25,grid:[],next:1,errors:0,startAt:0,timer:null,elapsed:0,finalTime:0,mode:'practice',seed:0,pk:null,solved:false,cellEls:[]};
+function schDeck(total,seed){
+  var arr=[]; for(var i=1;i<=total;i++) arr.push(i);
+  var rng=mulberry32((seed>>>0)||1);
+  for(var j=arr.length-1;j>0;j--){ var k=(rng()*(j+1))|0; var t=arr[j]; arr[j]=arr[k]; arr[k]=t; }
+  return arr;
+}
+function schStart(n,mode,seed,pk){
+  C.n=n; C.total=n*n; C.mode=mode; C.seed=seed>>>0; C.pk=pk||null;
+  C.next=1; C.errors=0; C.elapsed=0; C.finalTime=0; C.solved=false;
+  C.grid=schDeck(C.total,C.seed);
+  buildSchBoard(); updateSchHUD();
+  $('#schLabel').textContent=(mode==='pkhost')?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+(C.pk?C.pk.name:'对手')+' '+fmtTime(C.pk?C.pk.time:0)):'练习模式');
+  $('#schRoom').textContent='题号 '+C.seed.toString(36).toUpperCase();
+  show('schplay'); startSchTimer();
+}
+function buildSchBoard(){
+  var b=$('#schBoard'); b.innerHTML=''; b.style.setProperty('--sn',C.n); C.cellEls=[];
+  C.grid.forEach(function(v,i){
+    var el=document.createElement('button'); el.className='stile'; el.textContent=String(v); el.style.background=PALETTE[(v-1)%PALETTE.length];
+    el.addEventListener('click', function(){ clickSch(i); });
+    b.appendChild(el); C.cellEls.push(el);
+  });
+}
+function updateSchHUD(){ $('#schNext').textContent=String(Math.min(C.next,C.total)); $('#schErr').textContent=String(C.errors); }
+function startSchTimer(){ stopSchTimer(); C.startAt=Date.now(); C.elapsed=0; $('#schTimer').textContent='00:00'; C.timer=setInterval(function(){ C.elapsed=Math.floor((Date.now()-C.startAt)/1000); $('#schTimer').textContent=fmtTime(C.elapsed); },250); }
+function stopSchTimer(){ if(C.timer){ clearInterval(C.timer); C.timer=null; } }
+function clickSch(i){
+  if(C.solved) return;
+  var v=C.grid[i];
+  if(v<C.next) return;
+  var el=C.cellEls[i];
+  if(v===C.next){
+    el.classList.add('done'); C.next++; updateSchHUD();
+    if(C.next>C.total) finishSch();
+  } else {
+    C.errors++; updateSchHUD();
+    el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong');
+    setTimeout(function(){ el.classList.remove('wrong'); },320);
+  }
+}
+function finishSch(){
+  if(C.solved) return; C.solved=true; stopSchTimer(); C.elapsed=Math.floor((Date.now()-C.startAt)/1000); C.finalTime=C.elapsed+C.errors;
+  var secs=C.elapsed, errs=C.errors, adj=C.finalTime;
+  if(window.IRON&&IRON.active){ ironEventDone(adj); return; }
+  if(C.mode==='practice'){
+    showWin('🎉','全部点完！','用时'+fmtTime(secs)+' · 失误'+errs+' · 计入'+fmtTime(adj),
+      [{t:'再来一局',p:true,fn:function(){ hideWin(); schStart(C.n,'practice',rndSeed()); }},
+       {t:'返回',fn:function(){ hideWin(); show('schpractice'); }}]);
+  } else if(C.mode==='pkhost'){
+    var code=schEncode();
+    showWin('🏁','本局完成','用时'+fmtTime(secs)+' · 失误'+errs+' · 计入'+fmtTime(adj),
+      [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
+       {t:'再来一局',fn:function(){ hideWin(); schStart(C.n,'pkhost',rndSeed()); }},
+       {t:'返回',fn:function(){ hideWin(); show('schpk'); }}],{code:code});
+  } else {
+    var op=C.pk?C.pk.time:0, win=adj<op, tie=adj===op;
+    showWin(win?'🏆':(tie?'🤝':'💪'), win?'你更快！':(tie?'打平！':'再接再厉'),
+      '你 '+fmtTime(adj)+' · 对手 '+(C.pk?C.pk.name:'对手')+' '+fmtTime(op),
+      [{t:'再挑战一次',p:true,fn:function(){ hideWin(); schStart(C.n,'pkguest',C.seed,C.pk); }},
+       {t:'返回',fn:function(){ hideWin(); show('schpk'); }}]);
+  }
+}
+function schEncode(){ return ['C1',C.n,C.seed.toString(36).toUpperCase(),Math.max(0,C.finalTime|0),S.nickname].join('-'); }
+function schDecode(code){
+  code=String(code||'').trim(); var a=code.split('-');
+  if(a.length<5||a[0]!=='C1') return null;
+  var n=+a[1], seed=parseInt(a[2],36)>>>0, time=+a[3], name=setNick(a[4]);
+  if([4,5,6].indexOf(n)<0||!(time>0)) return null;
+  return {n:n,seed:seed,time:time,name:name};
+}
+var SCH_TUT=[
+  {title:'目标：按顺序点',desc:'从 1 开始，依次点到最大的数字；全部点完即完成。',hl:[1]},
+  {title:'方法：余光扫视',desc:'眼睛尽量看方格中央，用余光找下一个数字，比来回转头更快。',hl:[1]},
+  {title:'失误 +1 秒',desc:'点错会计 1 次失误，最终用时加 1 秒，所以稳一点更快。',hl:[5]},
+  {title:'坚持练习',desc:'每天练几分钟，注意力和搜索速度都会提升。',hl:[16]}
+];
+var SCH_DEMO=[7,12,1,9,4,15,6,11,16,3,10,5,8,13,2,14];
+var schTutIdx=0;
+function renderSchTut(i){
+  schTutIdx=i; var t=SCH_TUT[i]; var mini=$('#schTutMini'); mini.innerHTML='';
+  SCH_DEMO.forEach(function(v){
+    var c=document.createElement('div'); c.className='sc'; c.textContent=String(v); c.style.background=PALETTE[(v-1)%PALETTE.length];
+    if(t.hl.indexOf(v)>=0) c.classList.add('hl');
+    mini.appendChild(c);
+  });
+  $('#schTutTitle').textContent=t.title; $('#schTutDesc').textContent=t.desc;
+  var dots=$('#schTutDots'); dots.innerHTML='';
+  for(var d=0;d<SCH_TUT.length;d++){ var it=document.createElement('i'); if(d===i) it.className='on'; dots.appendChild(it); }
+  $('#schTutPrev').style.visibility=(i===0?'hidden':'visible');
+  $('#schTutNext').textContent=(i===SCH_TUT.length-1?'完成':'下一步');
+}
+var schPracticeN=4, schPkN=4;
+$$('.size-card[data-sch]').forEach(function(b){ b.addEventListener('click', function(){ schPracticeN=+b.getAttribute('data-sch'); $$('.size-card[data-sch]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$$('.size-card[data-schsize]').forEach(function(b){ b.addEventListener('click', function(){ schPkN=+b.getAttribute('data-schsize'); $$('.size-card[data-schsize]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$('#schStart').addEventListener('click', function(){ schStart(schPracticeN,'practice',rndSeed()); });
+$('#schCreate').addEventListener('click', function(){ schStart(schPkN,'pkhost',rndSeed()); });
+$('#schJoin').addEventListener('click', function(){ var pk=schDecode($('#schCodeInput').value); if(!pk){ toast('挑战码无效'); return; } schStart(pk.n,'pkguest',pk.seed,pk); });
+$('#schSaveNick').addEventListener('click', function(){ var v=setNick($('#schNick').value); $('#schNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
+$('#schBack').addEventListener('click', function(){ stopSchTimer(); if(C.mode==='pkhost'||C.mode==='pkguest') show('schpk'); else show('schpractice'); });
+$('#schShuffle').addEventListener('click', function(){ if(C.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopSchTimer(); var mo=(C.mode==='pkhost')?'pkhost':'practice'; schStart(C.n,mo,rndSeed()); });
+$('#schTutPrev').addEventListener('click', function(){ if(schTutIdx>0) renderSchTut(schTutIdx-1); });
+$('#schTutNext').addEventListener('click', function(){ if(schTutIdx<SCH_TUT.length-1) renderSchTut(schTutIdx+1); else { renderSchTut(0); show('schdetail'); } });
+
+/* ===== 快闪记忆 ===== */
+var FL_LEVELS=[{len:3,ms:1400},{len:3,ms:1100},{len:4,ms:1200},{len:4,ms:950},{len:5,ms:1000},{len:5,ms:800},{len:6,ms:800},{len:7,ms:700}];
+var F={seqs:[],q:0,input:'',correct:0,startAt:0,timer:null,elapsed:0,mode:'practice',seed:0,pk:null,solved:false,phase:'idle',hideT:null,stepT:null};
+function flGenerate(seed){
+  var rng=mulberry32((seed>>>0)||1), seqs=[];
+  FL_LEVELS.forEach(function(lv){ var s=''; for(var i=0;i<lv.len;i++) s+=String((rng()*10)|0); seqs.push(s); });
+  return seqs;
+}
+function flStart(mode,seed,pk){
+  F.mode=mode; F.seed=seed>>>0; F.pk=pk||null; F.seqs=flGenerate(F.seed); F.q=0; F.correct=0; F.input=''; F.solved=false; F.phase='idle';
+  $('#flCorrect').textContent='0'; $('#flRoom').textContent='题号 '+F.seed.toString(36).toUpperCase();
+  buildFlPad(); show('flplay'); startFlTimer(); flShowQuestion();
+}
+function buildFlPad(){
+  var pad=$('#flPad'); pad.innerHTML='';
+  for(var d=0;d<=9;d++){ (function(dd){ var b=document.createElement('button'); b.className='fl-key'; b.textContent=String(dd); b.addEventListener('click', function(){ flPress(String(dd)); }); pad.appendChild(b); })(d); }
+  var del=document.createElement('button'); del.className='fl-key del'; del.textContent='删除'; del.addEventListener('click', flDel); pad.appendChild(del);
+}
+function startFlTimer(){ stopFlTimer(); F.startAt=Date.now(); F.elapsed=0; $('#flTimer').textContent='00:00'; F.timer=setInterval(function(){ F.elapsed=Math.floor((Date.now()-F.startAt)/1000); $('#flTimer').textContent=fmtTime(F.elapsed); },250); }
+function stopFlTimer(){ if(F.timer){ clearInterval(F.timer); F.timer=null; } }
+function flShowQuestion(){
+  if(F.q>=FL_LEVELS.length){ flFinish(); return; }
+  var lv=FL_LEVELS[F.q]; F.phase='show'; F.input='';
+  $('#flLabel').textContent='第 '+(F.q+1)+'/8 题'; $('#flDiff').textContent='难度 '+lv.len+' 位';
+  $('#flStage').classList.remove('hide'); var _seq=F.seqs[F.q], _html=''; for(var _i=0;_i<_seq.length;_i++){ var _dg=+_seq[_i]; _html+='<span class="fl-digit" style="background:'+PALETTE[_dg%PALETTE.length]+'">'+_seq[_i]+'</span>'; } $('#flStage').innerHTML=_html; flFit();
+  $('#flPrompt').textContent='记住这串数字…';
+  renderFlInput(lv.len);
+  clearTimeout(F.hideT);
+  F.hideT=setTimeout(flBeginInput, lv.ms);
+}
+function renderFlInput(len){
+  var box=$('#flInput'); box.innerHTML='';
+  for(var i=0;i<len;i++){ var s=document.createElement('div'); s.className='fl-slot'+(F.input[i]!==undefined?' filled':''); s.textContent=F.input[i]!==undefined?F.input[i]:''; box.appendChild(s); }
+}
+function flFit(){ var len=FL_LEVELS[F.q].len; var maxW=Math.min(window.innerWidth*0.92,520)-36; var st=$('#flStage'); var fs=Math.min(50, Math.floor(maxW/(len*1.55))); if(fs<20) fs=20; st.style.fontSize=fs+'px'; st.style.letterSpacing='0'; }
+function flBeginInput(){
+  F.phase='input'; $('#flStage').classList.add('hide'); $('#flStage').textContent='·'.repeat(FL_LEVELS[F.q].len); flFit(); $('#flPrompt').textContent='按顺序输入';
+  renderFlInput(FL_LEVELS[F.q].len);
+}
+function flPress(d){
+  if(F.phase!=='input') return; var lv=FL_LEVELS[F.q]; if(F.input.length>=lv.len) return;
+  F.input+=d; renderFlInput(lv.len); if(F.input.length===lv.len) flCheck();
+}
+function flDel(){ if(F.phase!=='input') return; F.input=F.input.slice(0,-1); renderFlInput(FL_LEVELS[F.q].len); }
+function flCheck(){
+  F.phase='check'; var ok=(F.input===F.seqs[F.q]); var slots=document.querySelectorAll('#flInput .fl-slot');
+  for(var i=0;i<slots.length;i++){ slots[i].classList.remove('filled'); slots[i].classList.add(ok?'ok':'bad'); }
+  if(ok){ F.correct++; $('#flCorrect').textContent=String(F.correct); $('#flPrompt').textContent='✅ 正确'; }
+  else { $('#flPrompt').textContent='❌ 正确是 '+F.seqs[F.q]; }
+  clearTimeout(F.stepT); F.stepT=setTimeout(function(){ F.q++; F.input=''; flShowQuestion(); }, ok?650:1150);
+}
+function flFinish(){
+  if(F.solved) return; F.solved=true; stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT);
+  F.elapsed=Math.floor((Date.now()-F.startAt)/1000); var c=F.correct, secs=F.elapsed;
+  if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(F.mode==='practice'){
+    showWin('🎉','挑战完成！','正确 '+c+'/8 · 用时'+fmtTime(secs),
+      [{t:'再来一局',p:true,fn:function(){ hideWin(); flStart('practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('fldetail'); }}]);
+  } else if(F.mode==='pkhost'){
+    var code=flEncode();
+    showWin('🏁','本局完成','正确 '+c+'/8 · 用时'+fmtTime(secs),
+      [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},{t:'再来一局',fn:function(){ hideWin(); flStart('pkhost',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('flpk'); }}],{code:code});
+  } else {
+    var opc=F.pk?F.pk.correct:0, opt=F.pk?F.pk.time:0;
+    var win=(c>opc)||(c===opc&&secs<opt), tie=(c===opc&&secs===opt);
+    showWin(win?'🏆':(tie?'🤝':'💪'), win?'你更强！':(tie?'打平！':'再接再厉'),
+      '你 正确'+c+'/8 用时'+fmtTime(secs)+' · 对手 正确'+opc+'/8 用时'+fmtTime(opt),
+      [{t:'再挑战一次',p:true,fn:function(){ hideWin(); flStart('pkguest',F.seed,F.pk); }},{t:'返回',fn:function(){ hideWin(); show('flpk'); }}]);
+  }
+}
+function flEncode(){ return ['F1',F.seed.toString(36).toUpperCase(),F.correct,Math.max(0,F.elapsed|0),S.nickname].join('-'); }
+function flDecode(code){
+  code=String(code||'').trim(); var a=code.split('-');
+  if(a.length<5||a[0]!=='F1') return null;
+  var seed=parseInt(a[1],36)>>>0, correct=+a[2], time=+a[3], name=setNick(a[4]);
+  if(!(correct>=0&&correct<=8)||!(time>=0)) return null;
+  return {seed:seed,correct:correct,time:time,name:name};
+}
+var FL_TUT=[
+  {title:'目标：按顺序记住',desc:'数字会短暂闪现，消失后按原来的顺序输入。',demo:'5 2 9'},
+  {title:'分组更好记',desc:'把一长串数字分成小组，如 52-97-1，比逐个背更牢。',demo:'5 2 · 9 7 · 1'},
+  {title:'逐题变难',desc:'共 8 题，位数逐渐变多、闪现时间逐渐变短。',demo:'4 8 1 6 3'},
+  {title:'先默念再输入',desc:'消失后先在脑中默念一遍，再慢慢点，比急着点更准。',demo:'7 3 0 5 2 8'}
+];
+var flTutIdx=0;
+function renderFlTut(i){
+  flTutIdx=i; var t=FL_TUT[i];
+  var mini=$('#flTutMini'); mini.innerHTML='';
+  for(var k=0;k<t.demo.length;k++){ var ch=t.demo[k]; if(ch>='0'&&ch<='9'){ var dg=+ch; var sp=document.createElement('span'); sp.className='fl-digit'; sp.style.background=PALETTE[dg%PALETTE.length]; sp.textContent=ch; mini.appendChild(sp); } else if(ch===' '||ch==='·'){ var gp=document.createElement('span'); gp.style.width='6px'; mini.appendChild(gp); } }
+  $('#flTutTitle').textContent=t.title; $('#flTutDesc').textContent=t.desc;
+  var dots=$('#flTutDots'); dots.innerHTML='';
+  for(var d=0;d<FL_TUT.length;d++){ var it=document.createElement('i'); if(d===i) it.className='on'; dots.appendChild(it); }
+  $('#flTutPrev').style.visibility=(i===0?'hidden':'visible');
+  $('#flTutNext').textContent=(i===FL_TUT.length-1?'完成':'下一步');
+}
+$('#flStartBtn').addEventListener('click', function(){ flStart('practice',rndSeed()); });
+$('#flCreate').addEventListener('click', function(){ flStart('pkhost',rndSeed()); });
+$('#flJoin').addEventListener('click', function(){ var pk=flDecode($('#flCodeInput').value); if(!pk){ toast('挑战码无效'); return; } flStart('pkguest',pk.seed,pk); });
+$('#flSaveNick').addEventListener('click', function(){ var v=setNick($('#flNick').value); $('#flNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
+$('#flBack').addEventListener('click', function(){ stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT); if(F.mode==='pkhost'||F.mode==='pkguest') show('flpk'); else show('fldetail'); });
+$('#flShuffle').addEventListener('click', function(){ if(F.mode==='pkguest'){ toast('PK 中不可更换题目'); return; } stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT); var mo=(F.mode==='pkhost')?'pkhost':'practice'; flStart(mo,rndSeed()); });
+$('#flTutPrev').addEventListener('click', function(){ if(flTutIdx>0) renderFlTut(flTutIdx-1); });
+$('#flTutNext').addEventListener('click', function(){ if(flTutIdx<FL_TUT.length-1) renderFlTut(flTutIdx+1); else { renderFlTut(0); show('fldetail'); } });
+
+/* ===== 数字合成 ===== */
+var MG_DIFFS={easy:{label:'简单',target:128,p4:0.10},medium:{label:'中等',target:512,p4:0.15},hard:{label:'困难',target:1024,p4:0.20}};
+var MG_COLORS={2:'#FF6B9D',4:'#4ECDC4',8:'#FFC93C',16:'#5B8DEF',32:'#9B5DE5',64:'#FF9F1C',128:'#F15BB5',256:'#00B4D8',512:'#43AA8B',1024:'#9B5DE5',2048:'#FF6B9D'};
+function mgColor(v){ return MG_COLORS[v]||'#4ECDC4'; }
+function mgTextColor(v){ return '#fff'; }
+var D={n:4,board:[],score:0,diff:'easy',target:128,mode:'practice',seed:0,rng:null,pk:null,startAt:0,timer:null,elapsed:0,solved:false,over:false,pop:{},tx:0,ty:0};
+function mgSpawn(){ var empt=[]; for(var i=0;i<16;i++) if(D.board[i]===0) empt.push(i); if(!empt.length) return; var idx=empt[(D.rng()*empt.length)|0]; D.board[idx]=(D.rng()<(MG_DIFFS[D.diff].p4))?4:2; D.pop[idx]=1; }
+function mgStart(diff,mode,seed,pk){
+  var cfg=MG_DIFFS[diff]||MG_DIFFS.easy;
+  D.n=4; D.diff=(MG_DIFFS[diff]?diff:'easy'); D.target=cfg.target; D.mode=mode; D.seed=seed>>>0; D.pk=pk||null;
+  D.board=new Array(16).fill(0); D.score=0; D.solved=false; D.over=false; D.pop={}; D.rng=mulberry32(D.seed);
+  mgSpawn(); mgSpawn();
+  renderMg(); updateMgHUD();
+  $('#mgLabel').textContent=cfg.label+(mode==='pkhost'?' · 发起':(mode==='pkguest'?(' · 挑战 '+(D.pk?D.pk.name:'对手')):''));
+  $('#mgRoom').textContent='题号 '+D.seed.toString(36).toUpperCase();
+  show('mgplay'); startMgTimer();
+}
+function renderMg(){
+  var b=$('#mgBoard'); b.innerHTML='';
+  for(var i=0;i<16;i++){
+    var v=D.board[i];
+    var el=document.createElement('div'); el.className='mg-cell';
+    if(v){ el.classList.add('on'); el.style.background=mgColor(v); el.style.color=mgTextColor(v); el.textContent=String(v); if(D.pop[i]) el.classList.add('pop'); }
+    b.appendChild(el);
+  }
+}
+function updateMgHUD(){ $('#mgScore').textContent=String(D.score); $('#mgTarget').textContent=String(D.target); }
+function startMgTimer(){ stopMgTimer(); D.startAt=Date.now(); D.elapsed=0; $('#mgTimer').textContent='00:00'; D.timer=setInterval(function(){ D.elapsed=Math.floor((Date.now()-D.startAt)/1000); $('#mgTimer').textContent=fmtTime(D.elapsed); },250); }
+function stopMgTimer(){ if(D.timer){ clearInterval(D.timer); D.timer=null; } }
+function mgMove(dir){
+  if(D.solved||D.over) return;
+  var n=D.n, b=D.board.slice(), moved=false, gained=0;
+  function line(dir,i){ var a=[]; for(var j=0;j<n;j++){ if(dir==='left') a.push(i*n+j); else if(dir==='right') a.push(i*n+(n-1-j)); else if(dir==='up') a.push(j*n+i); else a.push((n-1-j)*n+i); } return a; }
+  for(var i=0;i<n;i++){
+    var L=line(dir,i), vals=[], k;
+    for(k=0;k<L.length;k++){ var val=D.board[L[k]]; if(val) vals.push(val); }
+    var out=[], j=0;
+    while(j<vals.length){ if(j+1<vals.length && vals[j]===vals[j+1]){ out.push(vals[j]*2); gained+=vals[j]*2; j+=2; } else { out.push(vals[j]); j++; } }
+    for(k=0;k<L.length;k++){ var nv=out[k]||0; if(D.board[L[k]]!==nv) moved=true; D.board[L[k]]=nv; }
+  }
+  if(!moved) return;
+  D.score+=gained;
+  D.pop={};
+  for(var idx=0;idx<16;idx++){ if(D.board[idx]!==b[idx] && D.board[idx]!==0) D.pop[idx]=1; }
+  mgSpawn();
+  renderMg(); updateMgHUD(); checkMg();
+}
+function mgCanMove(){
+  for(var i=0;i<16;i++) if(D.board[i]===0) return true;
+  for(var r=0;r<4;r++) for(var c=0;c<4;c++){ var v=D.board[r*4+c]; if(c<3 && v===D.board[r*4+c+1]) return true; if(r<3 && v===D.board[(r+1)*4+c]) return true; }
+  return false;
+}
+function checkMg(){
+  var max=0; for(var i=0;i<16;i++) if(D.board[i]>max) max=D.board[i];
+  if(max>=D.target){ D.solved=true; finishMg(true); return; }
+  if(!mgCanMove()){ D.over=true; finishMg(false); }
+}
+function finishMg(win){
+  stopMgTimer(); D.elapsed=Math.floor((Date.now()-D.startAt)/1000);
+  var secs=D.elapsed, sc=D.score, tg=D.target, dl=MG_DIFFS[D.diff].label;
+  if(window.IRON&&IRON.active){ if(win) ironEventDone(secs); else ironEventFail(); return; }
+  if(D.mode==='practice'){
+    if(win) showWin('🎉','合成达成！','目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
+      [{t:'再来一局',p:true,fn:function(){ hideWin(); mgStart(D.diff,'practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpractice'); }}]);
+    else showWin('💪','本局结束','未到目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
+      [{t:'再来一局',p:true,fn:function(){ hideWin(); mgStart(D.diff,'practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpractice'); }}]);
+  } else if(D.mode==='pkhost'){
+    if(win){ var code=mgEncode();
+      showWin('🏁','达成目标！','目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
+        [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},{t:'再来一局',fn:function(){ hideWin(); mgStart(D.diff,'pkhost',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpk'); }}],{code:code});
+    } else showWin('💪','未达成目标','未到'+tg+'，无法生成挑战码',
+      [{t:'再来一局',p:true,fn:function(){ hideWin(); mgStart(D.diff,'pkhost',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpk'); }}]);
+  } else {
+    var op=D.pk?D.pk.time:0;
+    if(win){ var w=secs<op, tie=secs===op;
+      showWin(w?'🏆':(tie?'🤝':'💪'), w?'你更快！':(tie?'打平！':'对手更快'),
+        '你 '+fmtTime(secs)+' · 对手 '+fmtTime(op),
+        [{t:'再挑战一次',p:true,fn:function(){ hideWin(); mgStart(D.diff,'pkguest',D.seed,D.pk); }},{t:'返回',fn:function(){ hideWin(); show('mgpk'); }}]);
+    } else showWin('💪','未达成目标','未到'+tg+'，本局失败',
+      [{t:'再挑战一次',p:true,fn:function(){ hideWin(); mgStart(D.diff,'pkguest',D.seed,D.pk); }},{t:'返回',fn:function(){ hideWin(); show('mgpk'); }}]);
+  }
+}
+function mgEncode(){ return ['S1',D.diff,D.seed.toString(36).toUpperCase(),Math.max(0,D.elapsed|0),S.nickname].join('-'); }
+function mgDecode(code){
+  code=String(code||'').trim(); var a=code.split('-');
+  if(a.length<5||a[0]!=='S1') return null;
+  var diff=a[1], seed=parseInt(a[2],36)>>>0, time=+a[3], name=setNick(a[4]);
+  if(!MG_DIFFS[diff]||!(time>0)) return null;
+  return {diff:diff,seed:seed,time:time,name:name};
+}
+var MG_TUT=[
+  {title:'目标：合成到目标数字',desc:'相同数字相撞会合并翻倍；合成到目标数字（如 128 / 512 / 1024）即过关。',board:[2,2,0,0,4,0,0,0,0,0,0,0,0,0,0,0],hl:[0,1]},
+  {title:'操作：滑动合并',desc:'向一个方向滑动，所有方块滑到底，相同数字合并一次。',board:[2,2,4,4,8,0,0,0,0,0,0,0,0,0,0,0],hl:[0,1]},
+  {title:'技巧：大数守角落',desc:'把最大的数字固定在一个角落，朝另外三个方向滑，不容易乱。',board:[128,64,32,16,8,4,2,0,0,0,0,0,0,0,0,0],hl:[]},
+  {title:'注意：满了会结束',desc:'每步会生成新方块；格子填满且无法再合并时，本局结束。',board:[16,8,4,2,8,4,2,4,4,2,4,2,2,4,2,4],hl:[]}
+];
+var mgTutIdx=0;
+function renderMgTut(i){
+  mgTutIdx=i; var t=MG_TUT[i]; var mini=$('#mgTutMini'); mini.innerHTML='';
+  t.board.forEach(function(v,k){
+    var c=document.createElement('div'); c.className='mc';
+    if(!v){ c.classList.add('empty'); } else { c.style.background=mgColor(v); c.style.color=mgTextColor(v); c.textContent=String(v); }
+    if(t.hl.indexOf(k)>=0) c.classList.add('hl');
+    mini.appendChild(c);
+  });
+  $('#mgTutTitle').textContent=t.title; $('#mgTutDesc').textContent=t.desc;
+  var dots=$('#mgTutDots'); dots.innerHTML='';
+  for(var d=0;d<MG_TUT.length;d++){ var it=document.createElement('i'); if(d===i) it.className='on'; dots.appendChild(it); }
+  $('#mgTutPrev').style.visibility=(i===0?'hidden':'visible');
+  $('#mgTutNext').textContent=(i===MG_TUT.length-1?'完成':'下一步');
+}
+var mgPracticeDiff='easy', mgPkDiff='easy';
+$$('.size-card[data-mg]').forEach(function(b){ b.addEventListener('click', function(){ mgPracticeDiff=b.getAttribute('data-mg'); $$('.size-card[data-mg]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$$('.size-card[data-mgsize]').forEach(function(b){ b.addEventListener('click', function(){ mgPkDiff=b.getAttribute('data-mgsize'); $$('.size-card[data-mgsize]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$('#mgStart').addEventListener('click', function(){ mgStart(mgPracticeDiff,'practice',rndSeed()); });
+$('#mgCreate').addEventListener('click', function(){ mgStart(mgPkDiff,'pkhost',rndSeed()); });
+$('#mgJoin').addEventListener('click', function(){ var pk=mgDecode($('#mgCodeInput').value); if(!pk){ toast('挑战码无效'); return; } mgStart(pk.diff,'pkguest',pk.seed,pk); });
+$('#mgSaveNick').addEventListener('click', function(){ var v=setNick($('#mgNick').value); $('#mgNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
+$('#mgBack').addEventListener('click', function(){ stopMgTimer(); if(D.mode==='pkhost'||D.mode==='pkguest') show('mgpk'); else show('mgpractice'); });
+$('#mgShuffle').addEventListener('click', function(){ if(D.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopMgTimer(); var mo=(D.mode==='pkhost')?'pkhost':'practice'; mgStart(D.diff,mo,rndSeed()); });
+$$('.mg-key').forEach(function(b){ b.addEventListener('click', function(){ mgMove(b.getAttribute('data-mv')); }); });
+(function(){
+  var board=$('#mgBoard');
+  board.addEventListener('touchstart', function(e){ if(e.touches&&e.touches[0]){ D.tx=e.touches[0].clientX; D.ty=e.touches[0].clientY; } }, {passive:true});
+  board.addEventListener('touchend', function(e){ if(!e.changedTouches||!e.changedTouches[0]) return; var dx=e.changedTouches[0].clientX-D.tx, dy=e.changedTouches[0].clientY-D.ty; if(Math.abs(dx)<24 && Math.abs(dy)<24) return; if(Math.abs(dx)>Math.abs(dy)) mgMove(dx>0?'right':'left'); else mgMove(dy>0?'down':'up'); }, {passive:true});
+})();
+document.addEventListener('keydown', function(e){ if(!document.getElementById('mgplay').classList.contains('active')) return; if(e.key==='ArrowUp') { mgMove('up'); e.preventDefault(); } else if(e.key==='ArrowDown'){ mgMove('down'); e.preventDefault(); } else if(e.key==='ArrowLeft'){ mgMove('left'); e.preventDefault(); } else if(e.key==='ArrowRight'){ mgMove('right'); e.preventDefault(); } });
+$('#mgTutPrev').addEventListener('click', function(){ if(mgTutIdx>0) renderMgTut(mgTutIdx-1); });
+$('#mgTutNext').addEventListener('click', function(){ if(mgTutIdx<MG_TUT.length-1) renderMgTut(mgTutIdx+1); else { renderMgTut(0); show('mgdetail'); } });
+
+/* ===== 数独 ===== */
+var SD_SIZES={4:{n:4,br:2,bc:2,name:'4×4'},6:{n:6,br:2,bc:3,name:'6×6'},9:{n:9,br:3,bc:3,name:'9×9'}};
+/* 难度整体下调一档：困难=原中等，中等=原简单，简单=比原简单再易一档 */
+var SD_DIFFS={4:{easy:12,medium:10,hard:8},6:{easy:28,medium:24,hard:20},9:{easy:54,medium:46,hard:38}};
+var SD_DIFF_CN={easy:'简单',medium:'中等',hard:'困难'};
+var SD_BOX_COLORS=['#FFE1EC','#E8F7F2','#FFF4D6','#E6EDFF','#EEE3FC','#FFEAD8','#E3F7E6','#FDE4F7','#DCF3FA'];
+var SD_NUM_COLORS=['#E0568A','#2FB3A6','#C99A0A','#5B8DEF','#8B5CF6','#E8823C','#3FA85A','#D65DB1','#2A9DB5'];
+function sdShuffle(a,rng){ for(var i=a.length-1;i>0;i--){ var j=(rng()*(i+1))|0; var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function sdCanPlace(g,r,c,v,n,br,bc){ for(var i=0;i<n;i++){ if(g[r][i]===v||g[i][c]===v) return false; } var r0=Math.floor(r/br)*br,c0=Math.floor(c/bc)*bc; for(var a=0;a<br;a++)for(var b=0;b<bc;b++){ if(g[r0+a][c0+b]===v) return false; } return true; }
+function sdGenerateSolution(n,br,bc,rng){
+  var g=[]; for(var i=0;i<n;i++) g.push(new Array(n).fill(0));
+  function solve(){
+    var best=null,bcand=null;
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++){
+      if(g[r][c]!==0) continue;
+      var cand=[]; for(var v=1;v<=n;v++) if(sdCanPlace(g,r,c,v,n,br,bc)) cand.push(v);
+      if(cand.length===0) return false;
+      if(!best||cand.length<bcand.length){ best=[r,c]; bcand=cand; if(cand.length===1) break; }
+    }
+    if(!best) return true;
+    var order=sdShuffle(bcand.slice(),rng);
+    for(var k=0;k<order.length;k++){ g[best[0]][best[1]]=order[k]; if(solve()) return true; g[best[0]][best[1]]=0; }
+    return false;
+  }
+  solve(); return g;
+}
+function sdCountSolutions(g,n,br,bc,limit){
+  var best=null,bcand=null;
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++){
+    if(g[r][c]!==0) continue;
+    var cand=[]; for(var v=1;v<=n;v++) if(sdCanPlace(g,r,c,v,n,br,bc)) cand.push(v);
+    if(cand.length===0) return 0;
+    if(!best||cand.length<bcand.length){ best=[r,c]; bcand=cand; if(cand.length===1) break; }
+  }
+  if(!best) return 1;
+  var total=0;
+  for(var k=0;k<bcand.length;k++){ g[best[0]][best[1]]=bcand[k]; total+=sdCountSolutions(g,n,br,bc,limit-total); g[best[0]][best[1]]=0; if(total>=limit) break; }
+  return total;
+}
+function sdMakePuzzle(sol,n,br,bc,targetClues,rng){
+  var puz=sol.map(function(r){ return r.slice(); });
+  var cells=[]; for(var r=0;r<n;r++)for(var c=0;c<n;c++) cells.push([r,c]);
+  sdShuffle(cells,rng);
+  var filled=n*n;
+  for(var i=0;i<cells.length;i++){
+    if(filled<=targetClues) break;
+    var r=cells[i][0],c=cells[i][1], backup=puz[r][c];
+    puz[r][c]=0;
+    var test=puz.map(function(x){ return x.slice(); });
+    if(sdCountSolutions(test,n,br,bc,2)!==1){ puz[r][c]=backup; } else { filled--; }
+  }
+  return puz;
+}
+function sdGen(n,diff,seed){
+  var cfg=SD_SIZES[n], clues=SD_DIFFS[n][diff];
+  var rng=mulberry32((seed>>>0)||1);
+  var sol=sdGenerateSolution(n,cfg.br,cfg.bc,rng);
+  var puz=sdMakePuzzle(sol,n,cfg.br,cfg.bc,clues,rng);
+  return {sol:sol,puz:puz,clues:clues};
+}
+var SD={n:9,br:3,bc:3,diff:'easy',clues:0,sol:[],grid:[],fixed:[],notes:[],selIndex:-1,errors:0,startAt:0,timer:null,elapsed:0,mode:'practice',seed:0,pk:null,solved:false,notesMode:false,hintsLeft:3,history:[]};
+var sdAC=null;
+function sdBeep(freq,dur){ try{ sdAC=sdAC||new (window.AudioContext||window.webkitAudioContext)(); var o=sdAC.createOscillator(),g=sdAC.createGain(); o.type='sine'; o.frequency.value=freq; o.connect(g); g.connect(sdAC.destination); g.gain.setValueAtTime(.06,sdAC.currentTime); g.gain.exponentialRampToValueAtTime(.0001,sdAC.currentTime+dur); o.start(); o.stop(sdAC.currentTime+dur); }catch(e){} }
+function sdFit(){ var vw=window.innerWidth,vh=window.innerHeight; var w=Math.min(vw*0.92, Math.max(248, vh-300), 500); var el=document.getElementById('sdplay'); if(el) el.style.setProperty('--sdw', Math.round(w)+'px'); }
+window.addEventListener('resize', sdFit);
+function sdSameBox(r1,c1,r2,c2){ return Math.floor(r1/SD.br)===Math.floor(r2/SD.br) && Math.floor(c1/SD.bc)===Math.floor(c2/SD.bc); }
+function sdStart(n,diff,mode,seed,pk){
+  seed=seed>>>0; var cfg=SD_SIZES[n]; var g=sdGen(n,diff,seed);
+  SD.n=n; SD.br=cfg.br; SD.bc=cfg.bc; SD.diff=diff; SD.clues=g.clues; SD.sol=g.sol;
+  SD.grid=g.puz.map(function(r){ return r.slice(); });
+  SD.fixed=g.puz.map(function(r){ return r.map(function(v){ return v!==0; }); });
+  SD.notes=[]; for(var r=0;r<n;r++){ var row=[]; for(var c=0;c<n;c++) row.push(new Set()); SD.notes.push(row); }
+  SD.history=[]; SD.selIndex=-1; SD.errors=0; SD.elapsed=0; SD.solved=false; SD.mode=mode; SD.seed=seed; SD.pk=pk||null; SD.notesMode=false; SD.hintsLeft=3;
+  $('#sdNotes').classList.remove('on'); $('#sdHint').style.opacity='1'; $('#sdHintLbl').textContent='提示 3';
+  sdFit(); buildSdPad(n); sdRender(); sdUpdateHUD();
+  $('#sdLabel').textContent=(mode==='pkhost')?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+(SD.pk?SD.pk.name:'对手')+' '+fmtTime(SD.pk?SD.pk.time:0)):('练习 · '+cfg.name+' · '+SD_DIFF_CN[diff]));
+  $('#sdRoom').textContent='题号 '+seed.toString(36).toUpperCase();
+  show('sdplay'); startSdTimer();
+}
+function buildSdPad(n){
+  var p=$('#sdPad'); p.innerHTML=''; p.style.gridTemplateColumns='repeat('+n+',1fr)';
+  for(var i=1;i<=n;i++){ (function(v){ var bt=document.createElement('button'); bt.className='sd-key'; bt.type='button'; bt.textContent=String(v); bt.style.color=SD_NUM_COLORS[(v-1)%SD_NUM_COLORS.length]; bt.addEventListener('click',function(){ sdInput(v); }); p.appendChild(bt); })(i); }
+}
+function sdComputeErrors(){
+  var n=SD.n,err={};
+  function add(r,c){ err[r*n+c]=true; }
+  for(var r=0;r<n;r++){ var seen={}; for(var c=0;c<n;c++){ var v=SD.grid[r][c]; if(v){ if(seen[v]!==undefined){ add(r,c); add(r,seen[v]); } else seen[v]=c; } } }
+  for(var c2=0;c2<n;c2++){ var seen2={}; for(var r2=0;r2<n;r2++){ var v2=SD.grid[r2][c2]; if(v2){ if(seen2[v2]!==undefined){ add(r2,c2); add(seen2[v2],c2); } else seen2[v2]=r2; } } }
+  for(var r0=0;r0<n;r0+=SD.br) for(var c0=0;c0<n;c0+=SD.bc){
+    var seen3={}; for(var i=0;i<SD.br;i++) for(var j=0;j<SD.bc;j++){ var rr=r0+i,cc=c0+j,vv=SD.grid[rr][cc]; if(vv){ if(seen3[vv]){ add(rr,cc); add(seen3[vv][0],seen3[vv][1]); } else seen3[vv]=[rr,cc]; } }
+  }
+  return err;
+}
+function sdRender(){
+  var b=$('#sdBoard'); if(!b) return;
+  b.style.setProperty('--sdn',SD.n);
+  var errSet=sdComputeErrors();
+  var sel=SD.selIndex>=0?{r:(SD.selIndex/SD.n)|0,c:SD.selIndex%SD.n}:null;
+  var selVal=sel?SD.grid[sel.r][sel.c]:0;
+  var selUnique=0;
+  if(sel && !SD.notesMode && SD.grid[sel.r][sel.c]===0 && !SD.fixed[sel.r][sel.c]){
+    var cands=[]; for(var vv0=1;vv0<=SD.n;vv0++) if(sdCanPlace(SD.grid,sel.r,sel.c,vv0,SD.n,SD.br,SD.bc)) cands.push(vv0);
+    if(cands.length===1) selUnique=cands[0];
+  }
+  var boxCols=SD.n/SD.bc;
+  b.innerHTML='';
+  for(var r=0;r<SD.n;r++)for(var c=0;c<SD.n;c++){
+    var v=SD.grid[r][c];
+    var el=document.createElement('button'); el.type='button';
+    var cls='sd-cell';
+    if((c+1)%SD.bc===0 && c!==SD.n-1) cls+=' thick-r';
+    if((r+1)%SD.br===0 && r!==SD.n-1) cls+=' thick-b';
+    if(SD.fixed[r][c]) cls+=' fixed';
+    var isSel=!!(sel && sel.r===r && sel.c===c);
+    if(sel){
+      if(isSel){ cls+=' sel'; if(selUnique) cls+=' ansHint'; }
+      else if(sel.r===r || sel.c===c || sdSameBox(sel.r,sel.c,r,c)) cls+=' peer';
+      if(selVal && v===selVal && !isSel) cls+=' same';
+    }
+    if(errSet[r*SD.n+c]) cls+=' error';
+    el.className=cls;
+    el.style.setProperty('--boxc', SD_BOX_COLORS[(Math.floor(r/SD.br)*boxCols + Math.floor(c/SD.bc)) % SD_BOX_COLORS.length]);
+    if(v){
+      var sp=document.createElement('span'); sp.className='val'; sp.textContent=String(v);
+      if(!SD.fixed[r][c]) sp.style.color=SD_NUM_COLORS[(v-1)%SD_NUM_COLORS.length];
+      el.appendChild(sp);
+    } else if(SD.notes[r][c] && SD.notes[r][c].size){
+      var nd=document.createElement('div'); nd.className='notes';
+      var cols=Math.ceil(Math.sqrt(SD.n)); nd.style.gridTemplateColumns='repeat('+cols+',1fr)';
+      for(var nv=1;nv<=SD.n;nv++){ var s2=document.createElement('span'); s2.textContent=SD.notes[r][c].has(nv)?String(nv):''; nd.appendChild(s2); }
+      el.appendChild(nd);
+    }
+    (function(rr,cc,ee){ ee.addEventListener('click',function(){ selectSdCell(rr,cc); }); })(r,c,el);
+    b.appendChild(el);
+  }
+  sdUpdatePad();
+}
+function sdUpdatePad(){
+  var pad=$('#sdPad'); if(!pad||!pad.children.length) return;
+  var n=SD.n, counts=new Array(n+1).fill(0);
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++){ var v=SD.grid[r][c]; if(v) counts[v]++; }
+  var uniq=0, sel=SD.selIndex>=0?{r:(SD.selIndex/SD.n)|0,c:SD.selIndex%SD.n}:null;
+  if(sel && !SD.notesMode && SD.grid[sel.r][sel.c]===0 && !SD.fixed[sel.r][sel.c]){
+    var rr=sel.r,cc=sel.c,rowEmpty=0,colEmpty=0,boxEmpty=0;
+    for(var j=0;j<n;j++) if(SD.grid[rr][j]===0) rowEmpty++;
+    for(var i=0;i<n;i++) if(SD.grid[i][cc]===0) colEmpty++;
+    var r0=Math.floor(rr/SD.br)*SD.br,c0=Math.floor(cc/SD.bc)*SD.bc;
+    for(var a=0;a<SD.br;a++)for(var b2=0;b2<SD.bc;b2++) if(SD.grid[r0+a][c0+b2]===0) boxEmpty++;
+    function missingFrom(vals){ for(var vv=1;vv<=n;vv++){ if(vals.indexOf(vv)<0) return vv; } return 0; }
+    if(rowEmpty===1){ var rv=[]; for(var j2=0;j2<n;j2++) if(SD.grid[rr][j2]) rv.push(SD.grid[rr][j2]); uniq=missingFrom(rv); }
+    else if(colEmpty===1){ var cv=[]; for(var i2=0;i2<n;i2++) if(SD.grid[i2][cc]) cv.push(SD.grid[i2][cc]); uniq=missingFrom(cv); }
+    else if(boxEmpty===1){ var bv=[]; for(var a2=0;a2<SD.br;a2++)for(var b3=0;b3<SD.bc;b3++){ var x=SD.grid[r0+a2][c0+b3]; if(x) bv.push(x); } uniq=missingFrom(bv); }
+  }
+  for(var k=0;k<pad.children.length;k++){ var val=k+1, btn=pad.children[k]; btn.classList.toggle('done', counts[val]>=n); btn.classList.toggle('uniq', uniq===val); }
+}
+function sdRemaining(){ var k=0; for(var r=0;r<SD.n;r++)for(var c=0;c<SD.n;c++) if(SD.grid[r][c]===0) k++; return k; }
+function sdUpdateHUD(){ var el=$('#sdLeft'); if(el) el.textContent=String(sdRemaining()); var e2=$('#sdErr'); if(e2) e2.textContent=String(SD.errors); }
+function startSdTimer(){ stopSdTimer(); SD.startAt=Date.now(); SD.elapsed=0; $('#sdTimer').textContent='00:00'; SD.timer=setInterval(function(){ SD.elapsed=Math.floor((Date.now()-SD.startAt)/1000); $('#sdTimer').textContent=fmtTime(SD.elapsed); },250); }
+function stopSdTimer(){ if(SD.timer){ clearInterval(SD.timer); SD.timer=null; } }
+function selectSdCell(r,c){ if(SD.solved) return; SD.selIndex=r*SD.n+c; sdBeep(520,.04); sdRender(); }
+function sdPushHistory(){ SD.history.push({grid:SD.grid.map(function(r){return r.slice();}), notes:SD.notes.map(function(row){ return row.map(function(s){ return new Set(s); }); })}); if(SD.history.length>300) SD.history.shift(); }
+function sdClearPeerNotes(r,c,v){
+  if(!v) return; var n=SD.n;
+  for(var i=0;i<n;i++){ SD.notes[r][i].delete(v); SD.notes[i][c].delete(v); }
+  var r0=Math.floor(r/SD.br)*SD.br,c0=Math.floor(c/SD.bc)*SD.bc;
+  for(var a=0;a<SD.br;a++)for(var b=0;b<SD.bc;b++) SD.notes[r0+a][c0+b].delete(v);
+}
+function sdInput(v){
+  if(SD.solved||SD.selIndex<0) return;
+  var r=(SD.selIndex/SD.n)|0,c=SD.selIndex%SD.n;
+  if(SD.fixed[r][c]){ sdBeep(180,.1); return; }
+  if(SD.notesMode){
+    if(SD.grid[r][c]!==0){ sdBeep(180,.1); return; }
+    sdPushHistory(); var set=SD.notes[r][c]; if(set.has(v)) set.delete(v); else set.add(v);
+    sdBeep(560,.05); sdRender(); return;
+  }
+  sdPushHistory();
+  if(SD.grid[r][c]===v){ SD.grid[r][c]=0; sdBeep(300,.08); }
+  else {
+    SD.grid[r][c]=v; SD.notes[r][c].clear(); sdClearPeerNotes(r,c,v);
+    var errSet=sdComputeErrors();
+    if(errSet[r*SD.n+c]){ SD.errors++; sdBeep(180,.12); } else { sdBeep(660,.08); }
+  }
+  sdRender(); sdUpdateHUD();
+  var el=$('#sdBoard').children[r*SD.n+c];
+  if(el){ el.classList.add('pop'); setTimeout(function(){ el.classList.remove('pop'); },300); }
+  sdCheckWin();
+}
+function sdErase(){
+  if(SD.solved) return;
+  if(SD.selIndex<0){ toast('请先点选一个格子'); return; }
+  var r=(SD.selIndex/SD.n)|0,c=SD.selIndex%SD.n;
+  if(SD.fixed[r][c]){ toast('这是题目数字，不能擦除'); return; }
+  if(SD.grid[r][c]===0 && SD.notes[r][c].size===0){ toast('这一格已经是空的'); return; }
+  sdPushHistory(); SD.grid[r][c]=0; SD.notes[r][c].clear(); sdBeep(300,.08); sdRender(); sdUpdateHUD();
+}
+function sdDoUndo(){
+  if(SD.solved||!SD.history.length) return;
+  var h=SD.history.pop(); SD.grid=h.grid; SD.notes=h.notes; sdBeep(300,.07); sdRender(); sdUpdateHUD();
+}
+function sdToggleNotes(){ if(SD.solved) return; SD.notesMode=!SD.notesMode; $('#sdNotes').classList.toggle('on',SD.notesMode); sdBeep(560,.05); sdRender(); }
+function sdHint(){
+  if(SD.solved||SD.hintsLeft<=0) return;
+  var r=-1,c=-1;
+  if(SD.selIndex>=0){ var rr=(SD.selIndex/SD.n)|0,cc=SD.selIndex%SD.n; if(SD.grid[rr][cc]===0 && !SD.fixed[rr][cc]){ r=rr; c=cc; } }
+  if(r<0){ var empt=[]; for(var i=0;i<SD.n;i++)for(var j=0;j<SD.n;j++) if(SD.grid[i][j]===0) empt.push([i,j]); if(!empt.length) return; var pick=empt[(Math.random()*empt.length)|0]; r=pick[0]; c=pick[1]; }
+  sdPushHistory(); SD.grid[r][c]=SD.sol[r][c]; SD.notes[r][c].clear(); sdClearPeerNotes(r,c,SD.sol[r][c]); SD.hintsLeft--; SD.selIndex=r*SD.n+c;
+  $('#sdHintLbl').textContent='提示 '+SD.hintsLeft; if(SD.hintsLeft<=0) $('#sdHint').style.opacity='.5';
+  sdBeep(760,.09); sdRender(); sdUpdateHUD();
+  var el=$('#sdBoard').children[r*SD.n+c]; if(el){ el.classList.add('pop'); setTimeout(function(){ el.classList.remove('pop'); },300); }
+  sdCheckWin();
+}
+function sdCheckWin(){ for(var r=0;r<SD.n;r++)for(var c=0;c<SD.n;c++){ if(SD.grid[r][c]!==SD.sol[r][c]) return; } finishSd(); }
+function finishSd(){
+  if(SD.solved) return; SD.solved=true; stopSdTimer(); SD.elapsed=Math.floor((Date.now()-SD.startAt)/1000);
+  var secs=SD.elapsed,errs=SD.errors,lvl=SD_SIZES[SD.n].name+' '+SD_DIFF_CN[SD.diff];
+  if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(SD.mode==='practice'){
+    showWin('🎉','数独完成！','用时 '+fmtTime(secs)+' · 失误 '+errs+' · '+lvl,
+      [{t:'再来一局',p:true,fn:function(){ hideWin(); sdStart(SD.n,SD.diff,'practice',rndSeed()); }},
+       {t:'返回',fn:function(){ hideWin(); show('sdpractice'); }}]);
+  } else if(SD.mode==='pkhost'){
+    var code=sdEncode();
+    showWin('🏁','本局完成','用时 '+fmtTime(secs)+' · '+lvl,
+      [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
+       {t:'再来一局',fn:function(){ hideWin(); sdStart(SD.n,SD.diff,'pkhost',rndSeed()); }},
+       {t:'返回',fn:function(){ hideWin(); show('sdpk'); }}],{code:code});
+  } else {
+    var op=SD.pk?SD.pk.time:0, win=secs<op, tie=secs===op;
+    showWin(win?'🏆':(tie?'🤝':'💪'), win?'你更快！':(tie?'打平！':'再接再厉'),
+      '你 '+fmtTime(secs)+' · 对手 '+(SD.pk?SD.pk.name:'对手')+' '+fmtTime(op),
+      [{t:'再挑战一次',p:true,fn:function(){ hideWin(); sdStart(SD.n,SD.diff,'pkguest',SD.seed,SD.pk); }},
+       {t:'返回',fn:function(){ hideWin(); show('sdpk'); }}]);
+  }
+}
+function sdEncode(){ var d={easy:'e',medium:'m',hard:'h'}[SD.diff]||'m'; return ['SD1',SD.n,d,SD.seed.toString(36).toUpperCase(),Math.max(0,SD.elapsed|0),S.nickname].join('-'); }
+function sdDecode(code){
+  code=String(code||'').trim(); var a=code.split('-');
+  if(a.length<6||a[0]!=='SD1') return null;
+  var n=+a[1], diff={e:'easy',m:'medium',h:'hard'}[a[2]], seed=parseInt(a[3],36)>>>0, time=+a[4], name=setNick(a[5]);
+  if([4,6,9].indexOf(n)<0||!diff||!(time>0)) return null;
+  return {n:n,diff:diff,seed:seed,time:time,name:name};
+}
+var SD_TUT=[
+  {title:'规则：每行不重复',desc:'每一行都要有 1–N 且各不相同；图中高亮的一行，数字互不重复。',hl:[[0,0],[0,1],[0,2],[0,3]]},
+  {title:'每列也不重复',desc:'每一列同样是 1–N 各出现一次，不能有重复数字。',hl:[[0,0],[1,0],[2,0],[3,0]]},
+  {title:'每个小宫格',desc:'粗线框出的 2×2 小宫里，也要 1–4 各出现一次。',hl:[[0,0],[0,1],[1,0],[1,1]]},
+  {title:'从唯一格入手',desc:'先找只有一个候选数的格子，逐步推理，就能把整盘填满。',hl:[[3,3]]}
+];
+var SD_DEMO=[[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]];
+var sdTutIdx=0;
+function renderSdTut(i){
+  sdTutIdx=i; var t=SD_TUT[i]; var mini=$('#sdTutMini'); mini.innerHTML='';
+  for(var r=0;r<4;r++)for(var c=0;c<4;c++){
+    var d=document.createElement('div'); d.className='sdc'; d.textContent=String(SD_DEMO[r][c]);
+    var on=false; for(var k=0;k<t.hl.length;k++){ if(t.hl[k][0]===r&&t.hl[k][1]===c){ on=true; break; } }
+    if(on) d.classList.add('hl'); mini.appendChild(d);
+  }
+  $('#sdTutTitle').textContent=t.title; $('#sdTutDesc').textContent=t.desc;
+  var dots=$('#sdTutDots'); dots.innerHTML='';
+  for(var q=0;q<SD_TUT.length;q++){ var it=document.createElement('i'); if(q===i) it.className='on'; dots.appendChild(it); }
+  $('#sdTutPrev').style.visibility=(i===0?'hidden':'visible');
+  $('#sdTutNext').textContent=(i===SD_TUT.length-1?'完成':'下一步');
+}
+var sdPracticeN=4, sdPracticeDiff='easy', sdPkSize=4, sdPkDiff='easy';
+$$('.size-card[data-sd]').forEach(function(b){ b.addEventListener('click', function(){ sdPracticeN=+b.getAttribute('data-sd'); $$('.size-card[data-sd]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$$('.size-card[data-sddiff]').forEach(function(b){ b.addEventListener('click', function(){ sdPracticeDiff=b.getAttribute('data-sddiff'); $$('.size-card[data-sddiff]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$$('.size-card[data-sdsize]').forEach(function(b){ b.addEventListener('click', function(){ sdPkSize=+b.getAttribute('data-sdsize'); $$('.size-card[data-sdsize]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$$('.size-card[data-sdpkdiff]').forEach(function(b){ b.addEventListener('click', function(){ sdPkDiff=b.getAttribute('data-sdpkdiff'); $$('.size-card[data-sdpkdiff]').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+$('#sdStart').addEventListener('click', function(){ sdStart(sdPracticeN,sdPracticeDiff,'practice',rndSeed()); });
+$('#sdCreate').addEventListener('click', function(){ sdStart(sdPkSize,sdPkDiff,'pkhost',rndSeed()); });
+$('#sdJoin').addEventListener('click', function(){ var pk=sdDecode($('#sdCodeInput').value); if(!pk){ toast('挑战码无效'); return; } sdStart(pk.n,pk.diff,'pkguest',pk.seed,pk); });
+$('#sdSaveNick').addEventListener('click', function(){ var v=setNick($('#sdNick').value); $('#sdNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
+$('#sdBack').addEventListener('click', function(){ stopSdTimer(); if(SD.mode==='pkhost'||SD.mode==='pkguest') show('sdpk'); else show('sdpractice'); });
+$('#sdShuffle').addEventListener('click', function(){ if(SD.mode==='pkguest'){ toast('PK 中不可更换题目'); return; } stopSdTimer(); var mo=(SD.mode==='pkhost')?'pkhost':'practice'; sdStart(SD.n,SD.diff,mo,rndSeed()); });
+$('#sdUndo').addEventListener('click', sdDoUndo);
+$('#sdErase').addEventListener('click', sdErase);
+$('#sdNotes').addEventListener('click', sdToggleNotes);
+$('#sdHint').addEventListener('click', sdHint);
+$('#sdTutPrev').addEventListener('click', function(){ if(sdTutIdx>0) renderSdTut(sdTutIdx-1); });
+$('#sdTutNext').addEventListener('click', function(){ if(sdTutIdx<SD_TUT.length-1) renderSdTut(sdTutIdx+1); else { renderSdTut(0); show('sddetail'); } });
+
+/* ===== 在线 PK（统一大厅，含难度选择） ===== */
+var ONLINE_CFG={
+  slide:{name:'滑块归位', back:'detail', opts:[{v:3,l:'3×3'},{v:4,l:'4×4'}]},
+  memory:{name:'记忆配对', back:'memdetail', opts:[{v:6,l:'3×2'},{v:12,l:'4×3'},{v:16,l:'4×4'}]},
+  link:{name:'图形连连看', back:'linkdetail', opts:[{v:'6x4',l:'6×4'},{v:'6x6',l:'6×6'},{v:'8x6',l:'8×6'}]},
+  schulte:{name:'舒尔特方格', back:'schdetail', opts:[{v:4,l:'4×4'},{v:5,l:'5×5'},{v:6,l:'6×6'}]},
+  flash:{name:'快闪记忆', back:'fldetail', opts:[]},
+  merge:{name:'数字合成', back:'mgdetail', opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
+  sudoku:{name:'数独', back:'sddetail', opts:[{v:4,l:'4×4'},{v:6,l:'6×6'},{v:9,l:'9×9'}]}
+};
+var onlineProj='slide', onlineVal=null;
+function setSegOn(sel,attr,val){ Array.prototype.forEach.call(document.querySelectorAll(sel), function(x){ x.classList.toggle('on', x.getAttribute(attr)===String(val)); }); }
+function openOnline(proj){
+  var cfg=ONLINE_CFG[proj]; if(!cfg) return; onlineProj=proj;
+  $('#olTitle').textContent='在线 PK · '+cfg.name;
+  $('#onlineStart').textContent='同盘竞速 · '+cfg.name;
+  var bk=document.querySelector('#online [data-back]'); if(bk) bk.setAttribute('data-back', cfg.back);
+  var box=$('#olDiff'); box.innerHTML=''; onlineVal=null;
+  if(cfg.opts.length){
+    onlineVal=cfg.opts[0].v;
+    cfg.opts.forEach(function(o,i){ var b=document.createElement('button'); b.className='size-card small'+(i===0?' on':''); b.innerHTML='<div class="sz">'+o.l+'</div>'; b.addEventListener('click', function(){ onlineVal=o.v; Array.prototype.forEach.call(box.querySelectorAll('button'), function(x){ x.classList.toggle('on', x===b); }); }); box.appendChild(b); });
+    $('#olDiffWrap').style.display='';
+  } else { $('#olDiffWrap').style.display='none'; }
+  show('online');
+}
+$('#onlineStart').addEventListener('click', function(){
+  var p=onlineProj, v=onlineVal;
+  if(p==='slide'){ pkSize=v; setSegOn('.size-card[data-pksize]','data-pksize',v); show('pk'); }
+  else if(p==='memory'){ memPkSize=v; setSegOn('.size-card[data-memsize]','data-memsize',v); show('mempk'); }
+  else if(p==='link'){ linkPkDim={cols:+String(v).split('x')[0], rows:+String(v).split('x')[1]}; setSegOn('.size-card[data-linksize]','data-linksize',v); show('linkpk'); }
+  else if(p==='schulte'){ schPkN=v; setSegOn('.size-card[data-schsize]','data-schsize',v); show('schpk'); }
+  else if(p==='flash'){ show('flpk'); }
+  else if(p==='merge'){ mgPkDiff=v; setSegOn('.size-card[data-mgsize]','data-mgsize',v); show('mgpk'); }
+  else if(p==='sudoku'){ sdPkSize=v; setSegOn('.size-card[data-sdsize]','data-sdsize',v); show('sdpk'); }
+});
+
+/* ===== 铁人赛 ===== */
+var PROJECTS=[{name:'滑块归位',ready:true},{name:'记忆配对',ready:true},{name:'图形连连看',ready:true},{name:'数字合成',ready:true},{name:'舒尔特方格',ready:true},{name:'快闪记忆',ready:true},{name:'数独',ready:true}];
+var IRON_PROJECTS=[
+ {key:'slide',name:'滑块归位',opts:[{v:3,l:'3×3'},{v:4,l:'4×4'}]},
+ {key:'memory',name:'记忆配对',opts:[{v:6,l:'3×2'},{v:12,l:'4×3'},{v:16,l:'4×4'}]},
+ {key:'link',name:'图形连连看',opts:[{v:'6x4',l:'6×4'},{v:'6x6',l:'6×6'},{v:'8x6',l:'8×6'}]},
+ {key:'schulte',name:'舒尔特方格',opts:[{v:4,l:'4×4'},{v:5,l:'5×5'},{v:6,l:'6×6'}]},
+ {key:'flash',name:'快闪记忆',opts:[{v:0,l:'标准'}]},
+ {key:'merge',name:'数字合成',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
+ {key:'sudoku',name:'数独',opts:[{v:4,l:'4×4'},{v:6,l:'6×6'},{v:9,l:'9×9'}]}
+];
+var IRON={active:false,kind:'tri',need:3,mode:'random',events:[],idx:0,times:[],seeds:[],total:0,retries:0,online:false,fixedSeeds:null};
+window.IRON=IRON;
+var ironDrawn=[];
+function irondProject(key){ for(var i=0;i<IRON_PROJECTS.length;i++) if(IRON_PROJECTS[i].key===key) return IRON_PROJECTS[i]; return null; }
+function ironRenderRandom(){
+  var pool=IRON_PROJECTS.slice();
+  for(var i=pool.length-1;i>0;i--){ var j=(Math.random()*(i+1))|0; var t=pool[i];pool[i]=pool[j];pool[j]=t; }
+  ironDrawn=pool.slice(0,IRON.need).map(function(p){ var o=p.opts[(Math.random()*p.opts.length)|0]; return {key:p.key,name:p.name,val:o.v,label:o.l}; });
+  var box=$('#ironDraw'); box.innerHTML='';
+  ironDrawn.forEach(function(e,i){ var row=document.createElement('div'); row.className='iron-row'; row.innerHTML='<span class="ir-rank">'+(i+1)+'</span><span class="ir-name">'+e.name+'</span><span class="ir-badge">'+e.label+'</span>'; box.appendChild(row); });
+  ironUpdateStartState();
+}
+function ironRenderSelf(){
+  var box=$('#ironPick'); box.innerHTML='';
+  IRON_PROJECTS.forEach(function(p){
+    var row=document.createElement('div'); row.className='iron-row';
+    var cb=document.createElement('input'); cb.type='checkbox'; cb.setAttribute('data-key',p.key);
+    var nm=document.createElement('span'); nm.className='ir-name'; nm.textContent=p.name;
+    var sel=document.createElement('select'); sel.setAttribute('data-key',p.key);
+    p.opts.forEach(function(o){ var op=document.createElement('option'); op.value=o.v; op.textContent=o.l; sel.appendChild(op); });
+    row.appendChild(cb); row.appendChild(nm); row.appendChild(sel); box.appendChild(row);
+  });
+  ironUpdateStartState();
+}
+function ironSelfSelected(){
+  var arr=[]; var rows=document.querySelectorAll('#ironPick .iron-row');
+  Array.prototype.forEach.call(rows, function(row){ var cb=row.querySelector('input[type=checkbox]'); if(cb&&cb.checked){ var p=irondProject(cb.getAttribute('data-key')); var sel=row.querySelector('select'); var v=sel.value; var label=''; p.opts.forEach(function(o){ if(String(o.v)===String(v)) label=o.l; }); arr.push({key:p.key,name:p.name,val:(isNaN(+v)?v:+v),label:label}); } });
+  return arr;
+}
+function ironUpdateStartState(){
+  if(IRON.mode==='random'){ $('#ironStart').disabled=false; $('#ironStart').style.opacity='1'; return; }
+  var n=ironSelfSelected().length; var ok=(n===IRON.need);
+  $('#ironStart').disabled=!ok; $('#ironStart').style.opacity=ok?'1':'.6';
+  $('#ironTip').textContent=ok?('已选 '+n+' 项，点击开始'):('请选择 '+IRON.need+' 项（当前 '+n+'）');
+}
+function openTri(mode){
+  IRON.kind=(mode==='penta')?'penta':'tri'; IRON.need=(IRON.kind==='penta')?5:3; IRON.mode='random';
+  $('#triTitle').textContent=(IRON.kind==='penta')?'铁人五项':'铁人三项';
+  var _tn=(IRON.kind==='penta')?5:3; $('#triSub').textContent='从 '+IRON_PROJECTS.length+' 个项目中随机抽 '+_tn+' 项，或自选 '+_tn+' 项，依次完成比拼累计用时';
+  Array.prototype.forEach.call($('#ironMode').querySelectorAll('button'), function(b){ b.classList.toggle('on', b.getAttribute('data-im')==='random'); });
+  $('#ironRandom').style.display=''; $('#ironSelf').style.display='none';
+  ironRenderRandom(); show('tri');
+}
+function ironSetMode(m){
+  IRON.mode=m;
+  Array.prototype.forEach.call($('#ironMode').querySelectorAll('button'), function(b){ b.classList.toggle('on', b.getAttribute('data-im')===m); });
+  $('#ironRandom').style.display=(m==='random')?'':'none';
+  $('#ironSelf').style.display=(m==='self')?'':'none';
+  if(m==='self') ironRenderSelf(); else ironUpdateStartState();
+}
+function ironBegin(){
+  var ev=(IRON.mode==='random')?ironDrawn.slice():ironSelfSelected();
+  if(ev.length!==IRON.need){ toast('请选择 '+IRON.need+' 项'); return; }
+  IRON.events=ev; IRON.idx=0; IRON.times=[]; IRON.seeds=[]; IRON.total=0; IRON.retries=0; IRON.active=true; IRON.online=false; IRON.fixedSeeds=null;
+  ironStartEvent(IRON.events[0]);
+}
+function ironStartEvent(e){
+  var sd=(IRON.fixedSeeds&&IRON.fixedSeeds[IRON.idx]!=null)?IRON.fixedSeeds[IRON.idx]:rndSeed(); IRON.seeds[IRON.idx]=sd;
+  if(e.key==='slide') startPlay(+e.val,'practice',sd);
+  else if(e.key==='memory') memStart(+e.val,'practice',sd);
+  else if(e.key==='link'){ var p=String(e.val).split('x'); linkStart(+p[0],+p[1],'practice',sd); }
+  else if(e.key==='schulte') schStart(+e.val,'practice',sd);
+  else if(e.key==='flash') flStart('practice',sd);
+  else if(e.key==='merge') mgStart(String(e.val),'practice',sd);
+  else if(e.key==='sudoku') sdStart(+e.val,'easy','practice',sd);
+}
+function ironEventFail(){
+  IRON.retries=(IRON.retries||0)+1;
+  hideWin();
+  showWin('🔁','本项未通过','铁人赛需完成每一项才能继续，不能跳过<br>已重试 '+IRON.retries+' 次',
+    [{t:'重试本项',p:true,fn:function(){ hideWin(); ironStartEvent(IRON.events[IRON.idx]); }}]);
+}
+function ironEventDone(secs){
+  IRON.times.push(secs); IRON.total+=secs; var k=IRON.idx+1;
+  var no=(IRON.seeds[IRON.idx]||0).toString(36).toUpperCase();
+  if(window.BT_RT&&IRON.online){ try{ BT_RT.reportSplit(IRON.idx,secs,IRON.seeds[IRON.idx]); }catch(e){} }
+  hideWin(); showWin('✅','第 '+k+' 项完成','题号 '+no+' · 用时 '+fmtTime(secs)+' · 累计 '+fmtTime(IRON.total),[]);
+  setTimeout(function(){ hideWin(); IRON.idx++; if(IRON.idx>=IRON.events.length) ironFinish(); else ironStartEvent(IRON.events[IRON.idx]); },1100);
+}
+function ironFinish(){
+  IRON.active=false;
+  var _onl=IRON.online; IRON.online=false; IRON.fixedSeeds=null;
+  if(window.BT_RT&&_onl){ try{ BT_RT.reportResult(); }catch(e){} hideWin(); return; }
+  var lines=IRON.events.map(function(e,i){ var no=(IRON.seeds[i]||0).toString(36).toUpperCase(); return (i+1)+'. '+e.name+(e.label?('（'+e.label+'）'):'')+' · 题号 '+no+' — '+fmtTime(IRON.times[i]||0); }).join('<br>');
+  showWin('🏁','全部完成！','累计用时 '+fmtTime(IRON.total)+'<br>'+lines,
+    [{t:'再挑战',p:true,fn:function(){ hideWin(); ironBegin(); }},{t:'返回首页',fn:function(){ hideWin(); show('hub'); }}]);
+}
+$('#ironMode').addEventListener('click', function(e){ var b=e.target.closest('button'); if(b) ironSetMode(b.getAttribute('data-im')); });
+$('#ironReroll').addEventListener('click', function(){ ironRenderRandom(); });
+$('#ironPick').addEventListener('change', function(){ ironUpdateStartState(); });
+$('#ironStart').addEventListener('click', ironBegin);
+document.addEventListener('click', function(e){
+  if(!window.IRON||!IRON.active) return;
+  var b=e.target.closest('#playBack,#memBack,#linkBack,#schBack,#flBack,#mgBack,#sdBack');
+  if(b){ e.preventDefault(); e.stopPropagation(); toast('铁人赛进行中，完成本项后才能继续'); }
+}, true);
+
+/* ===== 初始化 ===== */
+$('#nick').value = S.nickname;
+$('#memNick').value = S.nickname;
+$('#linkNick').value = S.nickname;
+$('#schNick').value = S.nickname;
+$('#flNick').value = S.nickname;
+$('#mgNick').value = S.nickname;
+$('#sdNick').value = S.nickname;
+renderTut(0);
+renderMemTut(0);
+renderLinkTut(0);
+renderSchTut(0);
+renderFlTut(0);
+renderMgTut(0);
+renderSdTut(0);
+
+/* 调试/自测接口 */
+window.__BT = { get S(){ return S; }, get M(){ return M; }, get L(){ return L; }, get C(){ return C; }, genBoard:genBoard, isSolved:isSolved, pkEncode:pkEncode, pkDecode:pkDecode, memEncode:memEncode, memDecode:memDecode, memDeck:memDeck, linkEncode:linkEncode, linkDecode:linkDecode, linkDeck:linkDeck, linkConnect:linkConnect, startPlay:startPlay, memStart:memStart, linkStart:linkStart, schStart:schStart, schDecode:schDecode, schEncode:schEncode, schDeck:schDeck, get F(){ return F; }, flStart:flStart, flDecode:flDecode, flEncode:flEncode, flGenerate:flGenerate, flBeginInput:flBeginInput, flPress:flPress, get D(){ return D; }, mgStart:mgStart, mgDecode:mgDecode, mgEncode:mgEncode, mgMove:mgMove, mgCheck:checkMg, sdStart:sdStart, sdGen:sdGen, sdEncode:sdEncode, sdDecode:sdDecode, sdInput:sdInput, selectSdCell:selectSdCell, sdErase:sdErase, sdDoUndo:sdDoUndo, sdHint:sdHint, sdToggleNotes:sdToggleNotes, sdCheckWin:sdCheckWin, get SD(){ return SD; }, show:show };
+</script>
+<script>
+/* ===== 在线（Supabase Presence + 铁人在线PK） ===== */
+(function(){
+  var CFG={url:'https://xbnlnbthzjzrxjsndnsx.supabase.co',anonKey:'sb_publishable_27yjDoIDbUw859_50XS-fg_al4CZf6u'};
+  var BAD=['fuck','shit','bitch','asshole','dick','porn','sex','nazi','rape','cunt','slut','whore','admin','system','official','kefu','service','support','guanfang','kf','cs','help','vx','wx','qq','wechat','weixin','addv','jiav','vip','svip','verified'];
+  var selfId='u'+Math.random().toString(36).slice(2,9);
+  var stt={name:'',accept:true,ch:null,ready:false};
+  var OL={role:null,roomId:null,hostId:null,hostName:'',events:null,seeds:null,invited:[],accepted:[],results:{},mySplits:[],rankSent:false};
+  function el(id){return document.getElementById(id);}
+  function clean(v){return String(v||'').replace(/[^A-Za-z0-9]/g,'').slice(0,5);}
+  function validName(v){v=clean(v);return /^[A-Za-z0-9]{1,5}$/.test(v)&&!BAD.some(function(w){return v.toLowerCase().indexOf(w)>=0;});}
+  function loadName(){try{var n=clean(localStorage.getItem('bt_nick')||'');return validName(n)?n:'';}catch(e){return '';}}
+  stt.name=loadName()||'PLAYER';
+  try{stt.accept=localStorage.getItem('bt_accept')!=='0';}catch(e){}
+  function configured(){return !!(window.supabase&&CFG.url&&CFG.anonKey);}
+  function client(){if(!window.__btClient){window.__btClient=window.supabase.createClient(CFG.url,CFG.anonKey);}return window.__btClient;}
+  function track(){if(stt.ch&&stt.ready){try{stt.ch.track({name:stt.name,accept:stt.accept,busy:!!OL.role});}catch(e){}}}
+  function send(ev,payload){try{if(stt.ch) stt.ch.send({type:'broadcast',event:ev,payload:payload||{}});}catch(e){}}
+  function presenceList(){var ch=stt.ch; if(!ch||!ch.presenceState)return[]; var st=ch.presenceState()||{},arr=[]; Object.keys(st).forEach(function(k){(st[k]||[]).forEach(function(m){arr.push({key:k,name:m.name||'?',accept:m.accept!==false,busy:!!m.busy});});}); return arr;}
+  function others(){var seen={};return presenceList().filter(function(u){if(u.key===selfId)return false;if(seen[u.key])return false;seen[u.key]=1;return true;});}
+  function updateHub(){var list=presenceList();var cnt=Math.max(1,list.length);var o=el('hubOnline');if(o)o.textContent=cnt;var d=el('hubDot');if(d)d.classList.toggle('off',!stt.ready);}
+  function setAcceptUI(){var b=el('hubAccept');if(b){b.textContent=stt.accept?'接受PK · 开':'接受PK · 关';b.classList.toggle('off',!stt.accept);}}
+  function toggleAccept(){stt.accept=!stt.accept;try{localStorage.setItem('bt_accept',stt.accept?'1':'0');}catch(e){}track();setAcceptUI();}
+
+  function init(){setAcceptUI();updateHub();if(!configured())return;
+    try{
+      var ch=client().channel('bt-hub',{config:{presence:{key:selfId},broadcast:{self:false}}});
+      ch.on('presence',{event:'sync'},function(){updateHub();if(OL.role==='host')showHostWait();});
+      ch.on('presence',{event:'join'},updateHub); ch.on('presence',{event:'leave'},updateHub);
+      ch.on('broadcast',{event:'iron-invite'},function(m){onInvite(m.payload||{});});
+      ch.on('broadcast',{event:'iron-accept'},function(m){onAccept(m.payload||{});});
+      ch.on('broadcast',{event:'iron-reject'},function(m){onReject(m.payload||{});});
+      ch.on('broadcast',{event:'iron-start'},function(m){onStart(m.payload||{});});
+      ch.on('broadcast',{event:'iron-result'},function(m){onResult(m.payload||{});});
+      ch.on('broadcast',{event:'iron-rank'},function(m){onRank(m.payload||{});});
+      ch.subscribe(function(s){if(s==='SUBSCRIBED'){stt.ready=true;track();updateHub();}});
+      stt.ch=ch;
+    }catch(e){}
+  }
+
+  function currentEvents(){return (IRON.mode==='random')?ironDrawn.slice():ironSelfSelected();}
+  function openPick(){
+    var ev=currentEvents();
+    if(ev.length!==IRON.need){toast('请先选好 '+IRON.need+' 个项目');return;}
+    if(!configured()||!stt.ready){toast('在线功能未连通，请检查网络');return;}
+    var list=others().filter(function(u){return u.accept&&!u.busy;});
+    var card=el('olPickCard');
+    card.innerHTML='<div class="we">🏅</div><h2>选择对手</h2><div class="ws">已选 '+ev.map(function(e){return e.name;}).join('、')+'；最多选 5 人</div><div class="ol-list" id="olPickList"></div><div class="win-btns" id="olPickBtns"></div>';
+    var box=el('olPickList');
+    if(!list.length){box.innerHTML='<div class="ws">暂无其他在线用户（对方需打开本页并开启「接受PK」）</div>';}
+    else{list.forEach(function(u){var row=document.createElement('label');row.className='ol-user';row.innerHTML='<input type="checkbox" value="'+u.key+'"><span class="nm">'+u.name+'</span><span class="st">空闲</span>';box.appendChild(row);});
+      box.addEventListener('change',function(){var ck=box.querySelectorAll('input:checked');if(ck.length>5){ck[ck.length-1].checked=false;toast('最多选择 5 名对手');}});}
+    var btns=el('olPickBtns');
+    var b1=document.createElement('button');b1.className='primary';b1.textContent='发起挑战';
+    b1.onclick=function(){var ids=[].map.call(box.querySelectorAll('input:checked'),function(x){return x.value;});if(!ids.length){toast('请至少选择 1 名对手');return;}hostInvite(ev,ids);};
+    var b2=document.createElement('button');b2.textContent='取消';b2.onclick=function(){el('olPickOverlay').classList.remove('on');};
+    btns.appendChild(b1);btns.appendChild(b2);
+    el('olPickOverlay').classList.add('on');
+  }
+  function hostInvite(ev,ids){OL.role='host';OL.roomId='r'+Math.random().toString(36).slice(2,8);OL.events=ev;OL.accepted=[];OL.results={};OL.rankSent=false;OL.invited=ids.slice(0,5);OL.hostId=selfId;OL.hostName=stt.name;send('iron-invite',{to:OL.invited,from:selfId,name:stt.name,roomId:OL.roomId,events:ev});showHostWait();track();}
+  function showHostWait(){
+    var card=el('olPickCard'); if(!card)return;
+    var names=(OL.accepted||[]).map(function(a){return a.name;});
+    card.innerHTML='<div class="we">📣</div><h2>等待对手接受</h2><div class="ws">已邀请 '+OL.invited.length+' 人，已接受 '+names.length+' 人'+(names.length?('：'+names.join('、')):'')+'</div><div class="win-btns"><button class="primary" id="olStartBtn">开始比赛</button><button id="olCancelBtn">取消</button></div>';
+    var sb=el('olStartBtn'); sb.disabled=names.length<1; sb.style.opacity=names.length<1?'.5':'1';
+    sb.onclick=function(){if((OL.accepted||[]).length<1){toast('还没有对手接受');return;}hostStart();};
+    el('olCancelBtn').onclick=function(){OL.role=null;track();el('olPickOverlay').classList.remove('on');};
+    el('olPickOverlay').classList.add('on');
+  }
+  function hostStart(){var seeds=OL.events.map(function(){return rndSeed();});var ids=(OL.accepted||[]).map(function(a){return a.id;});OL.seeds=seeds;OL.mySplits=[];send('iron-start',{to:ids,from:selfId,hostName:stt.name,roomId:OL.roomId,events:OL.events,seeds:seeds});el('olPickOverlay').classList.remove('on');ironBeginOnline(OL.events,seeds);}
+
+  function onInvite(p){
+    if(!p.to||p.to.indexOf(selfId)<0)return;
+    if(OL.role||!stt.accept){send('iron-reject',{to:p.from,from:selfId,name:stt.name});return;}
+    var card=el('olInviteCard');
+    var evs=(p.events||[]).map(function(e){return e.name+(e.label?('（'+e.label+'）'):'');}).join('、');
+    card.innerHTML='<div class="we">🏅</div><h2>PK 邀请</h2><div class="ws">'+p.name+' 邀请你参加铁人赛<br>'+evs+'</div><div class="win-btns"><button class="primary" id="olAccBtn">接受</button><button id="olRejBtn">拒绝</button></div>';
+    el('olAccBtn').onclick=function(){send('iron-accept',{to:p.from,from:selfId,name:stt.name});OL.role='guest';OL.roomId=p.roomId;OL.hostId=p.from;OL.hostName=p.name;OL.events=p.events;OL.mySplits=[];track();el('olInviteOverlay').classList.remove('on');toast('已接受，等待开始');};
+    el('olRejBtn').onclick=function(){send('iron-reject',{to:p.from,from:selfId,name:stt.name});el('olInviteOverlay').classList.remove('on');};
+    el('olInviteOverlay').classList.add('on');
+  }
+  function onAccept(p){if(OL.role!=='host'||p.to!==selfId)return;if(!(OL.accepted||[]).some(function(a){return a.id===p.from;}))OL.accepted.push({id:p.from,name:p.name||'对手'});showHostWait();}
+  function onReject(p){if(OL.role!=='host'||p.to!==selfId)return;toast((p.name||'对手')+' 拒绝了邀请');}
+  function onStart(p){if(!p.to||p.to.indexOf(selfId)<0)return;OL.role='guest';OL.hostId=p.from;OL.hostName=p.hostName||'';OL.events=p.events;OL.seeds=p.seeds;OL.mySplits=[];el('olPickOverlay').classList.remove('on');el('olInviteOverlay').classList.remove('on');ironBeginOnline(p.events,p.seeds);}
+
+  function reportSplit(idx,secs,seed){OL.mySplits[idx]={secs:secs,seed:seed};if(OL.role==='guest')send('iron-split',{to:OL.hostId,from:selfId,name:stt.name,idx:idx,secs:secs});}
+  function waitCard(){var card=el('olPickCard');card.innerHTML='<div class="we">⏳</div><h2>已完成</h2><div class="ws">等待房主汇总成绩…</div>';el('olPickOverlay').classList.add('on');}
+  function reportResult(){
+    if(!OL.role){return;}
+    var payload={from:selfId,name:stt.name,splits:IRON.times.slice(),seeds:IRON.seeds.slice(),total:IRON.total};
+    if(OL.role==='host'){OL.results[selfId]=payload;renderRank();}
+    else{send('iron-result',{to:OL.hostId,from:selfId,name:stt.name,splits:payload.splits,seeds:payload.seeds,total:payload.total});waitCard();}
+  }
+  function onResult(p){if(OL.role!=='host')return;OL.results[p.from]={from:p.from,name:p.name,splits:p.splits,seeds:p.seeds,total:p.total};renderRank();}
+  function rankHtml(list,need){
+    var h='<div class="we">🏁</div><h2>在线PK 成绩</h2><div class="ol-rank">';
+    list.forEach(function(r,i){h+='<div><b>'+(i+1)+'. '+r.name+'</b> — 总 '+fmtTime(r.total)+'<br><span style="font-size:12px;color:#7a7292">'+r.splits.map(function(s,j){var no=((r.seeds&&r.seeds[j])||0).toString(36).toUpperCase();return '第'+(j+1)+'项 '+fmtTime(s)+'(题号'+no+')';}).join(' · ')+'</span></div><br>';});
+    if(list.length<need)h+='<div class="ws">等待其他对手完成…（'+list.length+'/'+need+'）</div>';
+    h+='</div><div class="win-btns"><button class="primary" id="olRankClose">完成</button></div>';
+    return h;
+  }
+  function renderRank(){
+    var list=Object.keys(OL.results).map(function(k){return OL.results[k];}); if(!OL.results[selfId])return;
+    list.sort(function(a,b){return a.total-b.total;});
+    var need=(OL.accepted||[]).length+1;
+    var card=el('olPickCard'); card.innerHTML=rankHtml(list,need); el('olPickOverlay').classList.add('on');
+    el('olRankClose').onclick=function(){el('olPickOverlay').classList.remove('on');OL.role=null;track();show('hub');};
+    if(list.length>=need && !OL.rankSent){OL.rankSent=true;send('iron-rank',{to:(OL.accepted||[]).map(function(a){return a.id;}),list:list});}
+  }
+  function onRank(p){var card=el('olPickCard');card.innerHTML=rankHtml(p.list||[],0);el('olPickOverlay').classList.add('on');el('olRankClose').onclick=function(){el('olPickOverlay').classList.remove('on');OL.role=null;track();show('hub');};}
+
+  window.BT_RT={init:init,toggleAccept:toggleAccept,openPick:openPick,reportSplit:reportSplit,reportResult:reportResult,get accept(){return stt.accept;},get ready(){return stt.ready;},get users(){return others();}};
+  window.ironBeginOnline=function(events,seeds){
+    IRON.kind=events.length===5?'penta':'tri';IRON.need=events.length;
+    IRON.events=events.slice();IRON.idx=0;IRON.times=[];IRON.seeds=[];IRON.total=0;IRON.retries=0;
+    IRON.active=true;IRON.online=true;IRON.fixedSeeds=seeds.slice();
+    ironStartEvent(IRON.events[0]);
+  };
+  window.addEventListener('load',function(){init();var a=el('hubAccept');if(a)a.addEventListener('click',toggleAccept);var io=el('ironOnline');if(io)io.addEventListener('click',openPick);});
+})();
+
+</script>
+</body>
+</html>
