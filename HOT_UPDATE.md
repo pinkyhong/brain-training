@@ -1,8 +1,8 @@
-# 在线热更新说明（APK 1.1.1 起）
+# 在线热更新说明（APK 1.1.2 起）
 
 ## 结论
 
-从 **1.1.1** 开始，APK 只是一个 WebView 壳：
+从 **1.1.2** 开始，APK 只是一个 WebView 壳：
 
 - 启动时优先加载线上网页；
 - 以后改网页只要推 GitHub（并同步 Gitee 备用分支），朋友**重开 App 就是新版**，不需要再发 APK；
@@ -12,13 +12,13 @@
 
 1. **主通道（快）**
    - document URL：`https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html`
-   - HTML 内容：原生请求 `https://rawcdn.githack.com/pinkyhong/brain-training/master/index.html`（`no-store`，push 后即最新）
+   - HTML 内容：原生请求 jsDelivr 首页（带 `?v=` 参数；发布后运行 `purge_jsdelivr.sh` 刷新），失败再试 rawcdn
    - icons / `supabase.js` / manifest：走 jsDelivr
 2. **Gitee 国内备用**
    - document URL：`https://gitee.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html`
    - HTML 内容：原生请求 Gitee raw（Gitee 返回 `text/plain`，壳强制按 `text/html` 渲染）
    - icons / `supabase.js` / manifest / sw.js：**由 APK 内置 assets 直接返回**，不依赖 Gitee 的 MIME
-3. **GitHub Pages**：`https://pinkyhong.github.io/brain-training/index.html`
+3. **rawcdn / GitHub Pages**：rawcdn 作为第三 HTML 源，GitHub Pages 作为页面兜底
 4. **本地兜底**：`file:///android_asset/index.html`（断网可用）
 
 ## 关于 Gitee
@@ -80,9 +80,9 @@ cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/android-apk-build
 
 当前交付：
 
-- `多巴胺脑力锻炼营.apk`（1.1.1，热更新壳，含 Gitee 国内备用）
-- `多巴胺脑力锻炼营-1.1.1.apk`（同名版本副本）
-- `多巴胺脑力锻炼营-1.1.0.apk`（上一版）
+- `多巴胺脑力锻炼营.apk`（1.1.2，热更新壳，含 Gitee 国内备用，水果图案已接入）
+- `多巴胺脑力锻炼营-1.1.2.apk`（同名版本副本）
+- `多巴胺脑力锻炼营-1.1.1.apk` / `多巴胺脑力锻炼营-1.1.0.apk`（旧版）
 - `多巴胺脑力锻炼营.1.0.0.apk`（旧版备份）
 
 ## 验证
@@ -97,8 +97,8 @@ adb logcat -s BrainTraining:I
 
 ```text
 load primary: https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html
-html source=githack
-intercept ok, html bytes=...
+html source=jsdelivr
+intercept ok, html bytes=193015
 dom {"t":"多巴胺脑力锻炼营","bt":"object","sup":"object","ico":192,"keys":4,...}
 ```
 
