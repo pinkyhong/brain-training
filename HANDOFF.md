@@ -1,7 +1,7 @@
 # 多巴胺脑力锻炼营 · 交接文档（HANDOFF）
 
 > 用途：让新接手的 Agent 在不加载旧 23MB 会话的前提下，快速理解项目并继续开发。
-> 基线：`brain-training` @ commit `d82f8e0` + 2026-12-05 新增 4 个游戏，`index.html` 共 3447 行 / 255 KB。
+> 基线：`brain-training` @ commit `d4e4a44`（内容提交 `42d0a8b`）2026-12-05 新游戏固定题量 + PK/在线 PK，`index.html` 共 3447 行 / 255 KB。
 > 更新时间：2026-12-05
 
 ---
@@ -113,7 +113,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 
 ## 6. 当前状态
 
-- 最新已发布 commit：`d82f8e0`（1.1.4）；工作区新增 4 个游戏与文档，等待本次提交/推送。
+- 最新已发布 commit：`d4e4a44`（内容 `42d0a8b`）；4 个新游戏固定题量 + PK/在线 PK 已推送生产 / 测试 / Gitee。
 - 工作区还有 `?? icon-options/`（本地图标草稿，可忽略）。
 - 新游戏的 4 个 SVG 图标在 `icons/proj-{math,maze,pattern,stroop}.svg`；HTML 内已内联 data URI，APK 旧本地包缺文件也能正常显示。
 - 2026-12-05 已完成：
