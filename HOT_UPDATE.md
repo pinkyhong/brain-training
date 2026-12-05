@@ -1,14 +1,14 @@
-# 在线热更新说明（APK 1.1.5 起；1.1.4 为旧壳）
+# 在线热更新说明（APK 1.1.6 起；1.1.4 为旧壳）
 
 ## 结论
 
-从 **1.1.4** 开始 APK 是 WebView 壳；**1.1.5** 起主通道改为 GitHub Pages，解决 jsDelivr `@master` 分支缓存导致新网页不生效的问题。
+从 **1.1.4** 开始 APK 是 WebView 壳；**1.1.6** 起主通道改为 GitHub Pages，解决 jsDelivr `@master` 分支缓存导致新网页不生效的问题。
 
 - 启动时优先加载线上网页；
 - 以后改网页只要推 GitHub（并同步 Gitee 备用分支），朋友**重开 App 就是新版**，不需要再发 APK；
 - 只有改原生壳（`MainActivity.java`、权限、图标、包名、远程地址）才需要重新打 APK。
 
-> **2026-12-05 网页更新**：新增速算冲刺 / 迷宫逃脱 / 找规律 / 色词干扰 4 个游戏，并全部接入 PK / 在线 PK；速算与色词固定 20 题、找规律 12 题；题面改糖果数字格子，迷宫改用兔子/苹果图标；新增铁人八项，色词选项统一浅色底、无彩色点。1.1.4 及以前的 APK 需安装本次 **1.1.5**；之后网页更新会自动生效。
+> **2026-12-05 网页更新**：新增速算冲刺 / 迷宫逃脱 / 找规律 / 色词干扰 4 个游戏，并全部接入 PK / 在线 PK；速算与色词固定 20 题、找规律 12 题；题面改糖果数字格子，迷宫改用兔子/苹果图标；新增铁人八项，色词选项统一浅色底、无彩色点。1.1.4 及以前的 APK 需安装本次 **1.1.6**；之后网页更新会自动生效。
 
 ## 启动顺序
 
@@ -20,7 +20,7 @@
    - document URL：`https://gitee.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html`
    - HTML 内容：原生请求 Gitee raw（Gitee 返回 `text/plain`，壳强制按 `text/html` 渲染）
    - icons / `supabase.js` / manifest / sw.js：**由 APK 内置 assets 直接返回**，不依赖 Gitee 的 MIME
-3. **rawcdn / jsDelivr 固定 commit**：rawcdn 作为第三 HTML 源，`@125e172` 作为 jsDelivr 兜底
+3. **rawcdn / jsDelivr 固定 commit / Cloudflare Pages**：rawcdn 第三，`@125e172` 第四，`brain-training-cn.pages.dev` 最后兜底
 4. **本地兜底**：`file:///android_asset/index.html`（断网可用）
 
 ## 关于 Gitee
@@ -82,8 +82,8 @@ cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/android-apk-build
 
 当前交付：
 
-- `多巴胺脑力锻炼营.apk`（**1.1.5**，主通道 GitHub Pages，含 Gitee / rawcdn / jsDelivr 固定 commit 备用）
-- `多巴胺脑力锻炼营-1.1.5.apk`（同名版本副本）
+- `多巴胺脑力锻炼营.apk`（**1.1.6**，主通道 GitHub Pages，含 Gitee / rawcdn / jsDelivr 固定 commit / Cloudflare Pages 备用）
+- `多巴胺脑力锻炼营-1.1.6.apk`（同名版本副本）
 - `多巴胺脑力锻炼营-1.1.4.apk`（旧版）
 - `多巴胺脑力锻炼营-1.1.3.apk` / `多巴胺脑力锻炼营-1.1.2.apk` / `多巴胺脑力锻炼营-1.1.1.apk` / `多巴胺脑力锻炼营-1.1.0.apk`（旧版）
 - `多巴胺脑力锻炼营.1.0.0.apk`（旧版备份）
