@@ -62,7 +62,7 @@ git remote -v
 | `README.md` | 极简说明 | 可补充链接到本文件 |
 | `HANDOFF.md` | 本交接文档 | 新增 |
 | `NEXT_TASKS.md` | 待办清单与验收标准 | 新增 |
-| `HOT_UPDATE.md` | APK 在线热更新说明（1.1.4 起） | 新增 |
+| `HOT_UPDATE.md` | APK 在线热更新说明（1.1.5 起；1.1.4 为旧壳） | 新增 |
 
 项目外层（`/Users/pinkyhong/codearts/2026-12-02-11-02-20/`）还有：
 
@@ -72,7 +72,7 @@ git remote -v
 - `health_check.sh` / `health.log`：线上健康检查脚本与日志。
 - `sudoku-pwa-test/`：独立数独项目，**与主项目分开维护**。
 
-APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前网页版已增至 245938 字节，新游戏通过热更新生效，1.1.4 APK 无需重装。
+APK **1.1.5** 的 `assets/index.html` 为 257861 字节（含铁人八项/无彩色点版本）；1.1.5 起主通道改为 GitHub Pages，网页更新自动生效。1.1.4 及以前需安装 1.1.5。
 
 ---
 
@@ -143,7 +143,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 3. **移动端滚动**：菜单页允许纵向滚动；对局页（`#play/#flplay/#mgplay/#sdplay/#linkplay/#memplay/#schplay/#triplay`）已 `overflow:hidden`，棋盘/键盘已加 `touch-action:none`。新增棋盘必须一起加，否则会带动页面。
 4. **行号会漂移**：本文行号基于当前工作区 `3465` 行版本；改代码后用 `grep -n` 重新定位。
 5. **测试站与生产站共用同一份代码历史**，但仓库独立；不要为了测试站删文件而影响 `origin` 生产仓库。
-6. **纯网页改动不需要重发 APK**（1.1.4 起为热更新壳，重开 App 即更新）；只有改原生壳/包名/远程地址/本地 assets 才需要 `android-apk-build/build_bt.sh` 重打。
+6. **纯网页改动不需要重发 APK**（1.1.5 起主通道 GitHub Pages，重开 App 即更新）；只有改原生壳/包名/远程地址/本地 assets 才需要 `android-apk-build/build_bt.sh` 重打。
 7. **数独独立项目**：`sudoku-pwa-test` 有独立仓库，不要在其中提交多巴胺主项目文件（历史上有一次误放已回滚）。
 8. **Pages 偶发 `No artifacts named "github-pages"`**：上传成功但索引有延迟；`deploy.yml` 已加 artifact 轮询 + 一次部署重试，不要删掉 `Wait for pages artifact`。
 
@@ -191,23 +191,23 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 注意：
 
 - 统计依赖第三方 `abacus.jasoncameron.dev`（CORS 开放）。若该服务不可达，会显示上次缓存或 `—`；要完全自控可改用 `NEXT_TASKS.md` T5 的 Supabase 表 + RPC 方案。
-- 网页代码已提交并推送；APK 1.1.4 已改为在线热更新壳（含 Gitee 国内备用），详见第 11 节。
+- 网页代码已提交并推送；APK **1.1.5** 已改为 GitHub Pages 主通道（含 Gitee / rawcdn / jsDelivr 固定 commit 备用），详见第 11 节。
 
 ---
 
-## 11. APK 在线热更新（1.1.4 起）
+## 11. APK 在线热更新（1.1.5 起；1.1.4 为旧壳）
 
 详细说明见 `HOT_UPDATE.md`，这里只记关键点：
 
 - 壳源码：`android-apk-build/java/com/pinkyhong/brain/MainActivity.java`（注意不是 sudoku 那份）。
-- document URL 用 jsDelivr：`https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html`，让 icons / supabase.js 等资源走 jsDelivr。
-- 因为 jsDelivr 把 `.html` 返回成 `text/plain`，壳用 `shouldInterceptRequest` 原生拉 HTML，强制 `text/html` 交给 WebView。
-- HTML 首选 jsDelivr 首页（发布后运行 `purge_jsdelivr.sh`），失败再依次试 Gitee / rawcdn。
+- document URL 用 GitHub Pages：`https://pinkyhong.github.io/brain-training/index.html`，icons / supabase.js 等同源加载。
+- 1.1.5 起用 `shouldInterceptRequest` 原生拉 HTML，强制 `text/html`；避免第三方 CDN 分支缓存。
+- HTML 首选 GitHub Pages（推送后 10 分钟内生效），失败依次试 Gitee / rawcdn / jsDelivr 固定 `@125e172`。
 - **Gitee 国内备用**：Gitee Pages 已于 2024-05 下线，改用现有 `pinkyhong/sudoku-pwa` 仓库的 `brain-training` 分支 raw：
   `https://gitee.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html`。
   壳原生拉 HTML，icons / supabase.js / manifest / sw.js 由 APK 本地 assets 返回，规避 Gitee raw 的 `text/plain`。
-- 页面兜底顺序：主 CDN → Gitee → GitHub Pages → 本地。Gitee 新提交首次访问可能 451，壳会自动重试一次。
+- 页面兜底顺序：GitHub Pages → Gitee → rawcdn → jsDelivr 固定 commit → 本地。Gitee 新提交首次访问可能 451，壳会自动重试一次。
 - 以后改网页除了 `git push origin master`，还要同步 Gitee：`git push git@gitee.com:pinkyhong/sudoku-pwa.git master:brain-training`。
 - 以后改网页：推 `origin master` 即可，朋友重开 App 就是新版；只有改原生壳才需要重发 APK。
 - 改 icons / supabase.js / manifest / sw.js 后，可运行 `android-apk-build/purge_jsdelivr.sh` 清 jsDelivr 缓存。
-- 模拟器验证日志：`adb logcat -s BrainTraining:I`，正常应出现 `html source=githack`、`intercept ok`、`dom {"t":"多巴胺脑力锻炼营","bt":"object","keys":4,...}`。
+- 模拟器验证日志：`adb logcat -s BrainTraining:I`，正常应出现 `html source=pages`、`intercept ok`、`dom {"t":"多巴胺脑力锻炼营","bt":"object","keys":4,...}`。
