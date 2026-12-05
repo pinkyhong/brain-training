@@ -129,7 +129,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
   8. 速算/找规律题面改成糖果色数字格子；迷宫起点/终点改用兔子/苹果 SVG 图标（告别 emoji 与白底黑字）。
   9. 生产 Actions 偶发 artifact 未索引导致部署失败；已在 workflow 中增加 artifact 就绪轮询 + 部署重试。
   10. 新增铁人八项：`openTri('octa')` 取 8 项，`IRON_PROJECTS` 扩展到 11 项（含 4 个新游戏），`ironStartEvent` 路由到 `ngStart`，`ngFinish` 检测 `IRON.active` 后交回 `ironEventDone`。
-  11. 色词干扰选项改为浅色渐变底 + 彩色圆点，选项底色不再与题面颜色相同。
+  11. 色词干扰选项统一为浅色渐变底、无彩色圆点，选项底色不再与题面颜色相同。
 - 数字合成已恢复 ↑←↓→ 4 个按钮，并与滑动、键盘方向键并存：桌面可用鼠标点按钮，手机可滑动。
 - 旧会话因 `ProviderError: ... x-auth-token not found` 中断，已归档到 `~/.codearts/kernel/sessions_archive/`。
 - 本地验证：18 项浏览器断言全部 PASS（滑动四向、无效方向、键盘布局、0 键、800ms、按钮移除、滚动/`touch-action`、统计元素）。

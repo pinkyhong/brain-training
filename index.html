@@ -221,10 +221,6 @@
   .ng-word{font-size:clamp(56px,17vw,92px);font-weight:900;line-height:1.05;text-align:center;}
   .ng-colors{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
   .ng-color{display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid rgba(155,93,229,.08);border-radius:16px;padding:14px 8px;font-family:inherit;font-size:20px;font-weight:900;background:linear-gradient(155deg,#FFF2F8,#E9E1FF);color:#4A3A78;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(155,93,229,.14),0 7px 16px rgba(90,70,140,.10);}
-  .ng-color:nth-child(2){background:linear-gradient(155deg,#EAF2FF,#D9E6FF);}
-  .ng-color:nth-child(3){background:linear-gradient(155deg,#E9FBF0,#D4F4E1);}
-  .ng-color:nth-child(4){background:linear-gradient(155deg,#FFF8E2,#FFEBB8);}
-  .ng-dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 5px rgba(42,36,64,.18);}
   .ng-color:active{transform:scale(.96);}
   .ng-color.ok{box-shadow:0 0 0 4px #FFC93C,0 7px 16px rgba(90,70,140,.16);background:#E7F7EE;color:#22894F;}
   .ng-color.bad{opacity:.55;}
@@ -2926,7 +2922,7 @@ function ngRender(){
   } else if(NG.key==='stroop'){
     var ss=NG.stroop, cu=ss.current; if(!cu) return;
     stage.style.touchAction='';
-    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">点出这个字的颜色，不是字义</div><div class="ng-word" style="color:'+cu.ink.c+'">'+cu.word+'</div><div class="ng-colors">'+cu.options.map(function(o,i){ return '<button class="ng-color" data-ngcolor="'+i+'"><i class="ng-dot" style="background:'+o.c+'"></i><span>'+o.n+'</span></button>'; }).join('')+'</div></div>';
+    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">点出这个字的颜色，不是字义</div><div class="ng-word" style="color:'+cu.ink.c+'">'+cu.word+'</div><div class="ng-colors">'+cu.options.map(function(o,i){ return '<button class="ng-color" data-ngcolor="'+i+'"><span>'+o.n+'</span></button>'; }).join('')+'</div></div>';
   } else if(NG.key==='pattern'){
     var pt=NG.pattern, cp=pt.current; if(!cp) return;
     stage.style.touchAction='';
