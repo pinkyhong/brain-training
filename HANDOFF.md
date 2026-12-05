@@ -1,7 +1,7 @@
 # 多巴胺脑力锻炼营 · 交接文档（HANDOFF）
 
 > 用途：让新接手的 Agent 在不加载旧 23MB 会话的前提下，快速理解项目并继续开发。
-> 基线：`brain-training` @ commit `d82f8e0` + 2026-12-05 新增 4 个游戏，`index.html` 共 3333 行 / 246 KB。
+> 基线：`brain-training` @ commit `d82f8e0` + 2026-12-05 新增 4 个游戏，`index.html` 共 3447 行 / 255 KB。
 > 更新时间：2026-12-05
 
 ---
@@ -51,7 +51,7 @@ git remote -v
 
 | 文件 | 作用 | 备注 |
 |---|---|---|
-| `index.html` | 全部 UI + 样式 + 游戏逻辑 + 在线逻辑 | 单文件，246 KB，3333 行；改前先备份/用 git diff |
+| `index.html` | 全部 UI + 样式 + 游戏逻辑 + 在线逻辑 | 单文件，255 KB，3447 行；改前先备份/用 git diff |
 | `supabase.js` | Supabase JS SDK 打包产物（约 223 KB） | 不要手改；升级 SDK 时整体替换 |
 | `manifest.webmanifest` | PWA 清单 | 名称、图标、主题色 |
 | `sw.js` | Service Worker | 目前几乎为空（不缓存），改缓存策略时注意版本号 |
@@ -91,7 +91,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 | 快闪记忆 | `fldetail` / `flplay` / `flpk` / `fltutorial` | `FL_LEVELS:1850`、`flStart:1857`、`buildFlPad:1862`、`flShowQuestion:1871`、`flCheck:1895` | `F` |
 | 数字合成（2048 类） | `mgdetail` / `mgpractice` / `mgplay` / `mgpk` / `mgtutorial` | `mgStart`、`mgMove`（触摸手势 `index.html:2077` 起） | `D` |
 | 数独 | `sddetail` / `sdpractice` / `sdplay` / `sdpk` / `sdtutorial` | `sdStart`、`sdGen:2071`、`sdInput` | `SD` |
-| 新游戏（速算/迷宫/找规律/色词） | `ngdetail` / `ngpractice` / `ngplay` / `ngtutorial` | `NG_CFG:2715`、`ngStart:2898`、`ngRender:2854`、`ngSaveData:2951` | `NG`（子对象 math/maze/pattern/stroop） |
+| 新游戏（速算/迷宫/找规律/色词） | `ngdetail` / `ngpractice` / `ngpk` / `ngplay` / `ngtutorial` | `NG_CFG:2762`、`ngStart:2949`、`ngRender:2903`、`ngSaveData:3051`、`ngPkOpen:3070` | `NG`（子对象 math/maze/pattern/stroop） |
 | 铁人三项/五项 | `tri` / `triplay` | `ironBegin:2472`、`ironEventDone:2494`、`ironFinish:2501` | `IRON` |
 | 在线 PK 选择 | `online` | `openOnline:2387`、`ONLINE_CFG` | `onlineProj` / `onlineVal` |
 | 在线大厅/PK | `online` 及各 `*pk` | Presence/Broadcast `index.html:2538-2701` | `stt` / `OL` |
@@ -123,6 +123,8 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
   4. 快闪最难档 700ms → 800ms；
   5. 首页新增「今日 / 累计」人数（外部计数服务，断网显示缓存/—）。
   6. 新增 4 个游戏：速算冲刺 / 迷宫逃脱 / 找规律 / 色词干扰，共用 `NG` 框架，均支持难度、新手教学、自动存档 + 对局页手动 💾、首页「继续上一局」。
+  7. 4 个新游戏全部加入 PK 对战与在线 PK：速算/色词固定 20 题、找规律 12 题，按正确率→用时排名；迷宫同种子比步数→用时。
+  8. 速算/找规律题面改成糖果色数字格子；迷宫起点/终点改用兔子/苹果 SVG 图标（告别 emoji 与白底黑字）。
 - 数字合成已恢复 ↑←↓→ 4 个按钮，并与滑动、键盘方向键并存：桌面可用鼠标点按钮，手机可滑动。
 - 旧会话因 `ProviderError: ... x-auth-token not found` 中断，已归档到 `~/.codearts/kernel/sessions_archive/`。
 - 本地验证：18 项浏览器断言全部 PASS（滑动四向、无效方向、键盘布局、0 键、800ms、按钮移除、滚动/`touch-action`、统计元素）。
@@ -134,7 +136,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 1. **单文件很大**：不要整份读入上下文。用 `grep -n` 定位后按行段 `sed -n 'a,bp'` / 编辑器局部读取。
 2. **改 UI 先看 CSS 顶部**：`.screen`（`index.html:23`）、`.board`（`:75`）、`.fl-pad`（`:181`）、`.hub-net`（`:257`）是本次需求的关键样式。
 3. **移动端滚动**：菜单页允许纵向滚动；对局页（`#play/#flplay/#mgplay/#sdplay/#linkplay/#memplay/#schplay/#triplay`）已 `overflow:hidden`，棋盘/键盘已加 `touch-action:none`。新增棋盘必须一起加，否则会带动页面。
-4. **行号会漂移**：本文行号基于 `15be5e1`；改代码后用 `grep -n` 重新定位。
+4. **行号会漂移**：本文行号基于当前工作区 `3447` 行版本；改代码后用 `grep -n` 重新定位。
 5. **测试站与生产站共用同一份代码历史**，但仓库独立；不要为了测试站删文件而影响 `origin` 生产仓库。
 6. **纯网页改动不需要重发 APK**（1.1.4 起为热更新壳，重开 App 即更新）；只有改原生壳/包名/远程地址/本地 assets 才需要 `android-apk-build/build_bt.sh` 重打。
 7. **数独独立项目**：`sudoku-pwa-test` 有独立仓库，不要在其中提交多巴胺主项目文件（历史上有一次误放已回滚）。
@@ -147,11 +149,13 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 - 配置：`NG_CFG` 定义名称/图标/说明/难度/计时方式/教学步骤；`NG.key` 为当前游戏。
 - 对局：`ngStart(key,diff,seed)` 初始化并 `show('ngplay')`；`ngRender()` 渲染到 `#ngStage`，`ngHud()` 渲染到底部。
 - 规则：
-  - `math` 速算冲刺：60s 倒计时，答对连击加分（10/20/30/40/50），答错 -3s 并清空连击；
-  - `stroop` 色词干扰：60s，点字的颜色而非字义，答错 -3s；
-  - `pattern` 找规律：12 题，等差/倍数/交替/斐波那契/平方，不计时倒计时、只累计用时；
-  - `maze` 迷宫逃脱：DFS 生成，7×7 / 9×9 / 11×11，滑动或方向键，步数 + 计时。
-- 存档：key 即 `math` / `maze` / `pattern` / `stroop`，schema 仍为 `{v,at,deviceId,data}`；`data` 含 `key,diff,seed,elapsed,remaining,state`，RNG 用 `getState/setState` 续接。
+  - `math` 速算冲刺：固定 20 题，答对连击加分（10/20/30/40/50），答错只清空连击；按正确率→用时结算；
+  - `stroop` 色词干扰：固定 20 题，点字的颜色而非字义，答错只清空连击；
+  - `pattern` 找规律：固定 12 题，等差/倍数/交替/斐波那契/平方，只累计用时；
+  - `maze` 迷宫逃脱：DFS 生成，7×7 / 9×9 / 11×11，滑动或方向键，步数 + 计时；同种子可 PK。
+- 存档：key 即 `math` / `maze` / `pattern` / `stroop`，schema 仍为 `{v,at,deviceId,data}`；`data` 含 `key,diff,seed,elapsed,state`，RNG 用 `getState/setState` 续接；PK 不存档。
+- PK：详情页「PK 对战」进入 `ngpk`，挑战码 `N1-<key>-<diff>-<seed>-<correct>-<wrong>-<time>-<steps>-<nick>`；`ngEncode/ngDecode/ngCompare` 负责发起/加入/排名。
+- 在线 PK：`ONLINE_CFG` 增加 4 个新游戏，详情页「在线 PK」→ 统一 `online` 页选难度 → `ngPkOpen` 到 `ngpk`。
 - 已接入：`saveActiveGame()`（离开 `ngplay` 自动保存并停表）、`RESUME_DEFS`（含 `noBtn:true`，不重复注入按钮）、`manualSave(NG.key)`、`resumeGame(key)`、首页继续卡片、`window.__BT.NG*` 调试接口。
 - 验证：Headless Chrome 于 360px / 390px 视口通过：4 张卡片与 4 个页面、三种题型答对/答错扣时、12 题完赛、迷宫 BFS 通关、存档→离开→继续、11×11 布局不横向溢出、图标 data URI 正常解码。
 
