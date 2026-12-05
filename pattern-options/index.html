@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图案风格挑选 · 连连看 & 记忆翻牌</title>
+<style>
+  :root{
+    --purple:#9B5DE5;--pink:#FF6B9D;--teal:#4ECDC4;--yellow:#FFC93C;--blue:#5B8DEF;
+    --orange:#FF9F1C;--green:#6BCB77;--text:#2A2440;--text2:#6B6480;--cream:#F3EBD9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;min-height:100%;}
+  body{
+    font-family:'Nunito','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+    color:var(--text);background:var(--cream);overflow-x:hidden;
+  }
+  .blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(2px);}
+  .b1{width:48vmax;height:48vmax;background:radial-gradient(circle at 30% 30%,#FFE08A,#FF9F1C);top:-22vmax;left:-16vmax;opacity:.24;}
+  .b2{width:44vmax;height:44vmax;background:radial-gradient(circle at 30% 30%,#A7F3E4,#4ECDC4);bottom:-20vmax;right:-16vmax;opacity:.22;}
+  .b3{width:32vmax;height:32vmax;background:radial-gradient(circle at 30% 30%,#FFC2DB,#FF6B9D);top:36%;right:-14vmax;opacity:.18;}
+
+  header.hero{position:relative;z-index:1;text-align:center;padding:46px 22px 16px;}
+  .logo{width:72px;height:72px;border-radius:18px;box-shadow:0 12px 28px rgba(90,70,140,.18);vertical-align:middle;}
+  .hero h1{font-size:clamp(26px,4vw,42px);font-weight:900;letter-spacing:.5px;margin:14px 0 6px;}
+  .hero h1 span{background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hero p{margin:0 auto;max-width:820px;color:var(--text2);font-weight:700;font-size:clamp(13px,1.5vw,15px);line-height:1.7;}
+  .hero .note{display:inline-block;margin-top:12px;font-size:12px;color:#8B87A0;background:rgba(255,255,255,.6);border-radius:999px;padding:6px 14px;}
+
+  nav.nav{position:sticky;top:10px;z-index:20;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;
+    max-width:1120px;margin:14px auto 0;padding:8px 12px;background:rgba(255,255,255,.66);
+    border:1px solid rgba(255,255,255,.9);border-radius:999px;backdrop-filter:blur(16px);box-shadow:0 12px 30px rgba(90,70,140,.10);}
+  nav.nav .label{font-size:12px;font-weight:900;color:#8B87A0;padding:0 4px;}
+  nav.nav button{border:none;border-radius:999px;padding:8px 13px;background:#F2EFF8;color:#5b4a86;font-family:inherit;font-weight:900;font-size:12px;cursor:pointer;transition:.18s;}
+  nav.nav button:hover{transform:translateY(-1px);background:#EAE3F6;}
+  nav.nav button.on{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 8px 18px rgba(155,93,229,.28);}
+  nav.nav .sel{font-size:12px;font-weight:800;color:#8B87A0;padding-left:6px;}
+  nav.nav .sel b{color:var(--purple);}
+
+  main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 20px 90px;}
+  .style-card{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);border-radius:30px;
+    padding:24px;margin:26px 0;box-shadow:0 22px 54px rgba(90,70,140,.12);backdrop-filter:blur(14px);scroll-margin-top:92px;transition:box-shadow .25s;}
+  .style-card.picked{box-shadow:0 0 0 4px var(--yellow),0 22px 54px rgba(90,70,140,.18);}
+  .style-head{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px;}
+  .badge{flex:0 0 auto;width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--pink));box-shadow:0 10px 22px rgba(155,93,229,.25);}
+  .style-title{flex:1;min-width:220px;}
+  .style-title h2{margin:0 0 4px;font-size:23px;font-weight:900;}
+  .style-title p{margin:0;color:var(--text2);font-weight:700;font-size:13.5px;line-height:1.6;}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .tag{font-size:11px;font-weight:900;color:#6E4FD0;background:#EFEAF9;border-radius:8px;padding:4px 8px;}
+  .pick-btn{margin-left:auto;border:none;border-radius:14px;padding:11px 16px;background:linear-gradient(135deg,var(--teal),var(--blue));
+    color:#fff;font-family:inherit;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 10px 22px rgba(91,141,239,.25);white-space:nowrap;}
+  .pick-btn:active{transform:scale(.97);}
+
+  .boards{display:grid;grid-template-columns:minmax(280px,.92fr) minmax(320px,1.08fr);gap:22px;align-items:start;}
+  @media(max-width:860px){.boards{grid-template-columns:1fr;}}
+  .board-box{min-width:0;}
+  .board-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:900;color:#5b4a86;margin:0 0 8px;}
+  .board-title span{font-size:11px;color:#9A96B0;font-weight:800;}
+  .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:#EAE3F6;border-radius:22px;padding:12px;box-shadow:inset 0 2px 8px rgba(90,70,140,.06);}
+  .link-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:#EAE3F6;border-radius:22px;padding:10px;box-shadow:inset 0 2px 8px rgba(90,70,140,.06);}
+  .tile{position:relative;aspect-ratio:1;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .15s,box-shadow .15s;}
+  .link-grid .tile{border-radius:10px;}
+  .tile:hover{transform:translateY(-2px) scale(1.04);}
+  .tile img{width:64%;height:64%;object-fit:contain;pointer-events:none;position:relative;z-index:1;}
+  .tile svg{width:56%;height:56%;position:relative;z-index:1;}
+
+  /* A 软糖水果 */
+  .style-a .tile{background:var(--c);box-shadow:inset 0 -5px rgba(0,0,0,.08),inset 0 4px rgba(255,255,255,.8),0 8px 16px rgba(90,70,140,.14);}
+  .style-a .tile::after{content:'';position:absolute;left:12%;top:9%;width:42%;height:22%;border-radius:50%;background:rgba(255,255,255,.62);filter:blur(2px);transform:rotate(-18deg);}
+  .style-a .tile img{width:65%;height:65%;filter:drop-shadow(0 3px 4px rgba(90,70,140,.18));}
+  /* B 萌宠贴纸 */
+  .style-b .tile{background:var(--c);box-shadow:inset 0 -4px rgba(0,0,0,.06),0 7px 15px rgba(90,70,140,.13);}
+  .style-b .tile:nth-child(3n){transform:rotate(-2deg);}
+  .style-b .tile:nth-child(4n){transform:rotate(1.6deg);}
+  .style-b .sticker{width:74%;height:74%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 5px 12px rgba(90,70,140,.16);border:4px solid #fff;}
+  .style-b .sticker img{width:76%;height:76%;filter:none;}
+  /* C 马卡龙几何 */
+  .style-c .tile{background:var(--c);box-shadow:inset 0 -4px rgba(0,0,0,.10),0 7px 15px rgba(90,70,140,.14);}
+  .style-c .tile svg{width:56%;height:56%;}
+  /* D 手绘涂鸦 */
+  .style-d .tile{background:#FFFDF7;border:2px solid var(--c);box-shadow:0 4px 0 rgba(90,70,140,.08);color:#4a3f66;}
+  .style-d .tile:nth-child(2n){transform:rotate(-1.4deg);}
+  .style-d .tile:nth-child(3n){transform:rotate(1.2deg);}
+  .style-d .tile svg{width:58%;height:58%;}
+  /* E 甜点派对 */
+  .style-e .tile{background:radial-gradient(circle at 18% 18%,rgba(255,255,255,.72) 2px,transparent 3px) 0 0/16px 16px,var(--c);box-shadow:inset 0 -4px rgba(0,0,0,.06),0 7px 15px rgba(90,70,140,.12);}
+  .style-e .tile img{width:64%;height:64%;filter:drop-shadow(0 3px 4px rgba(90,70,140,.16));}
+
+  .geo path{fill:#fff;stroke:none;}
+  .geo path[fill="none"]{fill:none;}
+  .geo path[stroke]{stroke:#fff;}
+  .geo circle{fill:#fff;stroke:none;}
+  .geo circle[fill="none"]{fill:none;stroke:#fff;}
+  .doodle path,.doodle circle{fill:none!important;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;}
+
+  .back-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:11px;color:#8B87A0;font-weight:800;}
+  .mback{width:58px;aspect-ratio:1;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 7px 16px rgba(90,70,140,.16);font-weight:900;font-size:25px;color:#fff;}
+  .mback::after{content:'?';}
+  .back-a{background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.35) 2px,transparent 3px) 0 0/14px 14px,linear-gradient(135deg,#8E6BE0,#E0568A);}
+  .back-b{background:radial-gradient(circle at 24% 22%,rgba(255,255,255,.45) 2px,transparent 3px) 0 0/15px 15px,linear-gradient(135deg,#FFC93C,#FF9F1C);}
+  .back-c{background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 3px,transparent 3px 10px),linear-gradient(135deg,#4ECDC4,#5B8DEF);}
+  .back-d{background:#F3EBD9;border:3px dashed #9B5DE5;color:#6E4FD0;}
+  .back-e{background:radial-gradient(circle at 22% 22%,rgba(255,255,255,.38) 2px,transparent 3px) 0 0/14px 14px,linear-gradient(135deg,#FF6B9D,#F15BB5);}
+
+  .strip-wrap{margin-top:18px;padding-top:16px;border-top:1px dashed #E2DCF0;}
+  .strip-title{font-size:12px;font-weight:900;color:#5b4a86;margin-bottom:9px;}
+  .strip{display:grid;grid-template-columns:repeat(12,1fr);gap:7px;}
+  .strip .ic{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
+  .strip .tile{width:100%;border-radius:11px;}
+  .strip .tile svg{width:62%;height:62%;}
+  .strip small{font-size:9px;color:#8B87A0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  @media(max-width:700px){.strip{grid-template-columns:repeat(6,1fr);}}
+
+  footer{position:relative;z-index:1;text-align:center;padding:10px 20px 50px;color:#8B87A0;font-size:12px;font-weight:700;line-height:1.7;}
+  footer a{color:#6E4FD0;text-decoration:none;font-weight:900;}
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:rgba(42,36,64,.92);color:#fff;
+    padding:11px 20px;border-radius:14px;font-size:13px;font-weight:800;z-index:99;opacity:0;pointer-events:none;transition:.25s;}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<header class="hero">
+  <img class="logo" src="../icons/icon-192.png" alt="多巴胺脑力锻炼营">
+  <h1>图案风格挑选 · <span>连连看 & 记忆翻牌</span></h1>
+  <p>同一套 12 个图案，做了 5 种不同质感。看看哪种最顺眼，直接告诉我 A/B/C/D/E，我再统一接入游戏。</p>
+  <div class="note">参考方向：记忆配对 / 连连看常见的「软糖、贴纸、马卡龙几何、手绘蜡笔、甜点主题」</div>
+</header>
+
+<nav class="nav" id="nav">
+  <span class="label">快速选择：</span>
+  <button data-style="A">A 软糖水果</button>
+  <button data-style="B">B 萌宠贴纸</button>
+  <button data-style="C">C 马卡龙几何</button>
+  <button data-style="D">D 手绘涂鸦</button>
+  <button data-style="E">E 甜点派对</button>
+  <span class="sel">当前：<b id="selected">未选择</b></span>
+</nav>
+
+<main id="styles"></main>
+
+<footer>
+  预览图使用 Twemoji（CC-BY 4.0）与 OpenMoji（CC BY-SA 4.0）开源图形做风格参考，定稿会按选中的风格统一重绘成 SVG，避免不同手机显示不一致。<br>
+  多巴胺脑力锻炼营 · 图案风格方案
+</footer>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+const SOFT = ['#FFE3EC','#E7F7F2','#FFF4D6','#E6EDFF','#F0E7FF','#FFEBDD','#E9F7E5','#FFE6F7','#E0F4FA','#FDE8E2','#EDF3E3','#FFF0F5'];
+const VIVID = ['#FF6B9D','#4ECDC4','#FFC93C','#5B8DEF','#9B5DE5','#FF9F1C','#6BCB77','#F15BB5','#00B4D8','#B5179E','#F7B801','#43AA8B'];
+
+const GEO = [
+  `<path d="M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28L10 37l28-3z" fill="#fff"/>`,
+  `<path d="M50 86C16 62 8 37 25 23c12-9 25 0 25 12 0-12 13-21 25-12 17 14 9 39-25 63z" fill="#fff"/>`,
+  `<g fill="#fff"><circle cx="50" cy="25" r="13"/><circle cx="74" cy="41" r="13"/><circle cx="65" cy="70" r="13"/><circle cx="35" cy="70" r="13"/><circle cx="26" cy="41" r="13"/><circle cx="50" cy="50" r="13"/></g>`,
+  `<path d="M25 64c-10 0-17-8-17-17 0-10 8-17 18-17 2-13 12-22 25-22 15 0 26 12 26 26 10 1 17 9 17 19 0 12-9 21-22 21H25z" fill="#fff"/>`,
+  `<path d="M63 10a38 38 0 100 80 32 32 0 010-80z" fill="#fff"/>`,
+  `<path d="M50 12l33 32-33 44-33-44z" fill="#fff"/>`,
+  `<g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M14 74a36 36 0 0172 0"/><path d="M28 74a22 22 0 0144 0"/><path d="M42 74a8 8 0 0116 0"/></g>`,
+  `<path d="M50 10c14 22 23 35 23 48a23 23 0 01-46 0c0-13 9-26 23-48z" fill="#fff"/>`,
+  `<g><path d="M22 82C22 46 48 22 86 16c4 38-20 66-58 66z" fill="#fff"/><path d="M28 76c10-20 24-32 42-40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>`,
+  `<g><circle cx="50" cy="50" r="18" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M50 10v10"/><path d="M50 80v10"/><path d="M10 50h10"/><path d="M80 50h10"/><path d="M22 22l7 7"/><path d="M71 71l7 7"/><path d="M78 22l-7 7"/><path d="M29 71l-7 7"/></g></g>`,
+  `<path d="M50 8c5 27 15 37 42 42-27 5-37 15-42 42-5-27-15-37-42-42 27-5 37-15 42-42z" fill="#fff"/>`,
+  `<circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="10"/>`
+];
+
+const STYLES = [
+  {
+    id:'A', cls:'style-a', type:'img', palette:'soft',
+    name:'软糖水果', desc:'软糖质感的立体底板 + 水果图案，颜色最活泼，和现有紫粉糖果 UI 最接近，朋友第一眼最容易认。',
+    tags:['最接近现有 UI','活泼','识别快'],
+    dir:'assets/fruits',
+    files:['1f34e.svg','1f34b.svg','1f347.svg','1f349.svg','1f353.svg','1f352.svg','1f351.svg','1f95d.svg','1f34a.svg','1f34c.svg','1fad0.svg','1f350.svg'],
+    labels:['苹果','柠檬','葡萄','西瓜','草莓','樱桃','蜜桃','猕猴桃','橙子','香蕉','蓝莓','梨']
+  },
+  {
+    id:'B', cls:'style-b', type:'img', palette:'soft',
+    name:'萌宠贴纸', desc:'动物头像放进白色圆形贴纸里，带一点点手账贴纸的歪斜感，最可爱、最讨小朋友喜欢。',
+    tags:['最可爱','亲子','贴纸感'],
+    dir:'assets/animals',
+    files:['1f431.svg','1f436.svg','1f430.svg','1f43c.svg','1f98a.svg','1f438.svg','1f43b.svg','1f424.svg','1f437.svg','1f428.svg','1f42f.svg','1f427.svg'],
+    labels:['猫咪','小狗','兔子','熊猫','狐狸','青蛙','小熊','小鸡','小猪','考拉','老虎','企鹅']
+  },
+  {
+    id:'C', cls:'style-c', type:'geo', palette:'vivid',
+    name:'马卡龙几何', desc:'保留抽象图案，但改成更圆润的几何造型 + 马卡龙纯色底；最清爽、最有设计感，也最不容易和文字打架。',
+    tags:['清爽','设计感','抽象'],
+    dir:'', files:[], labels:['星','心','花','云','月','菱','彩虹','水滴','叶','太阳','闪光','圆环']
+  },
+  {
+    id:'D', cls:'style-d', type:'doodle', palette:'soft',
+    name:'手绘涂鸦', desc:'奶油底色 + 深色手绘线条，像小朋友的涂鸦本；最童趣，适合和“脑力锻炼/亲子”的气质绑定。',
+    tags:['童趣','手账','柔和'],
+    dir:'', files:[], labels:['星星','爱心','小花','云朵','月亮','菱形','彩虹','水滴','叶子','太阳','闪光','圆圈']
+  },
+  {
+    id:'E', cls:'style-e', type:'img', palette:'soft',
+    name:'甜点派对', desc:'蛋糕、甜甜圈、冰淇淋等甜点主题，和“多巴胺”最贴题；颜色最甜，适合做一套有记忆点的主题皮肤。',
+    tags:['主题感','甜','多巴胺'],
+    dir:'assets/desserts',
+    files:['1F370.svg','1F369.svg','1F36A.svg','1F36C.svg','1F36D.svg','1F366.svg','1F367.svg','1F967.svg','1F9C1.svg','1F36B.svg','1F36E.svg','1F36F.svg'],
+    labels:['蛋糕','甜甜圈','饼干','糖果','棒棒糖','冰淇淋','刨冰','派','纸杯蛋糕','巧克力','布丁','蜂蜜']
+  }
+];
+
+function shuffle(arr, seed){
+  const a = arr.slice();
+  let s = seed || 1;
+  for(let i=a.length-1;i>0;i--){
+    s = (s * 9301 + 49297) % 233280;
+    const j = Math.floor((s / 233280) * (i+1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function bgFor(style, i){
+  const p = style.palette === 'vivid' ? VIVID : SOFT;
+  return p[i % p.length];
+}
+function iconMarkup(style, i){
+  if(style.type === 'img'){
+    const img = `<img src="${style.dir}/${style.files[i]}" alt="${style.labels[i]}" draggable="false">`;
+    return style.cls === 'style-b' ? `<div class="sticker">${img}</div>` : img;
+  }
+  return `<svg viewBox="0 0 100 100" class="${style.type}" aria-label="${style.labels[i]}">${GEO[i]}</svg>`;
+}
+function tileMarkup(style, i){
+  return `<div class="tile ${style.cls}" style="--c:${bgFor(style,i)}">${iconMarkup(style,i)}</div>`;
+}
+function styleSection(style){
+  const memOrder = shuffle([0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7], style.id.charCodeAt(0)*7+3);
+  const linkOrder = shuffle([0,1,2,3,4,5,6,7,8,9,10,11,0,1,2,3,4,5,6,7,8,9,10,11], style.id.charCodeAt(0)*13+5);
+  const mem = memOrder.map(i => tileMarkup(style, i)).join('');
+  const link = linkOrder.map(i => tileMarkup(style, i)).join('');
+  const strip = style.labels.map((label,i)=>`<div class="ic">${tileMarkup(style,i)}<small>${label}</small></div>`).join('');
+  return `
+  <section class="style-card ${style.cls}" id="style-${style.id}">
+    <div class="style-head">
+      <div class="badge">${style.id}</div>
+      <div class="style-title">
+        <h2>${style.name}</h2>
+        <p>${style.desc}</p>
+        <div class="tags">${style.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <button class="pick-btn" data-pick="${style.id}">选 ${style.id}</button>
+    </div>
+    <div class="boards">
+      <div class="board-box">
+        <div class="board-title">记忆翻牌 · 4×4 <span>8 对 / 正面</span></div>
+        <div class="memory-grid">${mem}</div>
+        <div class="back-row"><div class="mback ${'back-' + style.id.toLowerCase()}"></div><span>卡背样式（翻牌前）</span></div>
+      </div>
+      <div class="board-box">
+        <div class="board-title">图形连连看 · 6×4 <span>12 对 / 正面</span></div>
+        <div class="link-grid">${link}</div>
+      </div>
+    </div>
+    <div class="strip-wrap">
+      <div class="strip-title">完整图案集（12 个）</div>
+      <div class="strip">${strip}</div>
+    </div>
+  </section>`;
+}
+
+document.getElementById('styles').innerHTML = STYLES.map(styleSection).join('');
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.classList.remove('on'), 1500);
+}
+function selectStyle(id, scroll){
+  const style = STYLES.find(s => s.id === id);
+  document.querySelectorAll('.style-card').forEach(el => el.classList.toggle('picked', el.id === 'style-' + id));
+  document.querySelectorAll('nav.nav button').forEach(b => b.classList.toggle('on', b.dataset.style === id));
+  document.getElementById('selected').textContent = style ? style.name + '（' + id + '）' : '未选择';
+  document.querySelectorAll('[data-pick]').forEach(b => b.textContent = b.dataset.pick === id ? '已选 ' + id : '选 ' + b.dataset.pick);
+  if(scroll) document.getElementById('style-' + id).scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.querySelectorAll('nav.nav button[data-style]').forEach(b => {
+  b.addEventListener('click', () => selectStyle(b.dataset.style, true));
+});
+document.querySelectorAll('[data-pick]').forEach(b => {
+  b.addEventListener('click', () => { selectStyle(b.dataset.pick, false); toast('已选择 ' + b.dataset.pick + '，直接回复这个字母即可'); });
+});
+</script>
+</body>
+</html>

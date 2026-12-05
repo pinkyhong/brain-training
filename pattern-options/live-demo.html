@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A 软糖水果 · 实际游戏预览</title>
+<style>
+  body{margin:0;background:#F3EBD9;font-family:'Nunito','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color:#2A2440;}
+  h1{text-align:center;font-size:22px;margin:22px 0 4px;font-weight:900}
+  p.sub{text-align:center;color:#6B6480;font-size:12px;font-weight:700;margin:0 0 16px}
+  .row{display:flex;gap:22px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:0 18px 30px}
+  .frame{background:#fff;border-radius:24px;box-shadow:0 18px 44px rgba(90,70,140,.16);padding:10px 10px 8px;width:390px;max-width:94vw}
+  .cap{font-size:12px;font-weight:900;color:#6E4FD0;text-align:center;padding:6px 0 8px}
+  iframe{border:0;width:100%;height:720px;border-radius:18px;background:#F3EBD9;display:block}
+</style></head>
+<body>
+<h1>A · 软糖水果 · 实际游戏预览</h1>
+<p class="sub">左：记忆翻牌（16 张）。右：图形连连看（6×4）。已自动进入练习局。</p>
+<div id="status" style="text-align:center;font-size:11px;color:#8B87A0;font-weight:700;margin-bottom:8px">加载中…</div>
+<div class="row">
+  <div class="frame"><div class="cap">记忆翻牌 · 8 对</div><iframe id="m" src="../index.html"></iframe></div>
+  <div class="frame"><div class="cap">图形连连看 · 12 对</div><iframe id="l" src="../index.html"></iframe></div>
+</div>
+<script>
+var done={};
+function mark(){ document.getElementById('status').textContent = '记忆翻牌：'+(done.mem?'已进入':'加载中')+' ｜ 连连看：'+(done.link?'已进入':'加载中'); }
+function startFrame(id, kind){
+  var f=document.getElementById(id), tries=0;
+  function go(){
+    try{
+      var B=f.contentWindow.__BT;
+      if(B){
+        if(kind==='mem') B.memStart(16,'practice',20261205);
+        if(kind==='link') B.linkStart(6,4,'practice',20261205);
+        done[kind]=1; mark(); return;
+      }
+    }catch(e){}
+    if(tries++ < 60) setTimeout(go, 150);
+  }
+  go();
+}
+startFrame('m','mem');
+startFrame('l','link');
+</script>
+</body></html>
