@@ -46,7 +46,7 @@
   .proj-card.soon{opacity:.62;}
   .proj-card.soon .p-badge{color:#8B87A0;background:#F2EFF8;}
 
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;position:relative;}
   .icon-btn{width:42px;height:42px;border-radius:14px;border:none;background:#fff;box-shadow:0 6px 16px rgba(90,70,140,.14);font-size:22px;color:#6E4FD0;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   .top-title{font-weight:900;font-size:18px;}
 
@@ -271,6 +271,10 @@
   .resume-chip:active{transform:scale(.97);}
   .resume-chip b{color:#2f8f5b;}
   .resume-chip .rt{font-size:10.5px;color:#8B87A0;font-weight:800;}
+  .resume-device{font-size:10px;color:#9A96B0;font-weight:800;margin-left:6px;}
+  .save-mini{position:absolute;right:52px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:12px;border:none;background:#E7F7EE;color:#2f8f5b;font-size:16px;line-height:1;box-shadow:0 6px 14px rgba(90,70,140,.12);cursor:pointer;z-index:2;padding:0;}
+  .save-mini:active{transform:translateY(-50%) scale(.93);}
+  .sd-act.save{background:#E7F7EE;color:#2f8f5b;}
   .resume-btn{background:#E7F7EE;color:#2f8f5b;}
   .hub-net b{color:#E0568A;font-size:16px;}
   .hn-dot{width:9px;height:9px;border-radius:50%;background:#43AA8B;box-shadow:0 0 0 3px rgba(67,170,139,.2);}
@@ -310,7 +314,7 @@
         <div class="hub-stats" aria-label="访问统计">今日 <b id="hubToday">—</b> 人 · 累计 <b id="hubTotal">—</b> 人</div>
       </header>
       <div id="resumeBox" class="resume-box" style="display:none">
-        <div class="resume-title">继续上一局</div>
+        <div class="resume-title">继续上一局 <span id="resumeDevice" class="resume-device"></span></div>
         <div id="resumeList" class="resume-list"></div>
       </div>
       <h2 class="sec-title">思维小练习</h2>
@@ -1109,6 +1113,7 @@
         <button class="sd-act" id="sdErase"><span class="ic">⌫</span>擦除</button>
         <button class="sd-act" id="sdNotes"><span class="ic">✎</span>笔记</button>
         <button class="sd-act" id="sdHint"><span class="ic">💡</span><span id="sdHintLbl">提示 3</span></button>
+        <button class="sd-act save" id="sdSave" data-save="sudoku"><span class="ic">💾</span>保存</button>
       </div>
       <div class="sd-pad" id="sdPad"></div>
     </div>
@@ -2583,6 +2588,7 @@ renderMgTut(0);
 renderSdTut(0);
 
 /* ===== 单机中途存档 / 继续上一局 ===== */
+var DEVICE_ID=(function(){ try{ var k='bt_device_id', v=localStorage.getItem(k); if(!v){ v='D'+((window.crypto&&typeof crypto.randomUUID==='function')?crypto.randomUUID().replace(/-/g,'').slice(0,8):Math.random().toString(36).slice(2,10)); localStorage.setItem(k,v); } return v; }catch(e){ return 'Dlocal'; } })();
 var RESUME_DEFS=[
   {key:'slide', name:'滑块归位', detail:'detail'},
   {key:'memory', name:'记忆配对', detail:'memdetail'},
@@ -2592,7 +2598,7 @@ var RESUME_DEFS=[
   {key:'merge', name:'数字合成', detail:'mgdetail'},
   {key:'sudoku', name:'数独', detail:'sddetail'}
 ];
-function saveProgress(key,data){ try{ localStorage.setItem('bt_save_'+key, JSON.stringify({v:1,at:Date.now(),data:data})); }catch(e){} }
+function saveProgress(key,data){ try{ localStorage.setItem('bt_save_'+key, JSON.stringify({v:1,at:Date.now(),deviceId:DEVICE_ID,data:data})); }catch(e){} }
 function loadProgress(key){ try{ var o=JSON.parse(localStorage.getItem('bt_save_'+key)||'null'); if(o&&o.v===1&&o.data) return o; }catch(e){} return null; }
 function clearProgress(key){ try{ localStorage.removeItem('bt_save_'+key); }catch(e){} try{ refreshResumeUI(); }catch(e){} }
 function practiceSaveOK(mode){ return mode==='practice' && !(window.IRON&&IRON.active); }
@@ -2614,6 +2620,26 @@ function saveActiveGame(){
     else if(a.id==='mgplay') saveMg();
     else if(a.id==='sdplay') saveSd();
   }catch(e){}
+}
+var SAVE_FN={slide:saveSlide,memory:saveMem,link:saveLink,schulte:saveSch,flash:saveFl,merge:saveMg,sudoku:saveSd};
+var SAVE_MODE={slide:function(){return S.mode;},memory:function(){return M.mode;},link:function(){return L.mode;},schulte:function(){return C.mode;},flash:function(){return F.mode;},merge:function(){return D.mode;},sudoku:function(){return SD.mode;}};
+var SAVE_ELAPSED={slide:function(){return S.elapsed;},memory:function(){return M.elapsed;},link:function(){return L.elapsed;},schulte:function(){return C.elapsed;},flash:function(){return F.elapsed;},merge:function(){return D.elapsed;},sudoku:function(){return SD.elapsed;}};
+function manualSave(key){
+  var mode=SAVE_MODE[key]?SAVE_MODE[key]():'';
+  if(mode!=='practice'||(window.IRON&&IRON.active)){ toast('仅单机练习模式可保存'); return; }
+  if(!SAVE_FN[key]) return;
+  SAVE_FN[key](); refreshResumeUI();
+  var t=SAVE_ELAPSED[key]?SAVE_ELAPSED[key]():0;
+  toast('已保存 · '+fmtTime(t||0));
+}
+var PLAY_SAVE_IDS={play:'slide',memplay:'memory',linkplay:'link',schplay:'schulte',flplay:'flash',mgplay:'merge'};
+function injectSaveButtons(){
+  Object.keys(PLAY_SAVE_IDS).forEach(function(id){
+    var sc=document.getElementById(id), top=sc&&sc.querySelector('.topbar');
+    if(!top||top.querySelector('.save-mini')) return;
+    var b=document.createElement('button'); b.className='icon-btn save-mini'; b.setAttribute('data-save',PLAY_SAVE_IDS[id]); b.title='保存进度'; b.textContent='💾';
+    top.appendChild(b);
+  });
 }
 function resumeSlide(d){
   S.n=d.n; S.mode='practice'; S.pk=null; S.seed=d.seed>>>0; S.board=d.board.slice(); S.blank=d.blank; S.moves=d.moves; S.solved=false;
@@ -2701,6 +2727,7 @@ function refreshResumeUI(){
       list.innerHTML=saves.map(function(x){ var t=(x.r.data&&x.r.data.elapsed)||0; return '<button class="resume-chip" data-resume="'+x.d.key+'"><b>'+x.d.name+'</b><span class="rt">'+fmtTime(t)+'</span></button>'; }).join('');
     } else { box.style.display='none'; list.innerHTML=''; }
   }
+  var dev=document.getElementById('resumeDevice'); if(dev) dev.textContent='本机 '+DEVICE_ID.slice(0,8);
   RESUME_DEFS.forEach(function(d){
     var b=document.querySelector('.resume-btn[data-resume="'+d.key+'"]'); if(!b) return;
     var r=loadProgress(d.key);
@@ -2711,9 +2738,13 @@ document.addEventListener('click', function(e){
   var el=e.target.closest('[data-resume]'); if(!el) return;
   e.preventDefault(); resumeGame(el.getAttribute('data-resume'));
 });
+document.addEventListener('click', function(e){
+  var el=e.target.closest('[data-save]'); if(!el) return;
+  e.preventDefault(); manualSave(el.getAttribute('data-save'));
+});
 document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') saveActiveGame(); });
 window.addEventListener('pagehide', saveActiveGame);
-injectResumeButtons(); refreshResumeUI();
+injectSaveButtons(); injectResumeButtons(); refreshResumeUI();
 
 /* 调试/自测接口 */
 window.__BT = { get S(){ return S; }, get M(){ return M; }, get L(){ return L; }, get C(){ return C; }, genBoard:genBoard, isSolved:isSolved, pkEncode:pkEncode, pkDecode:pkDecode, memEncode:memEncode, memDecode:memDecode, memDeck:memDeck, linkEncode:linkEncode, linkDecode:linkDecode, linkDeck:linkDeck, linkConnect:linkConnect, startPlay:startPlay, slideByDir:slideByDir, memStart:memStart, linkStart:linkStart, schStart:schStart, schDecode:schDecode, schEncode:schEncode, schDeck:schDeck, get F(){ return F; }, flStart:flStart, FL_LEVELS:FL_LEVELS, flDecode:flDecode, flEncode:flEncode, flGenerate:flGenerate, flBeginInput:flBeginInput, flPress:flPress, get D(){ return D; }, mgStart:mgStart, mgDecode:mgDecode, mgEncode:mgEncode, mgMove:mgMove, mgCheck:checkMg, sdStart:sdStart, sdGen:sdGen, sdEncode:sdEncode, sdDecode:sdDecode, sdInput:sdInput, selectSdCell:selectSdCell, sdErase:sdErase, sdDoUndo:sdDoUndo, sdHint:sdHint, sdToggleNotes:sdToggleNotes, sdCheckWin:sdCheckWin, get SD(){ return SD; }, show:show };
