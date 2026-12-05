@@ -220,9 +220,13 @@
   .ng-opt.bad{background:#FDECF1;color:#D6336C;box-shadow:0 0 0 3px rgba(255,107,157,.45);}
   .ng-word{font-size:clamp(56px,17vw,92px);font-weight:900;line-height:1.05;text-align:center;}
   .ng-colors{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
-  .ng-color{border:none;border-radius:16px;padding:14px 8px;font-family:inherit;font-size:20px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 7px 16px rgba(90,70,140,.14);}
+  .ng-color{display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid rgba(155,93,229,.08);border-radius:16px;padding:14px 8px;font-family:inherit;font-size:20px;font-weight:900;background:linear-gradient(155deg,#FFF2F8,#E9E1FF);color:#4A3A78;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(155,93,229,.14),0 7px 16px rgba(90,70,140,.10);}
+  .ng-color:nth-child(2){background:linear-gradient(155deg,#EAF2FF,#D9E6FF);}
+  .ng-color:nth-child(3){background:linear-gradient(155deg,#E9FBF0,#D4F4E1);}
+  .ng-color:nth-child(4){background:linear-gradient(155deg,#FFF8E2,#FFEBB8);}
+  .ng-dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 5px rgba(42,36,64,.18);}
   .ng-color:active{transform:scale(.96);}
-  .ng-color.ok{box-shadow:0 0 0 4px #FFC93C,0 7px 16px rgba(90,70,140,.16);}
+  .ng-color.ok{box-shadow:0 0 0 4px #FFC93C,0 7px 16px rgba(90,70,140,.16);background:#E7F7EE;color:#22894F;}
   .ng-color.bad{opacity:.55;}
   .ng-seq{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
   .ng-chip{min-width:50px;height:50px;padding:0 10px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(155deg,#FFF2F8,#E9E1FF);color:#5B3FA6;font-weight:900;font-size:clamp(18px,5vw,24px);box-shadow:inset 0 -3px 0 rgba(155,93,229,.14),0 5px 12px rgba(90,70,140,.10);font-variant-numeric:tabular-nums;}
@@ -439,6 +443,10 @@
         <button class="mode-card2" data-mode="penta">
           <img class="m2-ico-img" src="icons/iron5.png" alt="">
           <span class="m2-body"><span class="m2-t">铁人五项</span><span class="m2-d">随机抽 5 项或自选 5 项连做，比拼累计用时</span></span>
+        </button>
+        <button class="mode-card2" data-mode="octa">
+          <img class="m2-ico-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ibSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGOEZCMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Q5NEY4NiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cGF0aCBkPSJNMTg2IDQwIEwyNTYgMTUwIEwxOTYgMTcyIEwxMzIgNjIgWiIgZmlsbD0iIzlCNURFNSIgc3Ryb2tlPSIjMkEyNDQwIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0zMjYgNDAgTDI1NiAxNTAgTDMxNiAxNzIgTDM4MCA2MiBaIiBmaWxsPSIjNEVDREM0IiBzdHJva2U9IiMyQTI0NDAiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iMjU2IiBjeT0iMzIwIiByPSIxNTAiIGZpbGw9InVybCgjbSkiIHN0cm9rZT0iIzJBMjQ0MCIgc3Ryb2tlLXdpZHRoPSIxNiIvPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIzMjAiIHI9IjExNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LC43NSkiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHRleHQgeD0iMjU2IiB5PSIzNjIiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsQXJpYWwiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMTUwIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj44PC90ZXh0Pgo8L3N2Zz4K" alt="">
+          <span class="m2-body"><span class="m2-t">铁人八项</span><span class="m2-d">随机抽 8 项或自选 8 项连做，比拼累计用时</span></span>
         </button>
       </div>
     </div>
@@ -2643,7 +2651,11 @@ var IRON_PROJECTS=[
  {key:'schulte',name:'舒尔特方格',opts:[{v:4,l:'4×4'},{v:5,l:'5×5'},{v:6,l:'6×6'}]},
  {key:'flash',name:'快闪记忆',opts:[{v:0,l:'标准'}]},
  {key:'merge',name:'数字合成',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
- {key:'sudoku',name:'数独',opts:[{v:4,l:'4×4'},{v:6,l:'6×6'},{v:9,l:'9×9'}]}
+ {key:'sudoku',name:'数独',opts:[{v:4,l:'4×4'},{v:6,l:'6×6'},{v:9,l:'9×9'}]},
+ {key:'math',name:'速算冲刺',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
+ {key:'maze',name:'迷宫逃脱',opts:[{v:7,l:'7×7'},{v:9,l:'9×9'},{v:11,l:'11×11'}]},
+ {key:'pattern',name:'找规律',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
+ {key:'stroop',name:'色词干扰',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]}
 ];
 var IRON={active:false,kind:'tri',need:3,mode:'random',events:[],idx:0,times:[],seeds:[],total:0,retries:0,online:false,fixedSeeds:null};
 window.IRON=IRON;
@@ -2681,9 +2693,9 @@ function ironUpdateStartState(){
   $('#ironTip').textContent=ok?('已选 '+n+' 项，点击开始'):('请选择 '+IRON.need+' 项（当前 '+n+'）');
 }
 function openTri(mode){
-  IRON.kind=(mode==='penta')?'penta':'tri'; IRON.need=(IRON.kind==='penta')?5:3; IRON.mode='random';
-  $('#triTitle').textContent=(IRON.kind==='penta')?'铁人五项':'铁人三项';
-  var _tn=(IRON.kind==='penta')?5:3; $('#triSub').textContent='从 '+IRON_PROJECTS.length+' 个项目中随机抽 '+_tn+' 项，或自选 '+_tn+' 项，依次完成比拼累计用时';
+  IRON.kind=(mode==='penta')?'penta':(mode==='octa'?'octa':'tri'); IRON.need=(IRON.kind==='octa')?8:((IRON.kind==='penta')?5:3); IRON.mode='random';
+  $('#triTitle').textContent=(IRON.kind==='octa')?'铁人八项':((IRON.kind==='penta')?'铁人五项':'铁人三项');
+  var _tn=IRON.need; $('#triSub').textContent='从 '+IRON_PROJECTS.length+' 个项目中随机抽 '+_tn+' 项，或自选 '+_tn+' 项，依次完成比拼累计用时';
   Array.prototype.forEach.call($('#ironMode').querySelectorAll('button'), function(b){ b.classList.toggle('on', b.getAttribute('data-im')==='random'); });
   $('#ironRandom').style.display=''; $('#ironSelf').style.display='none';
   ironRenderRandom(); show('tri');
@@ -2710,6 +2722,10 @@ function ironStartEvent(e){
   else if(e.key==='flash') flStart('practice',sd);
   else if(e.key==='merge') mgStart(String(e.val),'practice',sd);
   else if(e.key==='sudoku') sdStart(+e.val,'easy','practice',sd);
+  else if(e.key==='math') ngStart('math',String(e.val),sd,'practice');
+  else if(e.key==='maze') ngStart('maze',+e.val,sd,'practice');
+  else if(e.key==='pattern') ngStart('pattern',String(e.val),sd,'practice');
+  else if(e.key==='stroop') ngStart('stroop',String(e.val),sd,'practice');
 }
 function ironEventFail(){
   IRON.retries=(IRON.retries||0)+1;
@@ -2738,7 +2754,7 @@ $('#ironPick').addEventListener('change', function(){ ironUpdateStartState(); })
 $('#ironStart').addEventListener('click', ironBegin);
 document.addEventListener('click', function(e){
   if(!window.IRON||!IRON.active) return;
-  var b=e.target.closest('#playBack,#memBack,#linkBack,#schBack,#flBack,#mgBack,#sdBack');
+  var b=e.target.closest('#playBack,#memBack,#linkBack,#schBack,#flBack,#mgBack,#sdBack,#ngBack');
   if(b){ e.preventDefault(); e.stopPropagation(); toast('铁人赛进行中，完成本项后才能继续'); }
 }, true);
 
@@ -2910,7 +2926,7 @@ function ngRender(){
   } else if(NG.key==='stroop'){
     var ss=NG.stroop, cu=ss.current; if(!cu) return;
     stage.style.touchAction='';
-    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">点出这个字的颜色，不是字义</div><div class="ng-word" style="color:'+cu.ink.c+'">'+cu.word+'</div><div class="ng-colors">'+cu.options.map(function(o,i){ return '<button class="ng-color" data-ngcolor="'+i+'" style="background:'+o.c+'">'+o.n+'</button>'; }).join('')+'</div></div>';
+    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">点出这个字的颜色，不是字义</div><div class="ng-word" style="color:'+cu.ink.c+'">'+cu.word+'</div><div class="ng-colors">'+cu.options.map(function(o,i){ return '<button class="ng-color" data-ngcolor="'+i+'"><i class="ng-dot" style="background:'+o.c+'"></i><span>'+o.n+'</span></button>'; }).join('')+'</div></div>';
   } else if(NG.key==='pattern'){
     var pt=NG.pattern, cp=pt.current; if(!cp) return;
     stage.style.touchAction='';
@@ -2948,7 +2964,7 @@ function ngPractice(){
 }
 function ngStart(key,diff,seed,mode,pk){
   key=key||NG.key; diff=diff||NG.diff; seed=seed>>>0; mode=mode||'practice';
-  if(mode==='practice') clearProgress(key);
+  if(mode==='practice' && !(window.IRON&&IRON.active)) clearProgress(key);
   NG.key=key; NG.diff=diff; NG.mode=mode; NG.pk=pk||null; NG.seed=seed; NG.solved=false; NG.lock=false; NG.elapsed=0; NG.remaining=0; NG.startAt=Date.now();
   var cfg=NG_CFG[key];
   if(key==='math'){ NG.math={score:0,combo:0,maxCombo:0,correct:0,wrong:0,current:null,rng:mulberry32(seed),qIndex:0,total:cfg.total}; ngMathNext(); }
@@ -2988,7 +3004,9 @@ function ngDecode(code){
   return {key:key,diff:diff,seed:seed,correct:correct,wrong:wrong,time:time,steps:steps,name:name};
 }
 function ngFinish(){
-  if(NG.solved) return; NG.solved=true; if(NG.mode==='practice') clearProgress(NG.key); ngStopTimer();
+  if(NG.solved) return; NG.solved=true; ngStopTimer();
+  if(window.IRON&&IRON.active){ var ir=ngResult(); ironEventDone(ir.time); return; }
+  if(NG.mode==='practice') clearProgress(NG.key);
   if(NG.mode!=='practice'){ ngPkFinish(); return; }
   showWin('🎉','完成！',ngResultText(ngResult()),
     [{t:'再来一局',p:true,fn:function(){ hideWin(); ngStart(NG.key,NG.diff,rndSeed()); }},
@@ -3394,7 +3412,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
 
   window.BT_RT={init:init,toggleAccept:toggleAccept,openPick:openPick,reportSplit:reportSplit,reportResult:reportResult,get accept(){return stt.accept;},get ready(){return stt.ready;},get users(){return others();}};
   window.ironBeginOnline=function(events,seeds){
-    IRON.kind=events.length===5?'penta':'tri';IRON.need=events.length;
+    IRON.kind=events.length===8?'octa':(events.length===5?'penta':'tri');IRON.need=events.length;
     IRON.events=events.slice();IRON.idx=0;IRON.times=[];IRON.seeds=[];IRON.total=0;IRON.retries=0;
     IRON.active=true;IRON.online=true;IRON.fixedSeeds=seeds.slice();
     ironStartEvent(IRON.events[0]);

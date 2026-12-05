@@ -1,14 +1,14 @@
 # 多巴胺脑力锻炼营 · 交接文档（HANDOFF）
 
 > 用途：让新接手的 Agent 在不加载旧 23MB 会话的前提下，快速理解项目并继续开发。
-> 基线：`brain-training` @ commit `f6d4c81`（内容提交 `42d0a8b`，CI 修复 `f6d4c81`）2026-12-05 新游戏固定题量 + PK/在线 PK，`index.html` 共 3447 行 / 255 KB。
+> 基线：2026-12-05 工作区（新游戏固定题量 + PK/在线 PK + 铁人八项 + 色词选项浅底），`index.html` 共 3465 行 / 258 KB。
 > 更新时间：2026-12-05
 
 ---
 
 ## 1. 一句话说明
 
-纯静态单页 PWA，11 个小游戏 + 铁人三项/五项 + 在线人数/在线 PK，使用 Supabase Realtime（Presence + Broadcast），通过 GitHub Pages 部署。**没有构建步骤，直接改 `index.html` 即可。**
+纯静态单页 PWA，11 个小游戏 + 铁人三项/五项/八项 + 在线人数/在线 PK，使用 Supabase Realtime（Presence + Broadcast），通过 GitHub Pages 部署。**没有构建步骤，直接改 `index.html` 即可。**
 
 ---
 
@@ -52,7 +52,7 @@ git remote -v
 
 | 文件 | 作用 | 备注 |
 |---|---|---|
-| `index.html` | 全部 UI + 样式 + 游戏逻辑 + 在线逻辑 | 单文件，255 KB，3447 行；改前先备份/用 git diff |
+| `index.html` | 全部 UI + 样式 + 游戏逻辑 + 在线逻辑 | 单文件，258 KB，3465 行；改前先备份/用 git diff |
 | `supabase.js` | Supabase JS SDK 打包产物（约 223 KB） | 不要手改；升级 SDK 时整体替换 |
 | `manifest.webmanifest` | PWA 清单 | 名称、图标、主题色 |
 | `sw.js` | Service Worker | 目前几乎为空（不缓存），改缓存策略时注意版本号 |
@@ -93,7 +93,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 | 数字合成（2048 类） | `mgdetail` / `mgpractice` / `mgplay` / `mgpk` / `mgtutorial` | `mgStart`、`mgMove`（触摸手势 `index.html:2077` 起） | `D` |
 | 数独 | `sddetail` / `sdpractice` / `sdplay` / `sdpk` / `sdtutorial` | `sdStart`、`sdGen:2071`、`sdInput` | `SD` |
 | 新游戏（速算/迷宫/找规律/色词） | `ngdetail` / `ngpractice` / `ngpk` / `ngplay` / `ngtutorial` | `NG_CFG:2762`、`ngStart:2949`、`ngRender:2903`、`ngSaveData:3051`、`ngPkOpen:3070` | `NG`（子对象 math/maze/pattern/stroop） |
-| 铁人三项/五项 | `tri` / `triplay` | `ironBegin:2472`、`ironEventDone:2494`、`ironFinish:2501` | `IRON` |
+| 铁人三项/五项/八项 | `tri` / `triplay` | `openTri:2695`、`ironBegin:2710`、`ironEventDone:2736`、`ironFinish:2743` | `IRON` |
 | 在线 PK 选择 | `online` | `openOnline:2387`、`ONLINE_CFG` | `onlineProj` / `onlineVal` |
 | 在线大厅/PK | `online` 及各 `*pk` | Presence/Broadcast `index.html:2538-2701` | `stt` / `OL` |
 
@@ -106,7 +106,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 - Supabase 项目 URL / publishable key 内联在 `index.html:2541` 的 `CFG`。**不要把 key 复制到文档或提交信息里**，改配置只改这一处。
 - 已真正联网的部分：
   - 首页「当前在线 N 人」：Supabase Presence，频道 `bt-hub`，`updateHub()` `index.html:2558`。
-  - 接受/拒绝 PK、铁人三项/五项的在线邀请与成绩广播：`index.html:2564` 起。
+  - 接受/拒绝 PK、铁人三项/五项/八项的在线邀请与成绩广播：`index.html:2564` 起。
 - **未真正联网的部分**：各小游戏的「在线 PK」目前只是本地同盘/同题挑战码（`H1-...` / `M1-...` / `F1-...` 等编码），`online` 页面文案也写明「接入后端后开放」。
 - Supabase 仍无持久化业务表；「今日/累计人数」改用外部计数服务 abacus（见第 10 节），不写用户身份信息。
 
@@ -128,6 +128,8 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
   7. 4 个新游戏全部加入 PK 对战与在线 PK：速算/色词固定 20 题、找规律 12 题，按正确率→用时排名；迷宫同种子比步数→用时。
   8. 速算/找规律题面改成糖果色数字格子；迷宫起点/终点改用兔子/苹果 SVG 图标（告别 emoji 与白底黑字）。
   9. 生产 Actions 偶发 artifact 未索引导致部署失败；已在 workflow 中增加 artifact 就绪轮询 + 部署重试。
+  10. 新增铁人八项：`openTri('octa')` 取 8 项，`IRON_PROJECTS` 扩展到 11 项（含 4 个新游戏），`ironStartEvent` 路由到 `ngStart`，`ngFinish` 检测 `IRON.active` 后交回 `ironEventDone`。
+  11. 色词干扰选项改为浅色渐变底 + 彩色圆点，选项底色不再与题面颜色相同。
 - 数字合成已恢复 ↑←↓→ 4 个按钮，并与滑动、键盘方向键并存：桌面可用鼠标点按钮，手机可滑动。
 - 旧会话因 `ProviderError: ... x-auth-token not found` 中断，已归档到 `~/.codearts/kernel/sessions_archive/`。
 - 本地验证：18 项浏览器断言全部 PASS（滑动四向、无效方向、键盘布局、0 键、800ms、按钮移除、滚动/`touch-action`、统计元素）。
@@ -139,7 +141,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 1. **单文件很大**：不要整份读入上下文。用 `grep -n` 定位后按行段 `sed -n 'a,bp'` / 编辑器局部读取。
 2. **改 UI 先看 CSS 顶部**：`.screen`（`index.html:23`）、`.board`（`:75`）、`.fl-pad`（`:181`）、`.hub-net`（`:257`）是本次需求的关键样式。
 3. **移动端滚动**：菜单页允许纵向滚动；对局页（`#play/#flplay/#mgplay/#sdplay/#linkplay/#memplay/#schplay/#triplay`）已 `overflow:hidden`，棋盘/键盘已加 `touch-action:none`。新增棋盘必须一起加，否则会带动页面。
-4. **行号会漂移**：本文行号基于当前工作区 `3447` 行版本；改代码后用 `grep -n` 重新定位。
+4. **行号会漂移**：本文行号基于当前工作区 `3465` 行版本；改代码后用 `grep -n` 重新定位。
 5. **测试站与生产站共用同一份代码历史**，但仓库独立；不要为了测试站删文件而影响 `origin` 生产仓库。
 6. **纯网页改动不需要重发 APK**（1.1.4 起为热更新壳，重开 App 即更新）；只有改原生壳/包名/远程地址/本地 assets 才需要 `android-apk-build/build_bt.sh` 重打。
 7. **数独独立项目**：`sudoku-pwa-test` 有独立仓库，不要在其中提交多巴胺主项目文件（历史上有一次误放已回滚）。
