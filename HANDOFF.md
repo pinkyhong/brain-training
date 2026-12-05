@@ -1,14 +1,14 @@
 # 多巴胺脑力锻炼营 · 交接文档（HANDOFF）
 
 > 用途：让新接手的 Agent 在不加载旧 23MB 会话的前提下，快速理解项目并继续开发。
-> 基线：`brain-training` @ commit `15be5e1` + 2026-12-05 工作区修复，`index.html` 共 2701 行 / 175 KB。
+> 基线：`brain-training` @ commit `d82f8e0` + 2026-12-05 新增 4 个游戏，`index.html` 共 3333 行 / 246 KB。
 > 更新时间：2026-12-05
 
 ---
 
 ## 1. 一句话说明
 
-纯静态单页 PWA，7 个小游戏 + 铁人三项/五项 + 在线人数/在线 PK，使用 Supabase Realtime（Presence + Broadcast），通过 GitHub Pages 部署。**没有构建步骤，直接改 `index.html` 即可。**
+纯静态单页 PWA，11 个小游戏 + 铁人三项/五项 + 在线人数/在线 PK，使用 Supabase Realtime（Presence + Broadcast），通过 GitHub Pages 部署。**没有构建步骤，直接改 `index.html` 即可。**
 
 ---
 
@@ -51,11 +51,11 @@ git remote -v
 
 | 文件 | 作用 | 备注 |
 |---|---|---|
-| `index.html` | 全部 UI + 样式 + 游戏逻辑 + 在线逻辑 | 单文件，175 KB，2701 行；改前先备份/用 git diff |
+| `index.html` | 全部 UI + 样式 + 游戏逻辑 + 在线逻辑 | 单文件，246 KB，3333 行；改前先备份/用 git diff |
 | `supabase.js` | Supabase JS SDK 打包产物（约 223 KB） | 不要手改；升级 SDK 时整体替换 |
 | `manifest.webmanifest` | PWA 清单 | 名称、图标、主题色 |
 | `sw.js` | Service Worker | 目前几乎为空（不缓存），改缓存策略时注意版本号 |
-| `icons/` | 应用图标与 7 个项目图标 | `proj-slide.png` / `proj-memory.png` / `proj-link.png` / `proj-merge.png` / `proj-schulte.png` / `proj-flash.png` / `proj-sudoku.svg` |
+| `icons/` | 应用图标与 11 个项目图标 | 原有 7 个 + `proj-math.svg` / `proj-maze.svg` / `proj-pattern.svg` / `proj-stroop.svg`；后 4 个已同时内联为 data URI，旧 APK 断网/备用源也能显示 |
 | `*-icon-options/` | 本地图标候选草稿 | 已在 `.gitignore` 排除，不参与部署 |
 | `.github/workflows/deploy.yml` | 生产 Actions 部署 | 测试仓库已删除该文件 |
 | `README.md` | 极简说明 | 可补充链接到本文件 |
@@ -71,7 +71,7 @@ git remote -v
 - `health_check.sh` / `health.log`：线上健康检查脚本与日志。
 - `sudoku-pwa-test/`：独立数独项目，**与主项目分开维护**。
 
-APK 1.1.4 的 `assets/index.html` 为 208501 字节，与当前网页版一致；1.1.4 起默认加载线上网页，本地包只做断网兜底。
+APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前网页版已增至 245938 字节，新游戏通过热更新生效，1.1.4 APK 无需重装。
 
 ---
 
@@ -91,11 +91,12 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节，与当前网页版一致�
 | 快闪记忆 | `fldetail` / `flplay` / `flpk` / `fltutorial` | `FL_LEVELS:1850`、`flStart:1857`、`buildFlPad:1862`、`flShowQuestion:1871`、`flCheck:1895` | `F` |
 | 数字合成（2048 类） | `mgdetail` / `mgpractice` / `mgplay` / `mgpk` / `mgtutorial` | `mgStart`、`mgMove`（触摸手势 `index.html:2077` 起） | `D` |
 | 数独 | `sddetail` / `sdpractice` / `sdplay` / `sdpk` / `sdtutorial` | `sdStart`、`sdGen:2071`、`sdInput` | `SD` |
+| 新游戏（速算/迷宫/找规律/色词） | `ngdetail` / `ngpractice` / `ngplay` / `ngtutorial` | `NG_CFG:2715`、`ngStart:2898`、`ngRender:2854`、`ngSaveData:2951` | `NG`（子对象 math/maze/pattern/stroop） |
 | 铁人三项/五项 | `tri` / `triplay` | `ironBegin:2472`、`ironEventDone:2494`、`ironFinish:2501` | `IRON` |
 | 在线 PK 选择 | `online` | `openOnline:2387`、`ONLINE_CFG` | `onlineProj` / `onlineVal` |
 | 在线大厅/PK | `online` 及各 `*pk` | Presence/Broadcast `index.html:2538-2701` | `stt` / `OL` |
 
-调试接口：`window.__BT`（`index.html:2536`），可直接在控制台调用 `__BT.startPlay(...)`、`__BT.flStart(...)`、`__BT.mgMove(...)` 等做快速验证。
+调试接口：`window.__BT`（`index.html:3166`），可直接在控制台调用 `__BT.startPlay(...)`、`__BT.flStart(...)`、`__BT.mgMove(...)`、`__BT.ngStart('math','easy',123)` 等做快速验证。
 
 ---
 
@@ -106,20 +107,22 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节，与当前网页版一致�
   - 首页「当前在线 N 人」：Supabase Presence，频道 `bt-hub`，`updateHub()` `index.html:2558`。
   - 接受/拒绝 PK、铁人三项/五项的在线邀请与成绩广播：`index.html:2564` 起。
 - **未真正联网的部分**：各小游戏的「在线 PK」目前只是本地同盘/同题挑战码（`H1-...` / `M1-...` / `F1-...` 等编码），`online` 页面文案也写明「接入后端后开放」。
-- Supabase 仍无持久化业务表；「今日/累计人数」改用外部计数服务 abacus（见第 9 节），不写用户身份信息。
+- Supabase 仍无持久化业务表；「今日/累计人数」改用外部计数服务 abacus（见第 10 节），不写用户身份信息。
 
 ---
 
 ## 6. 当前状态
 
-- 最新 commit：`15be5e1`；工作区包含 2026-12-05 的 5 项修复（未提交/未推送）。
+- 最新已发布 commit：`d82f8e0`（1.1.4）；工作区新增 4 个游戏与文档，等待本次提交/推送。
 - 工作区还有 `?? icon-options/`（本地图标草稿，可忽略）。
+- 新游戏的 4 个 SVG 图标在 `icons/proj-{math,maze,pattern,stroop}.svg`；HTML 内已内联 data URI，APK 旧本地包缺文件也能正常显示。
 - 2026-12-05 已完成：
   1. 滑块归位支持四向手机滑动 + 位移动画；点击仍保留兼容桌面；
   2. 对局页禁止页面滚动，棋盘/键盘加 `touch-action:none`，闪存页压缩高度适配小屏；
   3. 快闪键盘改为 1-9 / 空位 / 0 / 删除，0 在底部中间；
   4. 快闪最难档 700ms → 800ms；
   5. 首页新增「今日 / 累计」人数（外部计数服务，断网显示缓存/—）。
+  6. 新增 4 个游戏：速算冲刺 / 迷宫逃脱 / 找规律 / 色词干扰，共用 `NG` 框架，均支持难度、新手教学、自动存档 + 对局页手动 💾、首页「继续上一局」。
 - 数字合成已恢复 ↑←↓→ 4 个按钮，并与滑动、键盘方向键并存：桌面可用鼠标点按钮，手机可滑动。
 - 旧会话因 `ProviderError: ... x-auth-token not found` 中断，已归档到 `~/.codearts/kernel/sessions_archive/`。
 - 本地验证：18 项浏览器断言全部 PASS（滑动四向、无效方向、键盘布局、0 键、800ms、按钮移除、滚动/`touch-action`、统计元素）。
@@ -133,12 +136,28 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节，与当前网页版一致�
 3. **移动端滚动**：菜单页允许纵向滚动；对局页（`#play/#flplay/#mgplay/#sdplay/#linkplay/#memplay/#schplay/#triplay`）已 `overflow:hidden`，棋盘/键盘已加 `touch-action:none`。新增棋盘必须一起加，否则会带动页面。
 4. **行号会漂移**：本文行号基于 `15be5e1`；改代码后用 `grep -n` 重新定位。
 5. **测试站与生产站共用同一份代码历史**，但仓库独立；不要为了测试站删文件而影响 `origin` 生产仓库。
-6. **APK 需要重新打包**才能反映网页改动；`android-apk-build/build_bt.sh` 可参考。
+6. **纯网页改动不需要重发 APK**（1.1.4 起为热更新壳，重开 App 即更新）；只有改原生壳/包名/远程地址/本地 assets 才需要 `android-apk-build/build_bt.sh` 重打。
 7. **数独独立项目**：`sudoku-pwa-test` 有独立仓库，不要在其中提交多巴胺主项目文件（历史上有一次误放已回滚）。
 
 ---
 
-## 8. 接手检查清单
+## 8. 新游戏框架（2026-12-05）
+
+- 入口：首页 11 张 `proj-card`，新卡片用 `data-ng="math|maze|pattern|stroop"` 区分；点击进入 `ngdetail`。
+- 配置：`NG_CFG` 定义名称/图标/说明/难度/计时方式/教学步骤；`NG.key` 为当前游戏。
+- 对局：`ngStart(key,diff,seed)` 初始化并 `show('ngplay')`；`ngRender()` 渲染到 `#ngStage`，`ngHud()` 渲染到底部。
+- 规则：
+  - `math` 速算冲刺：60s 倒计时，答对连击加分（10/20/30/40/50），答错 -3s 并清空连击；
+  - `stroop` 色词干扰：60s，点字的颜色而非字义，答错 -3s；
+  - `pattern` 找规律：12 题，等差/倍数/交替/斐波那契/平方，不计时倒计时、只累计用时；
+  - `maze` 迷宫逃脱：DFS 生成，7×7 / 9×9 / 11×11，滑动或方向键，步数 + 计时。
+- 存档：key 即 `math` / `maze` / `pattern` / `stroop`，schema 仍为 `{v,at,deviceId,data}`；`data` 含 `key,diff,seed,elapsed,remaining,state`，RNG 用 `getState/setState` 续接。
+- 已接入：`saveActiveGame()`（离开 `ngplay` 自动保存并停表）、`RESUME_DEFS`（含 `noBtn:true`，不重复注入按钮）、`manualSave(NG.key)`、`resumeGame(key)`、首页继续卡片、`window.__BT.NG*` 调试接口。
+- 验证：Headless Chrome 于 360px / 390px 视口通过：4 张卡片与 4 个页面、三种题型答对/答错扣时、12 题完赛、迷宫 BFS 通关、存档→离开→继续、11×11 布局不横向溢出、图标 data URI 正常解码。
+
+---
+
+## 9. 接手检查清单
 
 - [x] 阅读 `NEXT_TASKS.md`；T1 的 4 个按钮已确认属于数字合成并已移除。
 - [x] 本地验证完成（Headless Chrome，18 项断言全部 PASS）。
@@ -149,7 +168,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节，与当前网页版一致�
 
 ---
 
-## 9. 2026-12-05 修复记录
+## 10. 2026-12-05 修复记录
 
 | 项 | 实现 |
 |---|---|
@@ -162,11 +181,11 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节，与当前网页版一致�
 注意：
 
 - 统计依赖第三方 `abacus.jasoncameron.dev`（CORS 开放）。若该服务不可达，会显示上次缓存或 `—`；要完全自控可改用 `NEXT_TASKS.md` T5 的 Supabase 表 + RPC 方案。
-- 网页代码已提交并推送；APK 1.1.4 已改为在线热更新壳（含 Gitee 国内备用），详见第 10 节。
+- 网页代码已提交并推送；APK 1.1.4 已改为在线热更新壳（含 Gitee 国内备用），详见第 11 节。
 
 ---
 
-## 10. APK 在线热更新（1.1.4 起）
+## 11. APK 在线热更新（1.1.4 起）
 
 详细说明见 `HOT_UPDATE.md`，这里只记关键点：
 

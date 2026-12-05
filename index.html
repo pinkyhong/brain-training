@@ -203,6 +203,36 @@
   .mg-mini .mc{border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(11px,3.2vw,18px);color:#2A2440;background:#fff;}
   .mg-mini .mc.empty{background:#DED6F0;}
   .mg-mini .mc.hl{outline:3px solid #FFC93C;outline-offset:1px;}
+  .ng-stage{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .ng-card{width:100%;background:#fff;border-radius:24px;box-shadow:0 14px 34px rgba(90,70,140,.16);padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .ng-question{font-size:clamp(34px,11vw,64px);font-weight:900;line-height:1.15;letter-spacing:1px;color:#2A2440;text-align:center;}
+  .ng-prompt{font-size:12px;color:#8B87A0;font-weight:800;text-align:center;min-height:16px;}
+  .ng-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
+  .ng-opt{border:none;border-radius:16px;padding:15px 8px;font-family:inherit;font-size:clamp(20px,5.6vw,28px);font-weight:900;background:#F2EFF8;color:#3A2E5C;cursor:pointer;box-shadow:0 7px 16px rgba(90,70,140,.10);transition:transform .12s,background .15s,color .15s;}
+  .ng-opt:active{transform:scale(.96);}
+  .ng-opt.ok{background:#E7F7EE;color:#22894F;box-shadow:0 0 0 3px rgba(107,203,119,.55);}
+  .ng-opt.bad{background:#FDECF1;color:#D6336C;box-shadow:0 0 0 3px rgba(255,107,157,.45);}
+  .ng-word{font-size:clamp(56px,17vw,92px);font-weight:900;line-height:1.05;text-align:center;}
+  .ng-colors{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
+  .ng-color{border:none;border-radius:16px;padding:14px 8px;font-family:inherit;font-size:20px;font-weight:900;color:#fff;cursor:pointer;box-shadow:0 7px 16px rgba(90,70,140,.14);}
+  .ng-color:active{transform:scale(.96);}
+  .ng-color.ok{box-shadow:0 0 0 4px #FFC93C,0 7px 16px rgba(90,70,140,.16);}
+  .ng-color.bad{opacity:.55;}
+  .ng-seq{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  .ng-chip{min-width:50px;height:50px;padding:0 10px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff;color:#3A2E5C;font-weight:900;font-size:clamp(18px,5vw,24px);box-shadow:0 5px 12px rgba(90,70,140,.10);}
+  .ng-chip.q{background:#EFEAF9;color:#9B5DE5;}
+  .ng-maze-wrap{width:min(88vw,370px);}
+  .ng-maze{display:grid;background:#EAE3F6;border-radius:16px;padding:5px;gap:0;box-shadow:0 14px 34px rgba(90,70,140,.16);}
+  .ng-cell{aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,3.4vw,20px);box-sizing:border-box;position:relative;}
+  .ng-cell.alt{background:#FBF9FF;}
+  .ng-cell .emo{position:relative;z-index:1;}
+  .ng-dpad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px);gap:5px;justify-content:center;margin-top:2px;}
+  .ng-dpad button{border:none;border-radius:12px;background:#fff;color:#6E4FD0;font-size:18px;font-weight:900;box-shadow:0 5px 12px rgba(90,70,140,.12);cursor:pointer;}
+  .ng-dpad button:active{transform:scale(.93);}
+  .ng-dpad .up{grid-area:1/2;} .ng-dpad .left{grid-area:2/1;} .ng-dpad .down{grid-area:3/2;} .ng-dpad .right{grid-area:2/3;}
+  .ng-tut-mini{width:min(68vw,300px);min-height:90px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#fff;border-radius:18px;box-shadow:0 8px 20px rgba(90,70,140,.14);padding:10px;}
+  .ng-meta{display:flex;gap:16px;justify-content:center;font-size:12px;font-weight:800;color:#8B87A0;flex-wrap:wrap;}
+  .ng-meta b{color:#2A2440;font-size:15px;}
   .iron-list{display:flex;flex-direction:column;gap:8px;}
   .iron-row{display:flex;align-items:center;gap:8px;background:#F7F4FD;border-radius:12px;padding:8px 10px;}
   .iron-row .ir-rank{width:18px;text-align:center;font-weight:900;color:#9B5DE5;font-size:12px;}
@@ -360,6 +390,30 @@
           <span class="p-name">数独</span>
           <span class="p-desc">逻辑填格，每行每列不重复</span>
           <span class="p-badge">可练习 / PK</span>
+        </button>
+        <button class="proj-card" data-ng="math">
+          <img class="p-ico" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM5QjVERTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjZCOUQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz4KPGcgZmlsbD0iI2ZmZiI+PHJlY3QgeD0iMTUiIHk9IjI5IiB3aWR0aD0iMTQiIGhlaWdodD0iNSIgcng9IjIuNSIvPjxyZWN0IHg9IjIwIiB5PSIyNCIgd2lkdGg9IjQiIGhlaWdodD0iMTUiIHJ4PSIyIi8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyMiIgcj0iMyIvPjxjaXJjbGUgY3g9IjUxIiBjeT0iMjIiIHI9IjMiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjI5IiByPSIzIi8+PGNpcmNsZSBjeD0iNTEiIGN5PSIyOSIgcj0iMyIvPjxwYXRoIGQ9Ik0zOSA0MGw4IDhNNDcgNDBsLTggOCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjM5IiB5PSI0OSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjQiIHJ4PSIyIi8+PC9nPgo8L3N2Zz4K" alt="">
+          <span class="p-name">速算冲刺</span>
+          <span class="p-desc">60 秒心算连击，答错扣时间</span>
+          <span class="p-badge">可练习 / 自动保存</span>
+        </button>
+        <button class="proj-card" data-ng="maze">
+          <img class="p-ico" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjE2IiBmaWxsPSIjRThGN0YyIi8+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJGQjhBRSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8cGF0aCBkPSJNMTUgMTVoMzR2MzRIMTV6Ii8+PHBhdGggZD0iTTI1IDE1djE4aDEwdjEwaDE0Ii8+PHBhdGggZD0iTTQ0IDMzdi04aDUiLz48cGF0aCBkPSJNMjUgNTRWNDNoLTUiLz48cGF0aCBkPSJNMTUgMzNoNSIvPgo8L2c+CjxjaXJjbGUgY3g9IjE1IiBjeT0iMTUiIHI9IjQiIGZpbGw9IiNGRjZCOUQiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjQ5IiByPSI0IiBmaWxsPSIjRkZDOTNDIi8+Cjwvc3ZnPgo=" alt="">
+          <span class="p-name">迷宫逃脱</span>
+          <span class="p-desc">滑动走位，找到出口</span>
+          <span class="p-badge">可练习 / 自动保存</span>
+        </button>
+        <button class="proj-card" data-ng="pattern">
+          <img class="p-ico" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjE2IiBmaWxsPSIjRkZGNEQ2Ii8+CjxjaXJjbGUgY3g9IjE3IiBjeT0iMjQiIHI9IjciIGZpbGw9IiNGRjZCOUQiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjI0IiByPSI3IiBmaWxsPSIjNEVDREM0Ii8+PGNpcmNsZSBjeD0iNDciIGN5PSIyNCIgcj0iNyIgZmlsbD0iI0ZGNkI5RCIvPgo8Y2lyY2xlIGN4PSIxNyIgY3k9IjQzIiByPSI3IiBmaWxsPSIjNEVDREM0Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSI0MyIgcj0iNyIgZmlsbD0iI0ZGQzkzQyIvPjxjaXJjbGUgY3g9IjQ3IiBjeT0iNDMiIHI9IjciIGZpbGw9IiM5QjVERTUiLz4KPHBhdGggZD0iTTE0IDMyaDM2IiBzdHJva2U9IiM1QjRBODYiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtZGFzaGFycmF5PSIzIDQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNNDQgMzhsNSA1LTUgNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNUI0QTg2IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K" alt="">
+          <span class="p-name">找规律</span>
+          <span class="p-desc">看序列，选出下一个</span>
+          <span class="p-badge">可练习 / 自动保存</span>
+        </button>
+        <button class="proj-card" data-ng="stroop">
+          <img class="p-ico" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjE2IiBmaWxsPSIjRjBFN0ZGIi8+CjxjaXJjbGUgY3g9IjI2IiBjeT0iMjgiIHI9IjE1IiBmaWxsPSIjRkY2QjlEIiBvcGFjaXR5PSIuOSIvPgo8Y2lyY2xlIGN4PSI0MCIgY3k9IjI4IiByPSIxNSIgZmlsbD0iIzRFQ0RDNCIgb3BhY2l0eT0iLjg1Ii8+CjxjaXJjbGUgY3g9IjMzIiBjeT0iNDAiIHI9IjE1IiBmaWxsPSIjRkZDOTNDIiBvcGFjaXR5PSIuOSIvPgo8dGV4dCB4PSIzMiIgeT0iMzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjZmZmIj5BPC90ZXh0Pgo8L3N2Zz4K" alt="">
+          <span class="p-name">色词干扰</span>
+          <span class="p-desc">点出字的颜色，不是字义</span>
+          <span class="p-badge">可练习 / 自动保存</span>
         </button>
       </div>
 
@@ -1177,6 +1231,76 @@
   </section>
 
   <!-- 在线 PK（统一大厅，含难度选择） -->
+  <!-- 新游戏通用：二级菜单 / 练习 / 对局 / 教学 -->
+  <section id="ngdetail" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="hub">‹</button>
+        <div class="top-title" id="ngdTitle">新游戏</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="detail-card">
+        <img class="d-ico" id="ngdIcon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM5QjVERTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjZCOUQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz4KPGcgZmlsbD0iI2ZmZiI+PHJlY3QgeD0iMTUiIHk9IjI5IiB3aWR0aD0iMTQiIGhlaWdodD0iNSIgcng9IjIuNSIvPjxyZWN0IHg9IjIwIiB5PSIyNCIgd2lkdGg9IjQiIGhlaWdodD0iMTUiIHJ4PSIyIi8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyMiIgcj0iMyIvPjxjaXJjbGUgY3g9IjUxIiBjeT0iMjIiIHI9IjMiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjI5IiByPSIzIi8+PGNpcmNsZSBjeD0iNTEiIGN5PSIyOSIgcj0iMyIvPjxwYXRoIGQ9Ik0zOSA0MGw4IDhNNDcgNDBsLTggOCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjM5IiB5PSI0OSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjQiIHJ4PSIyIi8+PC9nPgo8L3N2Zz4K" alt="">
+        <h2 id="ngdName">速算冲刺</h2>
+        <p class="d-sub" id="ngdDesc">60 秒内答对越多分越高。</p>
+        <button class="menu-btn resume-btn" id="ngResume" style="display:none">继续上一局</button>
+        <button class="menu-btn primary" id="ngPracticeBtn">练习模式</button>
+        <button class="menu-btn" id="ngTutBtn">新手教学</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ngpractice" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="ngdetail">‹</button>
+        <div class="top-title">练习模式</div>
+        <div style="width:42px"></div>
+      </div>
+      <p class="sec-title" id="ngDiffTitle">选择难度</p>
+      <div class="size-grid three" id="ngDiff"></div>
+      <button class="start-btn" id="ngStartBtn" style="margin-top:14px">开始练习</button>
+    </div>
+  </section>
+
+  <section id="ngplay" class="screen">
+    <div class="wrap play-wrap">
+      <div class="topbar">
+        <button class="icon-btn" id="ngBack">‹</button>
+        <div class="mid">
+          <div class="tm" id="ngTimer">00:00</div>
+          <div class="lv" id="ngLabel">练习模式</div>
+          <div class="room" id="ngRoom"></div>
+        </div>
+        <button class="icon-btn" id="ngShuffle" title="重新开始" aria-label="重新开始">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 11"/><path d="M1 13a9 9 0 0 0 14.85 3.36L23 13"/></svg>
+        </button>
+      </div>
+      <div class="ng-stage" id="ngStage"></div>
+      <div class="hud" id="ngHud"></div>
+    </div>
+  </section>
+
+  <section id="ngtutorial" class="screen">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" data-back="ngdetail">‹</button>
+        <div class="top-title">新手教学</div>
+        <div style="width:42px"></div>
+      </div>
+      <div class="tut-card">
+        <div class="ng-tut-mini" id="ngTutMini"></div>
+        <h2 id="ngTutTitle"></h2>
+        <p id="ngTutDesc"></p>
+        <div class="tut-dots" id="ngTutDots"></div>
+        <div class="tut-btns">
+          <button id="ngTutPrev">上一步</button>
+          <button id="ngTutNext" class="primary">下一步</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="online" class="screen">
     <div class="wrap">
       <div class="topbar">
@@ -1210,7 +1334,7 @@ const SOFT_PALETTE = ['#FFE3EC','#E7F7F2','#FFF4D6','#E6EDFF','#F0E7FF','#FFEBDD
 function softTileBg(i){ var p=SOFT_PALETTE[((i%SOFT_PALETTE.length)+SOFT_PALETTE.length)%SOFT_PALETTE.length]; return 'linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,0) 50%), '+p; }
 function pad2(n){ return n<10 ? '0'+n : ''+n; }
 function fmtTime(s){ s=Math.max(0,s|0); return pad2((s/60)|0)+':'+pad2(s%60); }
-function show(id){ try{ saveActiveGame(); }catch(e){} $$('.screen').forEach(function(e){ e.classList.toggle('active', e.id===id); }); if(id==='hub'){ try{ refreshResumeUI(); }catch(e){} } }
+function show(id){ try{ saveActiveGame(); }catch(e){} try{ if(id!=='ngplay') ngStopTimer(); }catch(e){} $$('.screen').forEach(function(e){ e.classList.toggle('active', e.id===id); }); if(id==='hub'){ try{ refreshResumeUI(); }catch(e){} } }
 
 /* ===== 确定性随机 ===== */
 function hashSeed(str){ var h=2166136261>>>0; for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
@@ -2587,6 +2711,282 @@ renderFlTut(0);
 renderMgTut(0);
 renderSdTut(0);
 
+/* ===== 新游戏通用框架：速算 / 迷宫 / 找规律 / 色词干扰 ===== */
+var NG_CFG={
+  math:{name:'速算冲刺',icon:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM5QjVERTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjZCOUQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz4KPGcgZmlsbD0iI2ZmZiI+PHJlY3QgeD0iMTUiIHk9IjI5IiB3aWR0aD0iMTQiIGhlaWdodD0iNSIgcng9IjIuNSIvPjxyZWN0IHg9IjIwIiB5PSIyNCIgd2lkdGg9IjQiIGhlaWdodD0iMTUiIHJ4PSIyIi8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyMiIgcj0iMyIvPjxjaXJjbGUgY3g9IjUxIiBjeT0iMjIiIHI9IjMiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjI5IiByPSIzIi8+PGNpcmNsZSBjeD0iNTEiIGN5PSIyOSIgcj0iMyIvPjxwYXRoIGQ9Ik0zOSA0MGw4IDhNNDcgNDBsLTggOCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjM5IiB5PSI0OSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjQiIHJ4PSIyIi8+PC9nPgo8L3N2Zz4K',desc:'60 秒内连续算出答案，答对连击加分，答错扣 3 秒；难度越高运算越复杂。',
+    diffs:[{v:'easy',l:'简单',s:'20 以内加减'},{v:'medium',l:'中等',s:'加减乘'},{v:'hard',l:'困难',s:'乘除 / 混合'}],timer:'down',duration:60,
+    tut:[{title:'目标：60 秒连击',desc:'在 60 秒内尽量多答对；连击越高，单题得分越高。',demo:'7 + 8 = ?'},
+      {title:'答错扣 3 秒',desc:'答错不会结束，但会扣 3 秒并清空连击，稳住比乱点更快。',demo:'答错 -3s'},
+      {title:'难度选择',desc:'简单是 20 以内加减，中等加入乘法，困难加入除法与混合运算。',demo:'12 × 4 = ?'}]},
+  maze:{name:'迷宫逃脱',icon:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjE2IiBmaWxsPSIjRThGN0YyIi8+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJGQjhBRSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8cGF0aCBkPSJNMTUgMTVoMzR2MzRIMTV6Ii8+PHBhdGggZD0iTTI1IDE1djE4aDEwdjEwaDE0Ii8+PHBhdGggZD0iTTQ0IDMzdi04aDUiLz48cGF0aCBkPSJNMjUgNTRWNDNoLTUiLz48cGF0aCBkPSJNMTUgMzNoNSIvPgo8L2c+CjxjaXJjbGUgY3g9IjE1IiBjeT0iMTUiIHI9IjQiIGZpbGw9IiNGRjZCOUQiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjQ5IiByPSI0IiBmaWxsPSIjRkZDOTNDIi8+Cjwvc3ZnPgo=',desc:'滑动或点方向键走迷宫，从左上角走到右下角的苹果；步数越少越快。',
+    diffs:[{v:7,l:'7×7',s:'入门'},{v:9,l:'9×9',s:'进阶'},{v:11,l:'11×11',s:'挑战'}],timer:'up',
+    tut:[{title:'目标：找到出口',desc:'从左上角的兔子出发，走到右下角的苹果。',demo:'🐰 → 🍎'},
+      {title:'滑动走位',desc:'手指在迷宫上滑，或点下方方向键；有墙的地方走不过去。',demo:'↑ ↓ ← →'},
+      {title:'步数越少越好',desc:'计时和步数都会记录，先求走通，再求最短。',demo:'用时 + 步数'}]},
+  pattern:{name:'找规律',icon:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjE2IiBmaWxsPSIjRkZGNEQ2Ii8+CjxjaXJjbGUgY3g9IjE3IiBjeT0iMjQiIHI9IjciIGZpbGw9IiNGRjZCOUQiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjI0IiByPSI3IiBmaWxsPSIjNEVDREM0Ii8+PGNpcmNsZSBjeD0iNDciIGN5PSIyNCIgcj0iNyIgZmlsbD0iI0ZGNkI5RCIvPgo8Y2lyY2xlIGN4PSIxNyIgY3k9IjQzIiByPSI3IiBmaWxsPSIjNEVDREM0Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSI0MyIgcj0iNyIgZmlsbD0iI0ZGQzkzQyIvPjxjaXJjbGUgY3g9IjQ3IiBjeT0iNDMiIHI9IjciIGZpbGw9IiM5QjVERTUiLz4KPHBhdGggZD0iTTE0IDMyaDM2IiBzdHJva2U9IiM1QjRBODYiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtZGFzaGFycmF5PSIzIDQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNNDQgMzhsNSA1LTUgNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNUI0QTg2IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K',desc:'观察 4 个数字的规律，从 4 个选项里选出第 5 个；共 12 题。',
+    diffs:[{v:'easy',l:'简单',s:'等差'},{v:'medium',l:'中等',s:'倍数 / 交替'},{v:'hard',l:'困难',s:'斐波那契 / 平方'}],timer:'up',total:12,
+    tut:[{title:'先看差值',desc:'先算相邻两个数差多少，差值固定就是等差。',demo:'2 5 8 11 ?'},
+      {title:'再看倍数',desc:'如果每个数是前一个的 2 倍 / 3 倍，就按倍数推。',demo:'3 6 12 24 ?'},
+      {title:'混合规律',desc:'困难会出现斐波那契（前两数之和）和平方数。',demo:'1 4 9 16 ?'}]},
+  stroop:{name:'色词干扰',icon:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjE2IiBmaWxsPSIjRjBFN0ZGIi8+CjxjaXJjbGUgY3g9IjI2IiBjeT0iMjgiIHI9IjE1IiBmaWxsPSIjRkY2QjlEIiBvcGFjaXR5PSIuOSIvPgo8Y2lyY2xlIGN4PSI0MCIgY3k9IjI4IiByPSIxNSIgZmlsbD0iIzRFQ0RDNCIgb3BhY2l0eT0iLjg1Ii8+CjxjaXJjbGUgY3g9IjMzIiBjeT0iNDAiIHI9IjE1IiBmaWxsPSIjRkZDOTNDIiBvcGFjaXR5PSIuOSIvPgo8dGV4dCB4PSIzMiIgeT0iMzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjZmZmIj5BPC90ZXh0Pgo8L3N2Zz4K',desc:'字的“意思”和“颜色”会故意冲突；请点出字的颜色，不是字义。60 秒。',
+    diffs:[{v:'easy',l:'简单',s:'4 种颜色'},{v:'medium',l:'中等',s:'5 种颜色'},{v:'hard',l:'困难',s:'6 种颜色'}],timer:'down',duration:60,
+    tut:[{title:'看点颜色，不看字',desc:'例如“红”字用蓝色写，要选蓝色，不是红色。',demo:'红（蓝）'},
+      {title:'冲突越多越难',desc:'难度越高，颜色越多、字义和颜色冲突越频繁。',demo:'绿 黄 紫'},
+      {title:'答错扣时间',desc:'和速算一样，答错扣 3 秒并清空连击。',demo:'答错 -3s'}]}
+};
+var NG_COLORS=[{n:'红',c:'#FF5E7E'},{n:'黄',c:'#F4B400'},{n:'蓝',c:'#4D7CFE'},{n:'绿',c:'#2FB86E'},{n:'紫',c:'#9B5DE5'},{n:'橙',c:'#FF8A3D'}];
+var NG={key:'math',diff:'easy',mode:'practice',seed:0,solved:false,startAt:0,timer:null,endAt:0,elapsed:0,remaining:0,lock:false,
+  math:{score:0,combo:0,maxCombo:0,correct:0,wrong:0,current:null,rng:null,qIndex:0},
+  maze:{n:9,cells:[],pos:0,goal:0,steps:0},
+  pattern:{qIndex:0,total:12,correct:0,wrong:0,current:null,rng:null},
+  stroop:{score:0,combo:0,maxCombo:0,correct:0,wrong:0,current:null,rng:null}};
+function ngCfg(){ return NG_CFG[NG.key]; }
+function ngDiffLabel(){ var cfg=ngCfg(); for(var i=0;i<cfg.diffs.length;i++){ if(cfg.diffs[i].v===NG.diff) return cfg.diffs[i].l; } return NG.diff; }
+function ngShuffle(a,rng){ for(var i=a.length-1;i>0;i--){ var j=(rng()*(i+1))|0; var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function ngNumOptions(ans,rng){
+  ans=Math.max(0,Math.round(ans)); var out=[ans],set={}; set[ans]=1;
+  var cand=[ans+1,ans-1,ans+2,ans-2,ans+3,ans-3,ans+10,ans-10,ans+5,ans+4];
+  for(var i=0;i<cand.length && out.length<4;i++){ var c=cand[i]; if(c>=0&&!set[c]){ set[c]=1; out.push(c);} }
+  while(out.length<4){ var c2=ans+1+((rng()*15)|0); if(c2>=0&&!set[c2]){ set[c2]=1; out.push(c2); } }
+  return ngShuffle(out,rng);
+}
+function ngMathGen(diff,rng){
+  var a,b,op,ans,text;
+  if(diff==='easy'){
+    a=1+((rng()*10)|0); b=1+((rng()*10)|0); op=rng()<0.5?'+':'-';
+    if(op==='-'&&b>a){ var t=a;a=b;b=t; }
+    ans=op==='+'?a+b:a-b; text=a+' '+op+' '+b;
+  } else if(diff==='medium'){
+    var m=(rng()*3)|0;
+    if(m===0){ a=2+((rng()*18)|0); b=2+((rng()*18)|0); ans=a+b; text=a+' + '+b; }
+    else if(m===1){ a=2+((rng()*18)|0); b=2+((rng()*18)|0); if(b>a){var t2=a;a=b;b=t2;} ans=a-b; text=a+' - '+b; }
+    else { a=2+((rng()*11)|0); b=2+((rng()*8)|0); ans=a*b; text=a+' × '+b; }
+  } else {
+    var h=(rng()*3)|0;
+    if(h===0){ a=3+((rng()*10)|0); b=2+((rng()*8)|0); ans=a*b; text=a+' × '+b; }
+    else if(h===1){ b=2+((rng()*8)|0); ans=2+((rng()*11)|0); a=b*ans; text=a+' ÷ '+b; }
+    else { a=10+((rng()*21)|0); b=2+((rng()*8)|0); if(rng()<0.5){ ans=a+b; text=a+' + '+b; } else { if(b>a){var t3=a;a=b;b=t3;} ans=a-b; text=a+' - '+b; } }
+  }
+  return {text:text,answer:ans};
+}
+function ngMathNext(){
+  var st=NG.math; var q=ngMathGen(NG.diff,st.rng); var opts=ngNumOptions(q.answer,st.rng);
+  st.current={text:q.text,answer:q.answer,options:opts,correct:opts.indexOf(q.answer)}; st.qIndex++;
+  ngRender();
+}
+function ngStroopNext(){
+  var st=NG.stroop; var count=NG.diff==='easy'?4:(NG.diff==='medium'?5:6);
+  var pool=NG_COLORS.slice(0,count); var wi=(st.rng()*pool.length)|0; var ii=(st.rng()*(pool.length-1))|0; if(ii>=wi) ii++;
+  var ink=pool[ii]; var word=pool[wi];
+  var others=pool.filter(function(c){ return c.n!==ink.n; }); ngShuffle(others,st.rng);
+  var opts=[ink].concat(others.slice(0,3)); ngShuffle(opts,st.rng);
+  st.current={word:word.n,ink:ink,options:opts};
+  ngRender();
+}
+function ngPatternGen(diff,rng){
+  var seq=[],ans;
+  if(diff==='easy'){
+    var a=1+((rng()*9)|0), d=1+((rng()*4)|0);
+    seq=[a,a+d,a+2*d,a+3*d]; ans=a+4*d;
+  } else if(diff==='medium'){
+    var m=(rng()*3)|0;
+    if(m===0){ var x=1+((rng()*4)|0), f=2+((rng()*2)|0); seq=[x,x*f,x*f*f,x*f*f*f]; ans=x*f*f*f*f; }
+    else if(m===1){ var y=1+((rng()*8)|0), d1=1+((rng()*3)|0), d2=2+((rng()*4)|0); seq=[y,y+d1,y+d1+d2,y+2*d1+d2]; ans=y+3*d1+2*d2; }
+    else { var z=1+((rng()*6)|0); seq=[z,z+1,z+3,z+6]; ans=z+10; }
+  } else {
+    var h=(rng()*3)|0;
+    if(h===0){ var p=1+((rng()*5)|0), q=2+((rng()*6)|0); seq=[p,q,p+q,p+2*q]; ans=2*p+3*q; }
+    else if(h===1){ var n=1+((rng()*5)|0); seq=[n*n,(n+1)*(n+1),(n+2)*(n+2),(n+3)*(n+3)]; ans=(n+4)*(n+4); }
+    else { var r=1+((rng()*5)|0); seq=[r,2*r+1,4*r+3,8*r+7]; ans=16*r+15; }
+  }
+  return {seq:seq,answer:ans};
+}
+function ngPatternNext(){
+  var st=NG.pattern; var q=ngPatternGen(NG.diff,st.rng); var opts=ngNumOptions(q.answer,st.rng);
+  st.current={seq:q.seq,answer:q.answer,options:opts,correct:opts.indexOf(q.answer)}; st.qIndex++;
+  ngRender();
+}
+function ngMazeGen(n,rng){
+  var cells=[], i;
+  for(i=0;i<n*n;i++) cells.push({n:true,e:true,s:true,w:true,vis:false});
+  var stack=[0]; cells[0].vis=true;
+  var dirs=[['n',-1,0,'s'],['e',0,1,'w'],['s',1,0,'n'],['w',0,-1,'e']];
+  while(stack.length){
+    var cur=stack[stack.length-1], r=(cur/n)|0, c=cur%n, opts=[];
+    for(i=0;i<4;i++){ var d=dirs[i], nr=r+d[1], nc=c+d[2]; if(nr>=0&&nr<n&&nc>=0&&nc<n){ var ni=nr*n+nc; if(!cells[ni].vis) opts.push([i,ni]); } }
+    if(!opts.length){ stack.pop(); continue; }
+    var pick=opts[(rng()*opts.length)|0], dd=dirs[pick[0]];
+    cells[cur][dd[0]]=false; cells[pick[1]][dd[3]]=false; cells[pick[1]].vis=true; stack.push(pick[1]);
+  }
+  return cells;
+}
+function ngMazeMove(dir){
+  if(NG.key!=='maze'||NG.solved) return;
+  var m=NG.maze, c=m.cells[m.pos]; if(c[dir]) return;
+  var n=m.n, r=(m.pos/n)|0, col=m.pos%n;
+  if(dir==='n') m.pos-=n; else if(dir==='s') m.pos+=n; else if(dir==='w') m.pos-=1; else if(dir==='e') m.pos+=1;
+  m.steps++; saveNg(); ngRender();
+  if(m.pos===m.goal) ngFinish();
+}
+function ngTimerLabel(){
+  var cfg=ngCfg();
+  if(cfg.timer==='down') $('#ngTimer').textContent=Math.ceil(Math.max(0,NG.remaining))+'s';
+  else $('#ngTimer').textContent=fmtTime(Math.floor(NG.elapsed||0));
+}
+function ngStartTimer(){
+  ngStopTimer(); var cfg=ngCfg();
+  if(cfg.timer==='down'){
+    if(!(NG.remaining>0)) NG.remaining=cfg.duration;
+    NG.endAt=Date.now()+NG.remaining*1000;
+    NG.timer=setInterval(function(){ NG.remaining=Math.max(0,(NG.endAt-Date.now())/1000); ngTimerLabel(); if(NG.remaining<=0.01) ngFinish(); },100);
+  } else {
+    NG.startAt=Date.now()-(NG.elapsed||0)*1000;
+    NG.timer=setInterval(function(){ NG.elapsed=(Date.now()-NG.startAt)/1000; ngTimerLabel(); },250);
+  }
+  ngTimerLabel();
+}
+function ngStopTimer(){ if(NG.timer){ clearInterval(NG.timer); NG.timer=null; } }
+function ngHud(){
+  if(NG.key==='math'||NG.key==='stroop'){ var st=NG[NG.key]; return '<span>得分 <b>'+st.score+'</b></span><span>连击 <b>'+st.combo+'</b></span><span>正确 <b>'+st.correct+'</b></span><span>失误 <b>'+st.wrong+'</b></span>'; }
+  if(NG.key==='pattern'){ var p=NG.pattern; return '<span>第 <b>'+Math.min(p.qIndex,p.total)+'</b>/'+p.total+'</span><span>正确 <b>'+p.correct+'</b></span><span>失误 <b>'+p.wrong+'</b></span>'; }
+  var m=NG.maze; return '<span>步数 <b>'+m.steps+'</b></span><span>用时 <b>'+fmtTime(Math.floor(NG.elapsed||0))+'</b></span>';
+}
+function ngRender(){
+  var stage=$('#ngStage'); if(!stage) return;
+  if(NG.key==='math'){
+    var st=NG.math, cur=st.current; if(!cur) return;
+    stage.style.touchAction='';
+    stage.innerHTML='<div class="ng-card"><div class="ng-question">'+cur.text+' = ?</div><div class="ng-prompt">选一个答案</div><div class="ng-options">'+cur.options.map(function(v,i){ return '<button class="ng-opt" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
+  } else if(NG.key==='stroop'){
+    var ss=NG.stroop, cu=ss.current; if(!cu) return;
+    stage.style.touchAction='';
+    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">点出这个字的颜色，不是字义</div><div class="ng-word" style="color:'+cu.ink.c+'">'+cu.word+'</div><div class="ng-colors">'+cu.options.map(function(o,i){ return '<button class="ng-color" data-ngcolor="'+i+'" style="background:'+o.c+'">'+o.n+'</button>'; }).join('')+'</div></div>';
+  } else if(NG.key==='pattern'){
+    var pt=NG.pattern, cp=pt.current; if(!cp) return;
+    stage.style.touchAction='';
+    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">看规律，下一个是？</div><div class="ng-seq">'+cp.seq.map(function(v){ return '<span class="ng-chip">'+v+'</span>'; }).join('')+'<span class="ng-chip q">?</span></div><div class="ng-options">'+cp.options.map(function(v,i){ return '<button class="ng-opt" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
+  } else if(NG.key==='maze'){
+    var m=NG.maze, cells='';
+    for(var i=0;i<m.cells.length;i++){
+      var c=m.cells[i], r=(i/m.n)|0, col=i%m.n;
+      var bo='border-top:'+(c.n?'2px solid #9B5DE5':'2px solid transparent')+';border-right:'+(c.e?'2px solid #9B5DE5':'2px solid transparent')+';border-bottom:'+(c.s?'2px solid #9B5DE5':'2px solid transparent')+';border-left:'+(c.w?'2px solid #9B5DE5':'2px solid transparent')+';';
+      var inner=i===m.pos?'<span class="emo">🐰</span>':(i===m.goal?'<span class="emo">🍎</span>':'');
+      cells+='<div class="ng-cell'+(((r+col)%2)?' alt':'')+'" style="'+bo+'">'+inner+'</div>';
+    }
+    stage.innerHTML='<div class="ng-maze-wrap"><div class="ng-maze" style="grid-template-columns:repeat('+m.n+',1fr)">'+cells+'</div><div class="ng-dpad"><button class="up" data-mv="n">↑</button><button class="left" data-mv="w">←</button><button class="down" data-mv="s">↓</button><button class="right" data-mv="e">→</button></div></div>';
+    stage.style.touchAction='none';
+  }
+  $('#ngHud').innerHTML=ngHud();
+}
+function ngDetail(key){
+  NG.key=key; var cfg=NG_CFG[key]; if(!cfg) return;
+  NG.diff=cfg.diffs[0].v; NG.solved=false;
+  $('#ngdTitle').textContent=cfg.name; $('#ngdName').textContent=cfg.name; $('#ngdDesc').textContent=cfg.desc; $('#ngdIcon').src=cfg.icon;
+  ngUpdateResume(); show('ngdetail');
+}
+function ngUpdateResume(){
+  var b=document.getElementById('ngResume'); if(!b) return;
+  b.setAttribute('data-resume', NG.key);
+  var r=NG.key?loadProgress(NG.key):null;
+  if(r){ b.style.display=''; b.textContent='继续上一局 · '+fmtTime((r.data&&r.data.elapsed)||0); } else { b.style.display='none'; }
+}
+function ngPractice(){
+  var cfg=ngCfg(), box=$('#ngDiff'); box.innerHTML='';
+  cfg.diffs.forEach(function(d,i){ var b=document.createElement('button'); b.className='size-card'+(i===0?' on':''); b.innerHTML='<div class="sz">'+d.l+'</div>'+(d.s?'<div class="sx">'+d.s+'</div>':''); b.addEventListener('click', function(){ NG.diff=d.v; Array.prototype.forEach.call(box.children,function(x){ x.classList.toggle('on',x===b); }); }); box.appendChild(b); });
+  NG.diff=cfg.diffs[0].v; $('#ngDiffTitle').textContent=cfg.name+' · 选择难度'; show('ngpractice');
+}
+function ngStart(key,diff,seed){
+  key=key||NG.key; diff=diff||NG.diff; seed=seed>>>0; clearProgress(key);
+  NG.key=key; NG.diff=diff; NG.mode='practice'; NG.seed=seed; NG.solved=false; NG.lock=false; NG.elapsed=0; NG.remaining=0; NG.startAt=Date.now();
+  var cfg=NG_CFG[key];
+  if(key==='math'){ NG.math={score:0,combo:0,maxCombo:0,correct:0,wrong:0,current:null,rng:mulberry32(seed),qIndex:0}; ngMathNext(); NG.remaining=cfg.duration; }
+  else if(key==='stroop'){ NG.stroop={score:0,combo:0,maxCombo:0,correct:0,wrong:0,current:null,rng:mulberry32(seed)}; ngStroopNext(); NG.remaining=cfg.duration; }
+  else if(key==='pattern'){ NG.pattern={qIndex:0,total:cfg.total,correct:0,wrong:0,current:null,rng:mulberry32(seed)}; NG.elapsed=0; ngPatternNext(); }
+  else if(key==='maze'){ var n=+diff; NG.maze={n:n,cells:ngMazeGen(n,mulberry32(seed)),pos:0,goal:n*n-1,steps:0}; NG.elapsed=0; ngRender(); }
+  $('#ngLabel').textContent='练习 · '+ngDiffLabel(); $('#ngRoom').textContent='题号 '+seed.toString(36).toUpperCase();
+  show('ngplay'); ngStartTimer(); saveNg();
+}
+function ngFinish(){
+  if(NG.solved) return; NG.solved=true; clearProgress(NG.key); ngStopTimer();
+  var cfg=ngCfg(), emoji='🎉', title='完成！', sub='';
+  if(NG.key==='math'||NG.key==='stroop'){
+    var st=NG[NG.key]; var used=cfg.duration-Math.max(0,NG.remaining); sub='得分 '+st.score+' · 正确 '+st.correct+' · 最高连击 '+st.maxCombo+' · 用时 '+fmtTime(Math.floor(used));
+  } else if(NG.key==='pattern'){ var p=NG.pattern; sub='正确 '+p.correct+'/'+p.total+' · 失误 '+p.wrong+' · 用时 '+fmtTime(Math.floor(NG.elapsed||0)); }
+  else { sub='用时 '+fmtTime(Math.floor(NG.elapsed||0))+' · '+NG.maze.steps+' 步'; }
+  showWin(emoji,title,sub,[{t:'再来一局',p:true,fn:function(){ hideWin(); ngStart(NG.key,NG.diff,rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('ngdetail'); }}]);
+}
+function ngAnswerOpt(i){
+  if(NG.lock||NG.solved) return; NG.lock=true;
+  var cfg=ngCfg(), stage=$('#ngStage');
+  if(NG.key==='math'){
+    var st=NG.math, cur=st.current, ok=(i===cur.correct);
+    var btn=stage.querySelector('[data-ngopt="'+i+'"]'); if(btn) btn.classList.add(ok?'ok':'bad');
+    if(ok){ st.combo++; st.maxCombo=Math.max(st.maxCombo,st.combo); st.score+=10*(1+Math.min(st.combo-1,4)); st.correct++; }
+    else { st.wrong++; st.combo=0; NG.remaining=Math.max(0,NG.remaining-3); NG.endAt-=3000; }
+    setTimeout(function(){ NG.lock=false; if(NG.solved) return; if(NG.remaining<=0){ ngFinish(); } else { ngMathNext(); saveNg(); } },260);
+  } else if(NG.key==='stroop'){
+    var ss=NG.stroop, cu=ss.current, ok2=(cu.options[i].n===cu.ink.n);
+    var b2=stage.querySelector('[data-ngcolor="'+i+'"]'); if(b2) b2.classList.add(ok2?'ok':'bad');
+    if(ok2){ ss.combo++; ss.maxCombo=Math.max(ss.maxCombo,ss.combo); ss.score+=10*(1+Math.min(ss.combo-1,4)); ss.correct++; }
+    else { ss.wrong++; ss.combo=0; NG.remaining=Math.max(0,NG.remaining-3); NG.endAt-=3000; }
+    setTimeout(function(){ NG.lock=false; if(NG.solved) return; if(NG.remaining<=0){ ngFinish(); } else { ngStroopNext(); saveNg(); } },260);
+  } else if(NG.key==='pattern'){
+    var pt=NG.pattern, cp=pt.current, ok3=(i===cp.correct);
+    var b3=stage.querySelector('[data-ngopt="'+i+'"]'); if(b3) b3.classList.add(ok3?'ok':'bad');
+    if(ok3) pt.correct++; else pt.wrong++;
+    setTimeout(function(){ NG.lock=false; if(NG.solved) return; if(pt.qIndex>=pt.total){ ngFinish(); } else { ngPatternNext(); saveNg(); } },260);
+  }
+}
+function ngTutRender(i){
+  var cfg=ngCfg(), t=cfg.tut[i]; NG.tutIdx=i;
+  $('#ngTutTitle').textContent=t.title; $('#ngTutDesc').textContent=t.desc;
+  var mini=$('#ngTutMini'); mini.innerHTML='';
+  if(NG.key==='math'||NG.key==='pattern'){ mini.innerHTML='<div class="ng-question" style="font-size:clamp(22px,7vw,34px)">'+t.demo+'</div>'; }
+  else if(NG.key==='stroop'){ mini.innerHTML='<div class="ng-word" style="font-size:clamp(36px,12vw,60px);color:#4D7CFE">红</div>'; }
+  else { mini.innerHTML='<div style="font-size:34px">'+t.demo+'</div>'; }
+  var dots=$('#ngTutDots'); dots.innerHTML=''; cfg.tut.forEach(function(_,j){ var it=document.createElement('i'); if(j===i) it.className='on'; dots.appendChild(it); });
+  $('#ngTutPrev').style.visibility=i===0?'hidden':'visible'; $('#ngTutNext').textContent=i===cfg.tut.length-1?'完成':'下一步';
+}
+function ngShowTut(){ NG.tutIdx=0; ngTutRender(0); show('ngtutorial'); }
+function ngSaveData(){
+  var cfg=ngCfg(), state;
+  if(NG.key==='math'){ var st=NG.math; state={score:st.score,combo:st.combo,maxCombo:st.maxCombo,correct:st.correct,wrong:st.wrong,current:st.current,qIndex:st.qIndex,rngState:st.rng.getState()}; }
+  else if(NG.key==='stroop'){ var ss=NG.stroop; state={score:ss.score,combo:ss.combo,maxCombo:ss.maxCombo,correct:ss.correct,wrong:ss.wrong,current:ss.current,rngState:ss.rng.getState()}; }
+  else if(NG.key==='pattern'){ var p=NG.pattern; state={qIndex:p.qIndex,total:p.total,correct:p.correct,wrong:p.wrong,current:p.current,rngState:p.rng.getState()}; }
+  else { var m=NG.maze; state={n:m.n,cells:m.cells,pos:m.pos,goal:m.goal,steps:m.steps}; }
+  var el=cfg.timer==='down'?Math.max(0,Math.round(cfg.duration-NG.remaining)):Math.floor(NG.elapsed||0);
+  return {key:NG.key,diff:NG.diff,seed:NG.seed,elapsed:el,remaining:Math.max(0,Math.round(NG.remaining||0)),state:state};
+}
+function saveNg(){ if(!practiceSaveOK(NG.mode)||NG.solved||!NG.startAt) return; saveProgress(NG.key,ngSaveData()); }
+function resumeNg(d){
+  NG.key=d.key; NG.diff=d.diff; NG.mode='practice'; NG.seed=d.seed>>>0; NG.solved=false; NG.lock=false; NG.elapsed=d.elapsed||0; NG.remaining=d.remaining||0; NG.startAt=Date.now()-(NG.elapsed*1000);
+  var cfg=NG_CFG[d.key], st=d.state;
+  if(d.key==='math'){ NG.math={score:st.score,combo:st.combo,maxCombo:st.maxCombo,correct:st.correct,wrong:st.wrong,current:st.current,qIndex:st.qIndex,rng:mulberry32(NG.seed)}; if(st.rngState) NG.math.rng.setState(st.rngState); ngRender(); }
+  else if(d.key==='stroop'){ NG.stroop={score:st.score,combo:st.combo,maxCombo:st.maxCombo,correct:st.correct,wrong:st.wrong,current:st.current,rng:mulberry32(NG.seed)}; if(st.rngState) NG.stroop.rng.setState(st.rngState); ngRender(); }
+  else if(d.key==='pattern'){ NG.pattern={qIndex:st.qIndex,total:st.total,correct:st.correct,wrong:st.wrong,current:st.current,rng:mulberry32(NG.seed)}; if(st.rngState) NG.pattern.rng.setState(st.rngState); ngRender(); }
+  else { NG.maze={n:st.n,cells:st.cells,pos:st.pos,goal:st.goal,steps:st.steps}; ngRender(); }
+  $('#ngLabel').textContent='练习 · '+ngDiffLabel()+' · 已保存'; $('#ngRoom').textContent='题号 '+NG.seed.toString(36).toUpperCase();
+  show('ngplay'); ngStartTimer(); saveNg();
+}
+document.addEventListener('click', function(e){
+  var ng=e.target.closest('[data-ng]'); if(ng){ e.preventDefault(); ngDetail(ng.getAttribute('data-ng')); return; }
+  var opt=e.target.closest('[data-ngopt]'); if(opt){ e.preventDefault(); ngAnswerOpt(+opt.getAttribute('data-ngopt')); return; }
+  var col=e.target.closest('[data-ngcolor]'); if(col){ e.preventDefault(); ngAnswerOpt(+col.getAttribute('data-ngcolor')); return; }
+  var mv=e.target.closest('[data-mv]'); if(mv){ e.preventDefault(); ngMazeMove(mv.getAttribute('data-mv')); return; }
+});
+$('#ngPracticeBtn').addEventListener('click', ngPractice);
+$('#ngTutBtn').addEventListener('click', ngShowTut);
+$('#ngStartBtn').addEventListener('click', function(){ ngStart(NG.key,NG.diff,rndSeed()); });
+$('#ngBack').addEventListener('click', function(){ show('ngdetail'); });
+$('#ngShuffle').addEventListener('click', function(){ ngStart(NG.key,NG.diff,rndSeed()); });
+$('#ngTutPrev').addEventListener('click', function(){ if(NG.tutIdx>0) ngTutRender(NG.tutIdx-1); });
+$('#ngTutNext').addEventListener('click', function(){ var cfg=ngCfg(); if(NG.tutIdx<cfg.tut.length-1) ngTutRender(NG.tutIdx+1); else { ngTutRender(0); show('ngdetail'); } });
+(function(){ var stage=$('#ngStage'),sx=0,sy=0,on=false; if(!stage) return;
+  stage.addEventListener('touchstart',function(e){ if(e.touches&&e.touches[0]){ sx=e.touches[0].clientX;sy=e.touches[0].clientY;on=true; } },{passive:true});
+  stage.addEventListener('touchmove',function(e){ if(on&&NG.key==='maze'&&e.cancelable) e.preventDefault(); },{passive:false});
+  stage.addEventListener('touchend',function(e){ if(!on) return; on=false; if(NG.key!=='maze'||!e.changedTouches||!e.changedTouches[0]) return; var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)<24&&Math.abs(dy)<24) return; if(Math.abs(dx)>Math.abs(dy)) ngMazeMove(dx>0?'e':'w'); else ngMazeMove(dy>0?'s':'n'); },{passive:true});
+})();
+
 /* ===== 单机中途存档 / 继续上一局 ===== */
 var DEVICE_ID=(function(){ try{ var k='bt_device_id', v=localStorage.getItem(k); if(!v){ v='D'+((window.crypto&&typeof crypto.randomUUID==='function')?crypto.randomUUID().replace(/-/g,'').slice(0,8):Math.random().toString(36).slice(2,10)); localStorage.setItem(k,v); } return v; }catch(e){ return 'Dlocal'; } })();
 var RESUME_DEFS=[
@@ -2596,7 +2996,11 @@ var RESUME_DEFS=[
   {key:'schulte', name:'舒尔特方格', detail:'schdetail'},
   {key:'flash', name:'快闪记忆', detail:'fldetail'},
   {key:'merge', name:'数字合成', detail:'mgdetail'},
-  {key:'sudoku', name:'数独', detail:'sddetail'}
+  {key:'sudoku', name:'数独', detail:'sddetail'},
+  {key:'math', name:'速算冲刺', detail:'ngdetail', noBtn:true},
+  {key:'maze', name:'迷宫逃脱', detail:'ngdetail', noBtn:true},
+  {key:'pattern', name:'找规律', detail:'ngdetail', noBtn:true},
+  {key:'stroop', name:'色词干扰', detail:'ngdetail', noBtn:true}
 ];
 function saveProgress(key,data){ try{ localStorage.setItem('bt_save_'+key, JSON.stringify({v:1,at:Date.now(),deviceId:DEVICE_ID,data:data})); }catch(e){} }
 function loadProgress(key){ try{ var o=JSON.parse(localStorage.getItem('bt_save_'+key)||'null'); if(o&&o.v===1&&o.data) return o; }catch(e){} return null; }
@@ -2619,11 +3023,15 @@ function saveActiveGame(){
     else if(a.id==='flplay') saveFl();
     else if(a.id==='mgplay') saveMg();
     else if(a.id==='sdplay') saveSd();
+    else if(a.id==='ngplay') saveNg();
   }catch(e){}
 }
 var SAVE_FN={slide:saveSlide,memory:saveMem,link:saveLink,schulte:saveSch,flash:saveFl,merge:saveMg,sudoku:saveSd};
+['math','maze','pattern','stroop'].forEach(function(k){ SAVE_FN[k]=saveNg; });
 var SAVE_MODE={slide:function(){return S.mode;},memory:function(){return M.mode;},link:function(){return L.mode;},schulte:function(){return C.mode;},flash:function(){return F.mode;},merge:function(){return D.mode;},sudoku:function(){return SD.mode;}};
+['math','maze','pattern','stroop'].forEach(function(k){ SAVE_MODE[k]=function(){return NG.mode;}; });
 var SAVE_ELAPSED={slide:function(){return S.elapsed;},memory:function(){return M.elapsed;},link:function(){return L.elapsed;},schulte:function(){return C.elapsed;},flash:function(){return F.elapsed;},merge:function(){return D.elapsed;},sudoku:function(){return SD.elapsed;}};
+['math','maze','pattern','stroop'].forEach(function(k){ SAVE_ELAPSED[k]=function(){ var c=NG_CFG[k]; return c.timer==='down'?Math.max(0,Math.round(c.duration-NG.remaining)):Math.floor(NG.elapsed||0); }; });
 function manualSave(key){
   var mode=SAVE_MODE[key]?SAVE_MODE[key]():'';
   if(mode!=='practice'||(window.IRON&&IRON.active)){ toast('仅单机练习模式可保存'); return; }
@@ -2640,6 +3048,11 @@ function injectSaveButtons(){
     var b=document.createElement('button'); b.className='icon-btn save-mini'; b.setAttribute('data-save',PLAY_SAVE_IDS[id]); b.title='保存进度'; b.textContent='💾';
     top.appendChild(b);
   });
+  var ngsc=document.getElementById('ngplay'), ngtop=ngsc&&ngsc.querySelector('.topbar');
+  if(ngtop&&!ngtop.querySelector('.save-mini')){
+    var nb=document.createElement('button'); nb.className='icon-btn save-mini'; nb.setAttribute('data-save-ng','1'); nb.title='保存进度'; nb.textContent='💾';
+    ngtop.insertBefore(nb, document.getElementById('ngShuffle'));
+  }
 }
 function resumeSlide(d){
   S.n=d.n; S.mode='practice'; S.pk=null; S.seed=d.seed>>>0; S.board=d.board.slice(); S.blank=d.blank; S.moves=d.moves; S.solved=false;
@@ -2704,9 +3117,11 @@ function resumeGame(key){
   else if(key==='flash') resumeFl(r.data);
   else if(key==='merge') resumeMg(r.data);
   else if(key==='sudoku') resumeSd(r.data);
+  else if(NG_CFG[key]) resumeNg(r.data);
 }
 function injectResumeButtons(){
   RESUME_DEFS.forEach(function(d){
+    if(d.noBtn) return;
     var card=document.querySelector('#'+d.detail+' .detail-card')||document.querySelector('#'+d.detail+' .wrap');
     if(!card) return;
     var b=card.querySelector('.resume-btn[data-resume="'+d.key+'"]');
@@ -2739,6 +3154,7 @@ document.addEventListener('click', function(e){
   e.preventDefault(); resumeGame(el.getAttribute('data-resume'));
 });
 document.addEventListener('click', function(e){
+  var ngb=e.target.closest('[data-save-ng]'); if(ngb){ e.preventDefault(); manualSave(NG.key); return; }
   var el=e.target.closest('[data-save]'); if(!el) return;
   e.preventDefault(); manualSave(el.getAttribute('data-save'));
 });
@@ -2749,6 +3165,7 @@ injectSaveButtons(); injectResumeButtons(); refreshResumeUI();
 /* 调试/自测接口 */
 window.__BT = { get S(){ return S; }, get M(){ return M; }, get L(){ return L; }, get C(){ return C; }, genBoard:genBoard, isSolved:isSolved, pkEncode:pkEncode, pkDecode:pkDecode, memEncode:memEncode, memDecode:memDecode, memDeck:memDeck, linkEncode:linkEncode, linkDecode:linkDecode, linkDeck:linkDeck, linkConnect:linkConnect, startPlay:startPlay, slideByDir:slideByDir, memStart:memStart, linkStart:linkStart, schStart:schStart, schDecode:schDecode, schEncode:schEncode, schDeck:schDeck, get F(){ return F; }, flStart:flStart, FL_LEVELS:FL_LEVELS, flDecode:flDecode, flEncode:flEncode, flGenerate:flGenerate, flBeginInput:flBeginInput, flPress:flPress, get D(){ return D; }, mgStart:mgStart, mgDecode:mgDecode, mgEncode:mgEncode, mgMove:mgMove, mgCheck:checkMg, sdStart:sdStart, sdGen:sdGen, sdEncode:sdEncode, sdDecode:sdDecode, sdInput:sdInput, selectSdCell:selectSdCell, sdErase:sdErase, sdDoUndo:sdDoUndo, sdHint:sdHint, sdToggleNotes:sdToggleNotes, sdCheckWin:sdCheckWin, get SD(){ return SD; }, show:show };
 window.__BT.resumeGame=resumeGame; window.__BT.loadProgress=loadProgress; window.__BT.saveActiveGame=saveActiveGame;
+window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; window.__BT.ngAnswerOpt=ngAnswerOpt; window.__BT.ngMazeMove=ngMazeMove; window.__BT.ngMazeGen=ngMazeGen; window.__BT.ngSaveData=ngSaveData; window.__BT.resumeNg=resumeNg;
 </script>
 <script>
 /* ===== 在线（Supabase Presence + 铁人在线PK） ===== */
