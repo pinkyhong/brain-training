@@ -1,7 +1,7 @@
 # 多巴胺脑力锻炼营 · 交接文档（HANDOFF）
 
 > 用途：让新接手的 Agent 在不加载旧 23MB 会话的前提下，快速理解项目并继续开发。
-> 基线：`brain-training` @ commit `d4e4a44`（内容提交 `42d0a8b`）2026-12-05 新游戏固定题量 + PK/在线 PK，`index.html` 共 3447 行 / 255 KB。
+> 基线：`brain-training` @ commit `f6d4c81`（内容提交 `42d0a8b`，CI 修复 `f6d4c81`）2026-12-05 新游戏固定题量 + PK/在线 PK，`index.html` 共 3447 行 / 255 KB。
 > 更新时间：2026-12-05
 
 ---
@@ -44,6 +44,7 @@ git remote -v
 ```
 
 发布约定：**先推 `test` 验证，再推 `origin` 生产**。测试站推送后需推一次提交触发 Pages 分支重建；生产站依赖 Actions。
+生产 Actions 已加「等待 `github-pages` artifact 索引就绪 + 部署重试」，修复偶发 `No artifacts named "github-pages"`。
 
 ---
 
@@ -113,7 +114,8 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 
 ## 6. 当前状态
 
-- 最新已发布 commit：`d4e4a44`（内容 `42d0a8b`）；4 个新游戏固定题量 + PK/在线 PK 已推送生产 / 测试 / Gitee。
+- 最新已发布 commit：`f6d4c81`（内容 `42d0a8b`）；4 个新游戏固定题量 + PK/在线 PK 已推送生产 / 测试 / Gitee。
+- GitHub Actions 已修复偶发 `No artifacts named "github-pages"`：上传后轮询 artifact 索引，就绪后等待 5s 再部署，并保留一次部署重试。
 - 工作区还有 `?? icon-options/`（本地图标草稿，可忽略）。
 - 新游戏的 4 个 SVG 图标在 `icons/proj-{math,maze,pattern,stroop}.svg`；HTML 内已内联 data URI，APK 旧本地包缺文件也能正常显示。
 - 2026-12-05 已完成：
@@ -125,6 +127,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
   6. 新增 4 个游戏：速算冲刺 / 迷宫逃脱 / 找规律 / 色词干扰，共用 `NG` 框架，均支持难度、新手教学、自动存档 + 对局页手动 💾、首页「继续上一局」。
   7. 4 个新游戏全部加入 PK 对战与在线 PK：速算/色词固定 20 题、找规律 12 题，按正确率→用时排名；迷宫同种子比步数→用时。
   8. 速算/找规律题面改成糖果色数字格子；迷宫起点/终点改用兔子/苹果 SVG 图标（告别 emoji 与白底黑字）。
+  9. 生产 Actions 偶发 artifact 未索引导致部署失败；已在 workflow 中增加 artifact 就绪轮询 + 部署重试。
 - 数字合成已恢复 ↑←↓→ 4 个按钮，并与滑动、键盘方向键并存：桌面可用鼠标点按钮，手机可滑动。
 - 旧会话因 `ProviderError: ... x-auth-token not found` 中断，已归档到 `~/.codearts/kernel/sessions_archive/`。
 - 本地验证：18 项浏览器断言全部 PASS（滑动四向、无效方向、键盘布局、0 键、800ms、按钮移除、滚动/`touch-action`、统计元素）。
@@ -140,6 +143,7 @@ APK 1.1.4 的 `assets/index.html` 为 208501 字节（当时版本）；当前�
 5. **测试站与生产站共用同一份代码历史**，但仓库独立；不要为了测试站删文件而影响 `origin` 生产仓库。
 6. **纯网页改动不需要重发 APK**（1.1.4 起为热更新壳，重开 App 即更新）；只有改原生壳/包名/远程地址/本地 assets 才需要 `android-apk-build/build_bt.sh` 重打。
 7. **数独独立项目**：`sudoku-pwa-test` 有独立仓库，不要在其中提交多巴胺主项目文件（历史上有一次误放已回滚）。
+8. **Pages 偶发 `No artifacts named "github-pages"`**：上传成功但索引有延迟；`deploy.yml` 已加 artifact 轮询 + 一次部署重试，不要删掉 `Wait for pages artifact`。
 
 ---
 
