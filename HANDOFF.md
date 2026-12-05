@@ -61,6 +61,7 @@ git remote -v
 | `README.md` | 极简说明 | 可补充链接到本文件 |
 | `HANDOFF.md` | 本交接文档 | 新增 |
 | `NEXT_TASKS.md` | 待办清单与验收标准 | 新增 |
+| `HOT_UPDATE.md` | APK 在线热更新说明（1.1.0 起） | 新增 |
 
 项目外层（`/Users/pinkyhong/codearts/2026-12-02-11-02-20/`）还有：
 
@@ -70,7 +71,7 @@ git remote -v
 - `health_check.sh` / `health.log`：线上健康检查脚本与日志。
 - `sudoku-pwa-test/`：独立数独项目，**与主项目分开维护**。
 
-APK 内的 `assets/index.html` 与网页版当前是同一份（170110 字节，已校验一致），重新打包前需先同步。
+APK 1.1.0 的 `assets/index.html` 为 175710 字节，与当前网页版一致；1.1.0 起默认加载线上网页，本地包只做断网兜底。
 
 ---
 
@@ -161,4 +162,18 @@ APK 内的 `assets/index.html` 与网页版当前是同一份（170110 字节，
 注意：
 
 - 统计依赖第三方 `abacus.jasoncameron.dev`（CORS 开放）。若该服务不可达，会显示上次缓存或 `—`；要完全自控可改用 `NEXT_TASKS.md` T5 的 Supabase 表 + RPC 方案。
-- 代码未提交、未推送；APK 内的 `assets/index.html` 仍是旧版，需重新打包。
+- 网页代码已提交并推送；APK 1.1.0 已改为在线热更新壳，详见第 10 节。
+
+---
+
+## 10. APK 在线热更新（1.1.0 起）
+
+详细说明见 `HOT_UPDATE.md`，这里只记关键点：
+
+- 壳源码：`android-apk-build/java/com/pinkyhong/brain/MainActivity.java`（注意不是 sudoku 那份）。
+- document URL 用 jsDelivr：`https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html`，让 icons / supabase.js 等资源走 jsDelivr。
+- 因为 jsDelivr 把 `.html` 返回成 `text/plain`，壳用 `shouldInterceptRequest` 原生拉 HTML，强制 `text/html` 交给 WebView。
+- HTML 首选 `https://rawcdn.githack.com/pinkyhong/brain-training/master/index.html`（`no-store`，push 即最新）；失败再回 jsDelivr / GitHub Pages / 本地。
+- 以后改网页：推 `origin master` 即可，朋友重开 App 就是新版；只有改原生壳才需要重发 APK。
+- 改 icons / supabase.js / manifest / sw.js 后，可运行 `android-apk-build/purge_jsdelivr.sh` 清 jsDelivr 缓存。
+- 模拟器验证日志：`adb logcat -s BrainTraining:I`，正常应出现 `html source=githack`、`intercept ok`、`dom {"t":"多巴胺脑力锻炼营","bt":"object","keys":4,...}`。
