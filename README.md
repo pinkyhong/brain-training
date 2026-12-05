@@ -4,3 +4,8 @@
 
 - 打开方式：浏览器直接打开 `index.html`
 - 在线功能依赖 `supabase.js` 与网络
+
+## 交接文档
+
+- `HANDOFF.md`：架构、页面/代码映射、Supabase、部署与已知坑
+- `NEXT_TASKS.md`：待实现的 5 项需求与验收标准
