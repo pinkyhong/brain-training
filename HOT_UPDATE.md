@@ -1,8 +1,8 @@
-# 在线热更新说明（APK 1.1.3 起）
+# 在线热更新说明（APK 1.1.4 起）
 
 ## 结论
 
-从 **1.1.3** 开始，APK 只是一个 WebView 壳：
+从 **1.1.4** 开始，APK 只是一个 WebView 壳：
 
 - 启动时优先加载线上网页；
 - 以后改网页只要推 GitHub（并同步 Gitee 备用分支），朋友**重开 App 就是新版**，不需要再发 APK；
@@ -80,9 +80,9 @@ cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/android-apk-build
 
 当前交付：
 
-- `多巴胺脑力锻炼营.apk`（1.1.3，热更新壳，含 Gitee 国内备用，水果图案已接入）
-- `多巴胺脑力锻炼营-1.1.3.apk`（同名版本副本）
-- `多巴胺脑力锻炼营-1.1.2.apk` / `多巴胺脑力锻炼营-1.1.1.apk` / `多巴胺脑力锻炼营-1.1.0.apk`（旧版）
+- `多巴胺脑力锻炼营.apk`（1.1.4，热更新壳，含 Gitee 国内备用，水果图案已接入）
+- `多巴胺脑力锻炼营-1.1.4.apk`（同名版本副本）
+- `多巴胺脑力锻炼营-1.1.3.apk` / `多巴胺脑力锻炼营-1.1.2.apk` / `多巴胺脑力锻炼营-1.1.1.apk` / `多巴胺脑力锻炼营-1.1.0.apk`（旧版）
 - `多巴胺脑力锻炼营.1.0.0.apk`（旧版备份）
 
 ## 验证
@@ -98,7 +98,7 @@ adb logcat -s BrainTraining:I
 ```text
 load primary: https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html
 html source=jsdelivr
-intercept ok, html bytes=205713
+intercept ok, html bytes=208501
 dom {"t":"多巴胺脑力锻炼营","bt":"object","sup":"object","ico":192,"keys":4,...}
 ```
 
