@@ -1,27 +1,34 @@
-# 在线热更新说明（APK 1.1.0 起）
+# 在线热更新说明（APK 1.1.1 起）
 
 ## 结论
 
-从 **1.1.0** 开始，APK 只是一个 WebView 壳：
+从 **1.1.1** 开始，APK 只是一个 WebView 壳：
 
 - 启动时优先加载线上网页；
-- 以后改网页只要推 GitHub，朋友**重开 App 就是新版**，不需要再发 APK；
+- 以后改网页只要推 GitHub（并同步 Gitee 备用分支），朋友**重开 App 就是新版**，不需要再发 APK；
 - 只有改原生壳（`MainActivity.java`、权限、图标、包名、远程地址）才需要重新打 APK。
 
 ## 启动顺序
 
-1. **文档 URL**：`https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html`
-   - 这样相对资源（`icons/`、`supabase.js`、`manifest`）都从 jsDelivr 加载，国内通常比 GitHub Pages 快。
-2. **HTML 内容**：`shouldInterceptRequest` 里用原生 HTTP 拉取
-   `https://rawcdn.githack.com/pinkyhong/brain-training/master/index.html`
-   - jsDelivr 会把 `.html` 当 `text/plain`，不能直接渲染；
-   - rawcdn 返回 `text/html`，且 `cache-control: no-store`，push 后就是最新；
-   - 原生请求不会触发 raw.githack 的“外部内容提示”页（浏览器直接打开才会）。
-3. **HTML 兜底**：rawcdn 失败 → 再原生拉 jsDelivr 的 HTML（带 10 分钟 `?v=` 参数）。
-4. **页面兜底**：HTML 都失败 → 跳 GitHub Pages。
-5. **本地兜底**：GitHub Pages 也失败 → `file:///android_asset/index.html`（断网可用）。
+1. **主通道（快）**
+   - document URL：`https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html`
+   - HTML 内容：原生请求 `https://rawcdn.githack.com/pinkyhong/brain-training/master/index.html`（`no-store`，push 后即最新）
+   - icons / `supabase.js` / manifest：走 jsDelivr
+2. **Gitee 国内备用**
+   - document URL：`https://gitee.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html`
+   - HTML 内容：原生请求 Gitee raw（Gitee 返回 `text/plain`，壳强制按 `text/html` 渲染）
+   - icons / `supabase.js` / manifest / sw.js：**由 APK 内置 assets 直接返回**，不依赖 Gitee 的 MIME
+3. **GitHub Pages**：`https://pinkyhong.github.io/brain-training/index.html`
+4. **本地兜底**：`file:///android_asset/index.html`（断网可用）
 
-> 注意：HTML 的 document URL 仍是 jsDelivr，所以页面 Origin、localStorage、Supabase 都在 jsDelivr 下；资源也走 jsDelivr。
+## 关于 Gitee
+
+- **Gitee Pages 已于 2024 年 5 月下线**，官方暂无恢复计划，不能再用它做静态网站托管。
+- 这里的 Gitee 备用**不是 Gitee Pages**，而是：
+  - 把 `brain-training` 仓库的 `master` 推到你已有的 `pinkyhong/sudoku-pwa` 仓库的 `brain-training` 分支；
+  - App 用原生请求读取该分支的 `index.html`（Gitee raw）；
+  - 其余资源用 APK 本地包，规避 Gitee raw 把 JS/HTML 返回成 `text/plain` 的问题。
+- 新提交首次访问偶尔会返回 `451 The content may contain violation information`（Gitee 内容扫描），壳会自动重试一次；仍失败则继续走 GitHub Pages / 本地。
 
 ## 以后怎么更新
 
@@ -31,14 +38,18 @@ cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/brain-training
 
 git add -A
 git -c user.email=dev@local -c user.name=dev commit -m "feat: ..."
-git push origin master          # 生产（朋友用的就是这个）
-# 需要先测试再发生产时：先推 test，确认后再推 origin
 
-# 如果改了 icons / supabase.js / manifest / sw.js，清一下 jsDelivr 缓存：
+# 1) 推 GitHub 生产
+git push origin master
+
+# 2) 同步 Gitee 国内备用分支（必须做，否则备用源停留在旧版）
+git push git@gitee.com:pinkyhong/sudoku-pwa.git master:brain-training
+
+# 3) 如果改了 icons / supabase.js / manifest / sw.js，清一下 jsDelivr 缓存
 ../android-apk-build/purge_jsdelivr.sh
 ```
 
-朋友端：**完全退出 App 再打开**即可。HTML 从 rawcdn 实时取，通常不用等缓存。
+朋友端：**完全退出 App 再打开**即可；主通道从 rawcdn 实时取 HTML，通常不用等缓存。
 
 ## 什么时候还要发 APK
 
@@ -47,26 +58,17 @@ git push origin master          # 生产（朋友用的就是这个）
 - `android-apk-build/java/com/pinkyhong/brain/MainActivity.java`
 - `AndroidManifest.xml` / 权限
 - 应用图标、应用名、包名
-- 远程地址常量（例如以后换成国内 OSS/CDN）
+- 远程地址常量
+- APK 内置的 `assets/icons` / `assets/supabase.js`（如果 Gitee 备用源要用到新版资源）
 
-网页、样式、游戏逻辑、图标之外的资源，都不需要。
+网页、样式、游戏逻辑等都不需要。
 
-## 如果 CDN 在朋友那边还是慢/被墙
+## 如果希望更稳的国内托管
 
-改 `MainActivity.java` 顶部的常量即可，改完重新打一次 APK：
+当前 Gitee raw 是零成本备用，但属于“借用 raw 文件”，不是正式静态托管。要更稳可以：
 
-```java
-private static final String PRIMARY = "https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html";
-private static final String HTML_FRESH = "https://rawcdn.githack.com/pinkyhong/brain-training/master/index.html";
-private static final String BACKUP  = "https://pinkyhong.github.io/brain-training/index.html";
-```
-
-更稳的国内方案（需要你有对应账号，配一次即可）：
-
-- 腾讯云 COS / 阿里云 OSS / 华为云 OBS：开静态网站托管 + HTTPS，把 `PRIMARY` 和 `HTML_FRESH` 都改成桶域名；
-- 或 Gitee Pages（需实名/审核）。
-
-改完后 `PRIMARY` 指向的页面会作为 document URL，资源也从同一域名加载；`HTML_FRESH` 可以指向同一个地址。
+- 腾讯云 EdgeOne Pages / 腾讯云 COS / 阿里云 OSS / 华为云 OBS：开静态网站托管 + HTTPS，把 `PRIMARY` / `HTML_FRESH` / `GITEE_HTML` 替换成桶域名；
+- 这些需要你的云账号，配一次即可；之后仍然只更新网页，不用发 APK。
 
 ## 打包命令
 
@@ -78,11 +80,12 @@ cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/android-apk-build
 
 当前交付：
 
-- `多巴胺脑力锻炼营.apk`（1.1.0，热更新壳）
-- `多巴胺脑力锻炼营-1.1.0.apk`（同名版本副本）
+- `多巴胺脑力锻炼营.apk`（1.1.1，热更新壳，含 Gitee 国内备用）
+- `多巴胺脑力锻炼营-1.1.1.apk`（同名版本副本）
+- `多巴胺脑力锻炼营-1.1.0.apk`（上一版）
 - `多巴胺脑力锻炼营.1.0.0.apk`（旧版备份）
 
-## 真机/模拟器验证
+## 验证
 
 ```bash
 adb install -r 多巴胺脑力锻炼营.apk
@@ -90,20 +93,35 @@ adb shell am start -n com.pinkyhong.brain/.MainActivity
 adb logcat -s BrainTraining:I
 ```
 
-正常日志应包含：
+正常主通道日志：
 
 ```text
 load primary: https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html
 html source=githack
 intercept ok, html bytes=...
-page finished: https://cdn.jsdelivr.net/...
-dom {"t":"多巴胺脑力锻炼营","bt":"object","keys":4,...}
+dom {"t":"多巴胺脑力锻炼营","bt":"object","sup":"object","ico":192,"keys":4,...}
 ```
 
-断网时会看到 `html source` 失败 → `redirect to backup` → `fallback to local`，最终仍能打开本地页面。
+强制 Gitee 备用（调试）：
+
+```bash
+adb shell am start -n com.pinkyhong.brain/.MainActivity --ez force_gitee true
+```
+
+应看到：
+
+```text
+debug force gitee
+gitee html ok, bytes=...
+page finished: https://gitee.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html
+dom {"t":"多巴胺脑力锻炼营","bt":"object","sup":"object","ico":192,"keys":4,...}
+```
+
+断网：`primary html failed` → `gitee html failed` → `fallback to local`，最终仍能打开本地页面。
 
 ## 风险说明
 
-- rawcdn.githack / jsDelivr 都是第三方免费 CDN，可能限流或不可达；代码里已有 GitHub Pages / 本地兜底。
-- 远程页面来自你自己的仓库；请保护好 GitHub 账号，避免仓库被改。
-- 第三方 CDN 只拿到公开的网页文件，不接触用户数据；在线功能仍走 Supabase。
+- rawcdn.githack / jsDelivr / Gitee raw 都是第三方通道，可能限流或临时不可达；代码里已有 GitHub Pages / 本地兜底。
+- Gitee 内容扫描可能对新提交短暂返回 451；已加重试一次。
+- 远程页面来自你自己的仓库；请保护好 GitHub / Gitee 账号，避免仓库被改。
+- 第三方 CDN 只拿到公开网页文件，不接触用户数据；在线功能仍走 Supabase。
