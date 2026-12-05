@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻牌卡背方案 · 无密集波点</title>
+<style>
+  :root{--purple:#9B5DE5;--pink:#FF6B9D;--teal:#4ECDC4;--yellow:#FFC93C;--blue:#5B8DEF;--text:#2A2440;--text2:#6B6480;--cream:#F3EBD9;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:'Nunito','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color:var(--text);background:var(--cream);min-height:100vh;overflow-x:hidden}
+  .blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(2px)}
+  .b1{width:46vmax;height:46vmax;background:radial-gradient(circle at 30% 30%,#FFE08A,#FF9F1C);top:-20vmax;left:-16vmax;opacity:.22}
+  .b2{width:42vmax;height:42vmax;background:radial-gradient(circle at 30% 30%,#A7F3E4,#4ECDC4);bottom:-18vmax;right:-14vmax;opacity:.20}
+  header{position:relative;z-index:1;text-align:center;padding:40px 20px 10px}
+  .logo{width:64px;height:64px;border-radius:16px;box-shadow:0 12px 28px rgba(90,70,140,.18)}
+  h1{font-size:clamp(24px,4vw,38px);margin:12px 0 6px;font-weight:900}
+  h1 span{background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{margin:0;color:var(--text2);font-weight:700;font-size:13.5px}
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:18px auto 80px;padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+  .opt{background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95);border-radius:28px;padding:20px;box-shadow:0 20px 48px rgba(90,70,140,.12);backdrop-filter:blur(14px);scroll-margin-top:20px;transition:box-shadow .2s}
+  .opt.picked{box-shadow:0 0 0 4px var(--yellow),0 20px 48px rgba(90,70,140,.18)}
+  .opt-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .num{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:0 0 auto}
+  .opt h2{font-size:19px;margin:0 0 3px;font-weight:900}
+  .opt p{margin:0;color:var(--text2);font-size:12.5px;font-weight:700;line-height:1.55}
+  .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .tag{font-size:10.5px;font-weight:900;color:#6E4FD0;background:#EFEAF9;border-radius:7px;padding:3px 7px}
+  .preview{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .bk{position:relative;width:172px;aspect-ratio:1;border-radius:22px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;box-shadow:0 16px 34px rgba(90,70,140,.20);overflow:hidden;flex:0 0 auto}
+  .bk .q{font-size:62px;line-height:1;position:relative;z-index:2;text-shadow:0 4px 10px rgba(60,30,100,.18)}
+  .bk .motif{width:53%;height:53%;position:relative;z-index:2;filter:drop-shadow(0 4px 8px rgba(60,30,100,.16))}
+  .bk .corner-q{position:absolute;right:12%;bottom:5%;font-size:18px;opacity:.42;z-index:2}
+  .b1x{background:radial-gradient(circle at 26% 18%,rgba(255,255,255,.40),rgba(255,255,255,0) 46%),linear-gradient(135deg,#8E6BE0,#E0568A)}
+  .b2x{background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.30),rgba(255,255,255,0) 46%),linear-gradient(135deg,#7C5BD6,#E0568A)}
+  .b3x{background:repeating-linear-gradient(135deg,rgba(255,255,255,.15) 0 24px,rgba(255,255,255,0) 24px 64px),linear-gradient(135deg,#8E6BE0,#E0568A)}
+  .b4x{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.22),rgba(255,255,255,0) 58%),linear-gradient(135deg,#8E6BE0,#E0568A)}
+  .b5x{background:linear-gradient(160deg,#FFF6E7,#FFE8D6);color:#7B4CDB}
+  .b5x .q{color:#7B4CDB;text-shadow:none}
+  .b5x .waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:58%;z-index:1}
+  .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:172px}
+  .mini .bk{width:100%;border-radius:10px;box-shadow:0 4px 9px rgba(90,70,140,.14)}
+  .mini .bk .q{font-size:17px;text-shadow:none}
+  .mini .bk .motif{width:62%;height:62%;filter:none}
+  .mini .bk .corner-q{display:none}
+  .pick{border:none;border-radius:14px;padding:10px 14px;background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer;box-shadow:0 8px 18px rgba(91,141,239,.22);margin-top:14px}
+  .pick:active{transform:scale(.97)}
+  footer{position:relative;z-index:1;text-align:center;color:#8B87A0;font-size:12px;font-weight:700;padding:0 20px 50px}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(16px);background:rgba(42,36,64,.92);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style></head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<header>
+  <img class="logo" src="../icons/icon-192.png" alt="">
+  <h1>翻牌卡背 · <span>5 个无密集纹理方案</span></h1>
+  <p>去掉波点，改用大色块 / 大图形；都是 4×4 棋盘的实际重复效果，选中后我替换游戏卡背。</p>
+</header>
+<div class="wrap" id="opts"></div>
+<footer>多巴胺脑力锻炼营 · 翻牌卡背方案</footer>
+<div class="toast" id="toast">已选择</div>
+<script>
+const apple = `<svg class="motif" viewBox="0 0 100 100"><path d="M50 33c-9-11-25-8-31 4-8 17 2 41 15 49 6 3 11 1 16 1s10 2 16-1c13-8 23-32 15-49-6-12-22-15-31-4z" fill="#fff"/><path d="M50 33c0-9 5-15 13-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M58 17c7-7 16-6 20 1-7 6-15 5-20-1z" fill="#fff"/></svg>`;
+const sparkle = `<svg class="motif" viewBox="0 0 100 100"><path d="M50 8c5 27 15 37 42 42-27 5-37 15-42 42-5-27-15-37-42-42 27-5 37-15 42-42z" fill="#fff"/></svg>`;
+const waves = `<svg class="waves" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0 30C18 10 34 50 54 30s28-18 46 2v28H0z" fill="rgba(155,93,229,.30)"/><path d="M0 44C20 26 36 58 56 40s28-12 44 4v16H0z" fill="rgba(255,107,157,.24)"/></svg>`;
+const OPTS = [
+  {id:'1', name:'静音渐变 · 大问号', desc:'保留现在的紫粉渐变，去掉波点，只留一个大问号；最稳、最干净，和现有 UI 最连续。', tags:['最稳','极简','无纹理'], cls:'b1x', body:'<div class="q">?</div>'},
+  {id:'2', name:'水果剪影 · 苹果', desc:'渐变底 + 一个大苹果剪影，和 A 软糖水果主题直接呼应；右下角小问号保留“可翻”提示。', tags:['最贴主题','水果','可爱'], cls:'b2x', body:apple+'<div class="corner-q">?</div>'},
+  {id:'3', name:'宽斜纹 · 大条纹', desc:'用很宽的半透明斜条纹替代密集波点，有节奏但不扎眼；中间放问号，整体更像礼物包装。', tags:['包装感','有节奏','不密'], cls:'b3x', body:'<div class="q">?</div>'},
+  {id:'4', name:'单颗大闪光', desc:'只放一颗很大的白色四角星，干净又有“点亮”的感觉；适合想要更简洁、更品牌化的卡背。', tags:['简洁','品牌感','无问号'], cls:'b4x', body:sparkle+'<div class="corner-q">?</div>'},
+  {id:'5', name:'奶油波浪 · 柔和', desc:'奶油底 + 底部两层大波浪，颜色最轻，和页面奶油背景融为一体；问号改用紫色，最不刺激。', tags:['最柔和','护眼','低对比'], cls:'b5x', body:waves+'<div class="q">?</div>'}
+];
+function backHtml(o, mini){
+  return `<div class="bk ${o.cls} ${mini?'':''}">${o.body}</div>`;
+}
+document.getElementById('opts').innerHTML = OPTS.map(o => `
+  <section class="opt" id="opt-${o.id}">
+    <div class="opt-head"><div class="num">${o.id}</div><div><h2>${o.name}</h2><p>${o.desc}</p><div class="tags">${o.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></div>
+    <div class="preview">
+      <div>${backHtml(o,false)}</div>
+      <div>
+        <div style="font-size:11px;font-weight:900;color:#8B87A0;margin-bottom:6px">4×4 实际重复效果</div>
+        <div class="mini">${Array(16).fill(o.body).map(b=>`<div class="bk ${o.cls}">${b}</div>`).join('')}</div>
+      </div>
+    </div>
+    <button class="pick" data-pick="${o.id}">选方案 ${o.id}</button>
+  </section>
+`).join('');
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(window.__t); window.__t=setTimeout(()=>t.classList.remove('on'),1600); }
+function pick(id){
+  document.querySelectorAll('.opt').forEach(e=>e.classList.toggle('picked', e.id==='opt-'+id));
+  document.querySelectorAll('[data-pick]').forEach(b=>b.textContent = b.dataset.pick===id ? '已选 '+id : '选方案 '+b.dataset.pick);
+  const o=OPTS.find(x=>x.id===id); toast('已选择方案 '+id+'：'+(o?o.name:''));
+}
+document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.pick)));
+</script>
+</body></html>
