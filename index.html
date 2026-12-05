@@ -264,6 +264,14 @@
 .hub-net{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-weight:800;font-size:13px;color:var(--text2);flex-wrap:wrap;}
   .hub-stats{margin-top:4px;font-size:11px;font-weight:800;color:#8B87A0;text-align:right;}
   .hub-stats b{color:#6E4FD0;font-size:12px;}
+  .resume-box{background:linear-gradient(135deg,#E7F7EE,#EAF4FF);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 24px rgba(90,70,140,.10);}
+  .resume-title{font-size:13px;font-weight:900;color:#2f8f5b;}
+  .resume-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .resume-chip{border:none;border-radius:12px;background:#fff;padding:9px 12px;font-family:inherit;font-weight:800;font-size:12px;color:#3A2E5C;cursor:pointer;box-shadow:0 6px 14px rgba(90,70,140,.10);display:flex;align-items:center;gap:8px;}
+  .resume-chip:active{transform:scale(.97);}
+  .resume-chip b{color:#2f8f5b;}
+  .resume-chip .rt{font-size:10.5px;color:#8B87A0;font-weight:800;}
+  .resume-btn{background:#E7F7EE;color:#2f8f5b;}
   .hub-net b{color:#E0568A;font-size:16px;}
   .hn-dot{width:9px;height:9px;border-radius:50%;background:#43AA8B;box-shadow:0 0 0 3px rgba(67,170,139,.2);}
   .hn-dot.off{background:#C9C3D8;box-shadow:none;}
@@ -301,6 +309,10 @@
         </div>
         <div class="hub-stats" aria-label="访问统计">今日 <b id="hubToday">—</b> 人 · 累计 <b id="hubTotal">—</b> 人</div>
       </header>
+      <div id="resumeBox" class="resume-box" style="display:none">
+        <div class="resume-title">继续上一局</div>
+        <div id="resumeList" class="resume-list"></div>
+      </div>
       <h2 class="sec-title">思维小练习</h2>
       <div class="projects">
         <button class="proj-card" data-proj="slide">
@@ -1193,11 +1205,11 @@ const SOFT_PALETTE = ['#FFE3EC','#E7F7F2','#FFF4D6','#E6EDFF','#F0E7FF','#FFEBDD
 function softTileBg(i){ var p=SOFT_PALETTE[((i%SOFT_PALETTE.length)+SOFT_PALETTE.length)%SOFT_PALETTE.length]; return 'linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,0) 50%), '+p; }
 function pad2(n){ return n<10 ? '0'+n : ''+n; }
 function fmtTime(s){ s=Math.max(0,s|0); return pad2((s/60)|0)+':'+pad2(s%60); }
-function show(id){ $$('.screen').forEach(function(e){ e.classList.toggle('active', e.id===id); }); }
+function show(id){ try{ saveActiveGame(); }catch(e){} $$('.screen').forEach(function(e){ e.classList.toggle('active', e.id===id); }); if(id==='hub'){ try{ refreshResumeUI(); }catch(e){} } }
 
 /* ===== 确定性随机 ===== */
 function hashSeed(str){ var h=2166136261>>>0; for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
-function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function mulberry32(a){ function r(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; } r.getState=function(){ return a>>>0; }; r.setState=function(v){ a=v|0; }; return r; }
 function rndSeed(){ return (Math.random()*4294967296)>>>0; }
 
 /* ===== 滑块逻辑 ===== */
@@ -1224,6 +1236,7 @@ function setNick(v){ v=String(v||'').replace(/[^A-Za-z0-9]/g,'').slice(0,5); ret
 try{ S.nickname = setNick(localStorage.getItem('bt_nick')||'') || 'PLAYER'; }catch(e){}
 
 function startPlay(n, mode, seed, pk){
+  if(mode==='practice') clearProgress('slide');
   S.n=n; S.mode=mode; S.pk=pk||null; S.seed=seed>>>0; S.solved=false; S.moves=0; S.elapsed=0;
   var g=genBoard(n,S.seed); S.board=g.board; S.blank=g.blank;
   var board=$('#board'); board.setAttribute('data-n', String(n));
@@ -1233,6 +1246,7 @@ function startPlay(n, mode, seed, pk){
   $('#playModeLabel').textContent = lbl;
   $('#roomNo').textContent = '题号 ' + S.seed.toString(36).toUpperCase();
   startTimer();
+  if(mode==='practice') saveSlide();
 }
 function renderBoard(){
   var board=$('#board'); board.innerHTML='';
@@ -1251,8 +1265,8 @@ function renderBoard(){
   }
 }
 function updateHUD(){ $('#moves').textContent=String(S.moves); }
-function startTimer(){
-  stopTimer(); S.startAt=Date.now(); S.elapsed=0; $('#timer').textContent='00:00';
+function startTimer(base){
+  base=base||0; stopTimer(); S.startAt=Date.now()-base*1000; S.elapsed=base; $('#timer').textContent=fmtTime(base);
   S.timer=setInterval(function(){ S.elapsed=Math.floor((Date.now()-S.startAt)/1000); $('#timer').textContent=fmtTime(S.elapsed); },250);
 }
 function stopTimer(){ if(S.timer){ clearInterval(S.timer); S.timer=null; } }
@@ -1280,7 +1294,7 @@ function tryMove(idx){
       });
     }
   }
-  if(isSolved(S.board,S.n)) finish();
+  if(isSolved(S.board,S.n)) finish(); else saveSlide();
 }
 function slideByDir(dir){
   if(S.solved) return;
@@ -1307,7 +1321,7 @@ function slideByDir(dir){
 
 /* ===== 结算 ===== */
 function finish(){
-  if(S.solved) return; S.solved=true; stopTimer();
+  if(S.solved) return; S.solved=true; clearProgress('slide'); stopTimer();
   S.elapsed=Math.floor((Date.now()-S.startAt)/1000);
   var secs=S.elapsed;
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
@@ -1476,6 +1490,7 @@ function memDeck(pairs,seed){
   return arr.map(function(sym){ return {sym:sym,flipped:false,matched:false}; });
 }
 function memStart(total,mode,seed,pk){
+  if(mode==='practice') clearProgress('memory');
   M.total=total; M.cols=(total===6?3:4); M.pairs=total/2; M.mode=mode; M.seed=seed>>>0; M.pk=pk||null;
   M.cards=memDeck(M.pairs,M.seed); M.first=-1; M.second=-1; M.lock=false; M.matched=0; M.moves=0; M.solved=false;
   $('#memBoard').style.setProperty('--mc',M.cols);
@@ -1483,6 +1498,7 @@ function memStart(total,mode,seed,pk){
   $('#memLabel').textContent = (mode==='pkhost')?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+(M.pk?M.pk.name:'对手')+' '+fmtTime(M.pk?M.pk.time:0)):'练习模式');
   $('#memRoom').textContent='题号 '+M.seed.toString(36).toUpperCase();
   show('memplay'); startMemTimer();
+  if(mode==='practice') saveMem();
 }
 function buildMemBoard(){
   var b=$('#memBoard'); b.innerHTML=''; M.els=[];
@@ -1500,26 +1516,26 @@ function buildMemBoard(){
 }
 function syncMemCard(i){ var el=M.els&&M.els[i]; if(!el) return; el.classList.toggle('flipped', !!(M.cards[i].flipped||M.cards[i].matched)); el.classList.toggle('matched', !!M.cards[i].matched); }
 function updateMemHUD(){ $('#memPairs').textContent=M.matched+'/'+M.pairs; $('#memMoves').textContent=String(M.moves); }
-function startMemTimer(){ stopMemTimer(); M.startAt=Date.now(); M.elapsed=0; $('#memTimer').textContent='00:00'; M.timer=setInterval(function(){ M.elapsed=Math.floor((Date.now()-M.startAt)/1000); $('#memTimer').textContent=fmtTime(M.elapsed); },250); }
+function startMemTimer(base){ base=base||0; stopMemTimer(); M.startAt=Date.now()-base*1000; M.elapsed=base; $('#memTimer').textContent=fmtTime(base); M.timer=setInterval(function(){ M.elapsed=Math.floor((Date.now()-M.startAt)/1000); $('#memTimer').textContent=fmtTime(M.elapsed); },250); }
 function stopMemTimer(){ if(M.timer){ clearInterval(M.timer); M.timer=null; } }
 function flipMem(i){
   if(M.lock||M.solved) return;
   var c=M.cards[i]; if(c.matched||c.flipped) return;
   c.flipped=true; syncMemCard(i);
-  if(M.first<0){ M.first=i; return; }
+  if(M.first<0){ M.first=i; saveMem(); return; }
   M.second=i; M.moves++; updateMemHUD();
   var idxA=M.first, idxB=M.second, a=M.cards[idxA], b=M.cards[idxB];
   if(a.sym===b.sym){
     a.matched=b.matched=true; M.matched++; M.first=-1; M.second=-1; updateMemHUD();
     syncMemCard(idxA); syncMemCard(idxB);
-    if(M.matched>=M.pairs) finishMem();
+    if(M.matched>=M.pairs) finishMem(); else saveMem();
   } else {
     M.lock=true;
-    setTimeout(function(){ M.cards[idxA].flipped=false; M.cards[idxB].flipped=false; M.first=-1; M.second=-1; M.lock=false; syncMemCard(idxA); syncMemCard(idxB); },760);
+    setTimeout(function(){ M.cards[idxA].flipped=false; M.cards[idxB].flipped=false; M.first=-1; M.second=-1; M.lock=false; syncMemCard(idxA); syncMemCard(idxB); saveMem(); },760);
   }
 }
 function finishMem(){
-  if(M.solved) return; M.solved=true; stopMemTimer(); M.elapsed=Math.floor((Date.now()-M.startAt)/1000);
+  if(M.solved) return; M.solved=true; clearProgress('memory'); stopMemTimer(); M.elapsed=Math.floor((Date.now()-M.startAt)/1000);
   var secs=M.elapsed;
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
   if(M.mode==='practice'){
@@ -1594,6 +1610,7 @@ function linkDeck(cols,rows,seed){
   return grid;
 }
 function linkStart(cols,rows,mode,seed,pk){
+  if(mode==='practice') clearProgress('link');
   L.cols=cols; L.rows=rows; L.total=cols*rows; L.remaining=L.total; L.mode=mode; L.seed=seed>>>0; L.pk=pk||null;
   L.sel=null; L.moves=0; L.solved=false; L.lock=false; L.shuffleCount=0;
   L.grid=linkDeck(cols,rows,L.seed);
@@ -1602,6 +1619,7 @@ function linkStart(cols,rows,mode,seed,pk){
   $('#linkLabel').textContent=(mode==='pkhost')?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+(L.pk?L.pk.name:'对手')+' '+fmtTime(L.pk?L.pk.time:0)):'练习模式');
   $('#linkRoom').textContent='题号 '+L.seed.toString(36).toUpperCase();
   show('linkplay'); startLinkTimer();
+  if(mode==='practice') saveLink();
 }
 function buildLinkBoard(){
   var b=$('#linkBoard'); b.innerHTML=''; b.style.setProperty('--lc',L.cols); L.cellEls=[];
@@ -1620,7 +1638,7 @@ function buildLinkBoard(){
 function linkTileEl(r,c){ var cell=L.cellEls[r*L.cols+c]; return cell?cell.querySelector('.ltile'):null; }
 function linkSelect(r,c,on){ var t=linkTileEl(r,c); if(t) t.classList.toggle('sel', !!on); }
 function updateLinkHUD(){ $('#linkLeft').textContent=String(Math.ceil(L.remaining/2)); $('#linkMoves').textContent=String(L.moves); }
-function startLinkTimer(){ stopLinkTimer(); L.startAt=Date.now(); L.elapsed=0; $('#linkTimer').textContent='00:00'; L.timer=setInterval(function(){ L.elapsed=Math.floor((Date.now()-L.startAt)/1000); $('#linkTimer').textContent=fmtTime(L.elapsed); },250); }
+function startLinkTimer(base){ base=base||0; stopLinkTimer(); L.startAt=Date.now()-base*1000; L.elapsed=base; $('#linkTimer').textContent=fmtTime(base); L.timer=setInterval(function(){ L.elapsed=Math.floor((Date.now()-L.startAt)/1000); $('#linkTimer').textContent=fmtTime(L.elapsed); },250); }
 function stopLinkTimer(){ if(L.timer){ clearInterval(L.timer); L.timer=null; } }
 function clickLink(r,c){
   if(L.lock||L.solved) return;
@@ -1693,10 +1711,11 @@ function linkRemove(a,b){
     if(L.remaining<=0){ finishLink(); return; }
     if(!linkFindAny()){ linkShuffleValues(); buildLinkBoard(); toast('无可用连线，已重新排列'); }
     updateLinkHUD();
+    if(L.remaining>0) saveLink();
   },240);
 }
 function finishLink(){
-  if(L.solved) return; L.solved=true; stopLinkTimer(); L.elapsed=Math.floor((Date.now()-L.startAt)/1000);
+  if(L.solved) return; L.solved=true; clearProgress('link'); stopLinkTimer(); L.elapsed=Math.floor((Date.now()-L.startAt)/1000);
   var secs=L.elapsed;
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
   if(L.mode==='practice'){
@@ -1770,6 +1789,7 @@ function schDeck(total,seed){
   return arr;
 }
 function schStart(n,mode,seed,pk){
+  if(mode==='practice') clearProgress('schulte');
   C.n=n; C.total=n*n; C.mode=mode; C.seed=seed>>>0; C.pk=pk||null;
   C.next=1; C.errors=0; C.elapsed=0; C.finalTime=0; C.solved=false;
   C.grid=schDeck(C.total,C.seed);
@@ -1777,6 +1797,7 @@ function schStart(n,mode,seed,pk){
   $('#schLabel').textContent=(mode==='pkhost')?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+(C.pk?C.pk.name:'对手')+' '+fmtTime(C.pk?C.pk.time:0)):'练习模式');
   $('#schRoom').textContent='题号 '+C.seed.toString(36).toUpperCase();
   show('schplay'); startSchTimer();
+  if(mode==='practice') saveSch();
 }
 function buildSchBoard(){
   var b=$('#schBoard'); b.innerHTML=''; b.style.setProperty('--sn',C.n); C.cellEls=[];
@@ -1787,7 +1808,7 @@ function buildSchBoard(){
   });
 }
 function updateSchHUD(){ $('#schNext').textContent=String(Math.min(C.next,C.total)); $('#schErr').textContent=String(C.errors); }
-function startSchTimer(){ stopSchTimer(); C.startAt=Date.now(); C.elapsed=0; $('#schTimer').textContent='00:00'; C.timer=setInterval(function(){ C.elapsed=Math.floor((Date.now()-C.startAt)/1000); $('#schTimer').textContent=fmtTime(C.elapsed); },250); }
+function startSchTimer(base){ base=base||0; stopSchTimer(); C.startAt=Date.now()-base*1000; C.elapsed=base; $('#schTimer').textContent=fmtTime(base); C.timer=setInterval(function(){ C.elapsed=Math.floor((Date.now()-C.startAt)/1000); $('#schTimer').textContent=fmtTime(C.elapsed); },250); }
 function stopSchTimer(){ if(C.timer){ clearInterval(C.timer); C.timer=null; } }
 function clickSch(i){
   if(C.solved) return;
@@ -1796,15 +1817,16 @@ function clickSch(i){
   var el=C.cellEls[i];
   if(v===C.next){
     el.classList.add('done'); C.next++; updateSchHUD();
-    if(C.next>C.total) finishSch();
+    if(C.next>C.total) finishSch(); else saveSch();
   } else {
     C.errors++; updateSchHUD();
     el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong');
     setTimeout(function(){ el.classList.remove('wrong'); },320);
+    saveSch();
   }
 }
 function finishSch(){
-  if(C.solved) return; C.solved=true; stopSchTimer(); C.elapsed=Math.floor((Date.now()-C.startAt)/1000); C.finalTime=C.elapsed+C.errors;
+  if(C.solved) return; C.solved=true; clearProgress('schulte'); stopSchTimer(); C.elapsed=Math.floor((Date.now()-C.startAt)/1000); C.finalTime=C.elapsed+C.errors;
   var secs=C.elapsed, errs=C.errors, adj=C.finalTime;
   if(window.IRON&&IRON.active){ ironEventDone(adj); return; }
   if(C.mode==='practice'){
@@ -1875,6 +1897,7 @@ function flGenerate(seed){
   return seqs;
 }
 function flStart(mode,seed,pk){
+  if(mode==='practice') clearProgress('flash');
   F.mode=mode; F.seed=seed>>>0; F.pk=pk||null; F.seqs=flGenerate(F.seed); F.q=0; F.correct=0; F.input=''; F.solved=false; F.phase='idle';
   $('#flCorrect').textContent='0'; $('#flRoom').textContent='题号 '+F.seed.toString(36).toUpperCase();
   buildFlPad(); show('flplay'); startFlTimer(); flShowQuestion();
@@ -1886,7 +1909,7 @@ function buildFlPad(){
   var zero=document.createElement('button'); zero.className='fl-key'; zero.textContent='0'; zero.addEventListener('click', function(){ flPress('0'); }); pad.appendChild(zero);
   var del=document.createElement('button'); del.className='fl-key del'; del.textContent='删除'; del.addEventListener('click', flDel); pad.appendChild(del);
 }
-function startFlTimer(){ stopFlTimer(); F.startAt=Date.now(); F.elapsed=0; $('#flTimer').textContent='00:00'; F.timer=setInterval(function(){ F.elapsed=Math.floor((Date.now()-F.startAt)/1000); $('#flTimer').textContent=fmtTime(F.elapsed); },250); }
+function startFlTimer(base){ base=base||0; stopFlTimer(); F.startAt=Date.now()-base*1000; F.elapsed=base; $('#flTimer').textContent=fmtTime(base); F.timer=setInterval(function(){ F.elapsed=Math.floor((Date.now()-F.startAt)/1000); $('#flTimer').textContent=fmtTime(F.elapsed); },250); }
 function stopFlTimer(){ if(F.timer){ clearInterval(F.timer); F.timer=null; } }
 function flShowQuestion(){
   if(F.q>=FL_LEVELS.length){ flFinish(); return; }
@@ -1897,6 +1920,7 @@ function flShowQuestion(){
   renderFlInput(lv.len);
   clearTimeout(F.hideT);
   F.hideT=setTimeout(flBeginInput, lv.ms);
+  saveFl();
 }
 function renderFlInput(len){
   var box=$('#flInput'); box.innerHTML='';
@@ -1920,7 +1944,7 @@ function flCheck(){
   clearTimeout(F.stepT); F.stepT=setTimeout(function(){ F.q++; F.input=''; flShowQuestion(); }, ok?650:1150);
 }
 function flFinish(){
-  if(F.solved) return; F.solved=true; stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT);
+  if(F.solved) return; F.solved=true; clearProgress('flash'); stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT);
   F.elapsed=Math.floor((Date.now()-F.startAt)/1000); var c=F.correct, secs=F.elapsed;
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
   if(F.mode==='practice'){
@@ -1980,6 +2004,7 @@ function mgTextColor(v){ return '#fff'; }
 var D={n:4,board:[],score:0,diff:'easy',target:128,mode:'practice',seed:0,rng:null,pk:null,startAt:0,timer:null,elapsed:0,solved:false,over:false,pop:{},tx:0,ty:0};
 function mgSpawn(){ var empt=[]; for(var i=0;i<16;i++) if(D.board[i]===0) empt.push(i); if(!empt.length) return; var idx=empt[(D.rng()*empt.length)|0]; D.board[idx]=(D.rng()<(MG_DIFFS[D.diff].p4))?4:2; D.pop[idx]=1; }
 function mgStart(diff,mode,seed,pk){
+  if(mode==='practice') clearProgress('merge');
   var cfg=MG_DIFFS[diff]||MG_DIFFS.easy;
   D.n=4; D.diff=(MG_DIFFS[diff]?diff:'easy'); D.target=cfg.target; D.mode=mode; D.seed=seed>>>0; D.pk=pk||null;
   D.board=new Array(16).fill(0); D.score=0; D.solved=false; D.over=false; D.pop={}; D.rng=mulberry32(D.seed);
@@ -1988,6 +2013,7 @@ function mgStart(diff,mode,seed,pk){
   $('#mgLabel').textContent=cfg.label+(mode==='pkhost'?' · 发起':(mode==='pkguest'?(' · 挑战 '+(D.pk?D.pk.name:'对手')):''));
   $('#mgRoom').textContent='题号 '+D.seed.toString(36).toUpperCase();
   show('mgplay'); startMgTimer();
+  if(mode==='practice') saveMg();
 }
 function renderMg(){
   var b=$('#mgBoard'); b.innerHTML='';
@@ -1999,7 +2025,7 @@ function renderMg(){
   }
 }
 function updateMgHUD(){ $('#mgScore').textContent=String(D.score); $('#mgTarget').textContent=String(D.target); }
-function startMgTimer(){ stopMgTimer(); D.startAt=Date.now(); D.elapsed=0; $('#mgTimer').textContent='00:00'; D.timer=setInterval(function(){ D.elapsed=Math.floor((Date.now()-D.startAt)/1000); $('#mgTimer').textContent=fmtTime(D.elapsed); },250); }
+function startMgTimer(base){ base=base||0; stopMgTimer(); D.startAt=Date.now()-base*1000; D.elapsed=base; $('#mgTimer').textContent=fmtTime(base); D.timer=setInterval(function(){ D.elapsed=Math.floor((Date.now()-D.startAt)/1000); $('#mgTimer').textContent=fmtTime(D.elapsed); },250); }
 function stopMgTimer(){ if(D.timer){ clearInterval(D.timer); D.timer=null; } }
 function mgMove(dir){
   if(D.solved||D.over) return;
@@ -2018,6 +2044,7 @@ function mgMove(dir){
   for(var idx=0;idx<16;idx++){ if(D.board[idx]!==b[idx] && D.board[idx]!==0) D.pop[idx]=1; }
   mgSpawn();
   renderMg(); updateMgHUD(); checkMg();
+  if(!D.solved&&!D.over) saveMg();
 }
 function mgCanMove(){
   for(var i=0;i<16;i++) if(D.board[i]===0) return true;
@@ -2030,7 +2057,7 @@ function checkMg(){
   if(!mgCanMove()){ D.over=true; finishMg(false); }
 }
 function finishMg(win){
-  stopMgTimer(); D.elapsed=Math.floor((Date.now()-D.startAt)/1000);
+  clearProgress('merge'); stopMgTimer(); D.elapsed=Math.floor((Date.now()-D.startAt)/1000);
   var secs=D.elapsed, sc=D.score, tg=D.target, dl=MG_DIFFS[D.diff].label;
   if(window.IRON&&IRON.active){ if(win) ironEventDone(secs); else ironEventFail(); return; }
   if(D.mode==='practice'){
@@ -2178,6 +2205,7 @@ function sdFit(){ var vw=window.innerWidth,vh=window.innerHeight; var w=Math.min
 window.addEventListener('resize', sdFit);
 function sdSameBox(r1,c1,r2,c2){ return Math.floor(r1/SD.br)===Math.floor(r2/SD.br) && Math.floor(c1/SD.bc)===Math.floor(c2/SD.bc); }
 function sdStart(n,diff,mode,seed,pk){
+  if(mode==='practice') clearProgress('sudoku');
   seed=seed>>>0; var cfg=SD_SIZES[n]; var g=sdGen(n,diff,seed);
   SD.n=n; SD.br=cfg.br; SD.bc=cfg.bc; SD.diff=diff; SD.clues=g.clues; SD.sol=g.sol;
   SD.grid=g.puz.map(function(r){ return r.slice(); });
@@ -2189,6 +2217,7 @@ function sdStart(n,diff,mode,seed,pk){
   $('#sdLabel').textContent=(mode==='pkhost')?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+(SD.pk?SD.pk.name:'对手')+' '+fmtTime(SD.pk?SD.pk.time:0)):('练习 · '+cfg.name+' · '+SD_DIFF_CN[diff]));
   $('#sdRoom').textContent='题号 '+seed.toString(36).toUpperCase();
   show('sdplay'); startSdTimer();
+  if(mode==='practice') saveSd();
 }
 function buildSdPad(n){
   var p=$('#sdPad'); p.innerHTML=''; p.style.gridTemplateColumns='repeat('+n+',1fr)';
@@ -2268,7 +2297,7 @@ function sdUpdatePad(){
 }
 function sdRemaining(){ var k=0; for(var r=0;r<SD.n;r++)for(var c=0;c<SD.n;c++) if(SD.grid[r][c]===0) k++; return k; }
 function sdUpdateHUD(){ var el=$('#sdLeft'); if(el) el.textContent=String(sdRemaining()); var e2=$('#sdErr'); if(e2) e2.textContent=String(SD.errors); }
-function startSdTimer(){ stopSdTimer(); SD.startAt=Date.now(); SD.elapsed=0; $('#sdTimer').textContent='00:00'; SD.timer=setInterval(function(){ SD.elapsed=Math.floor((Date.now()-SD.startAt)/1000); $('#sdTimer').textContent=fmtTime(SD.elapsed); },250); }
+function startSdTimer(base){ base=base||0; stopSdTimer(); SD.startAt=Date.now()-base*1000; SD.elapsed=base; $('#sdTimer').textContent=fmtTime(base); SD.timer=setInterval(function(){ SD.elapsed=Math.floor((Date.now()-SD.startAt)/1000); $('#sdTimer').textContent=fmtTime(SD.elapsed); },250); }
 function stopSdTimer(){ if(SD.timer){ clearInterval(SD.timer); SD.timer=null; } }
 function selectSdCell(r,c){ if(SD.solved) return; SD.selIndex=r*SD.n+c; sdBeep(520,.04); sdRender(); }
 function sdPushHistory(){ SD.history.push({grid:SD.grid.map(function(r){return r.slice();}), notes:SD.notes.map(function(row){ return row.map(function(s){ return new Set(s); }); })}); if(SD.history.length>300) SD.history.shift(); }
@@ -2297,7 +2326,7 @@ function sdInput(v){
   sdRender(); sdUpdateHUD();
   var el=$('#sdBoard').children[r*SD.n+c];
   if(el){ el.classList.add('pop'); setTimeout(function(){ el.classList.remove('pop'); },300); }
-  sdCheckWin();
+  sdCheckWin(); if(!SD.solved) saveSd();
 }
 function sdErase(){
   if(SD.solved) return;
@@ -2305,13 +2334,13 @@ function sdErase(){
   var r=(SD.selIndex/SD.n)|0,c=SD.selIndex%SD.n;
   if(SD.fixed[r][c]){ toast('这是题目数字，不能擦除'); return; }
   if(SD.grid[r][c]===0 && SD.notes[r][c].size===0){ toast('这一格已经是空的'); return; }
-  sdPushHistory(); SD.grid[r][c]=0; SD.notes[r][c].clear(); sdBeep(300,.08); sdRender(); sdUpdateHUD();
+  sdPushHistory(); SD.grid[r][c]=0; SD.notes[r][c].clear(); sdBeep(300,.08); sdRender(); sdUpdateHUD(); saveSd();
 }
 function sdDoUndo(){
   if(SD.solved||!SD.history.length) return;
-  var h=SD.history.pop(); SD.grid=h.grid; SD.notes=h.notes; sdBeep(300,.07); sdRender(); sdUpdateHUD();
+  var h=SD.history.pop(); SD.grid=h.grid; SD.notes=h.notes; sdBeep(300,.07); sdRender(); sdUpdateHUD(); saveSd();
 }
-function sdToggleNotes(){ if(SD.solved) return; SD.notesMode=!SD.notesMode; $('#sdNotes').classList.toggle('on',SD.notesMode); sdBeep(560,.05); sdRender(); }
+function sdToggleNotes(){ if(SD.solved) return; SD.notesMode=!SD.notesMode; $('#sdNotes').classList.toggle('on',SD.notesMode); sdBeep(560,.05); sdRender(); saveSd(); }
 function sdHint(){
   if(SD.solved||SD.hintsLeft<=0) return;
   var r=-1,c=-1;
@@ -2321,11 +2350,11 @@ function sdHint(){
   $('#sdHintLbl').textContent='提示 '+SD.hintsLeft; if(SD.hintsLeft<=0) $('#sdHint').style.opacity='.5';
   sdBeep(760,.09); sdRender(); sdUpdateHUD();
   var el=$('#sdBoard').children[r*SD.n+c]; if(el){ el.classList.add('pop'); setTimeout(function(){ el.classList.remove('pop'); },300); }
-  sdCheckWin();
+  sdCheckWin(); if(!SD.solved) saveSd();
 }
 function sdCheckWin(){ for(var r=0;r<SD.n;r++)for(var c=0;c<SD.n;c++){ if(SD.grid[r][c]!==SD.sol[r][c]) return; } finishSd(); }
 function finishSd(){
-  if(SD.solved) return; SD.solved=true; stopSdTimer(); SD.elapsed=Math.floor((Date.now()-SD.startAt)/1000);
+  if(SD.solved) return; SD.solved=true; clearProgress('sudoku'); stopSdTimer(); SD.elapsed=Math.floor((Date.now()-SD.startAt)/1000);
   var secs=SD.elapsed,errs=SD.errors,lvl=SD_SIZES[SD.n].name+' '+SD_DIFF_CN[SD.diff];
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
   if(SD.mode==='practice'){
@@ -2553,8 +2582,142 @@ renderFlTut(0);
 renderMgTut(0);
 renderSdTut(0);
 
+/* ===== 单机中途存档 / 继续上一局 ===== */
+var RESUME_DEFS=[
+  {key:'slide', name:'滑块归位', detail:'detail'},
+  {key:'memory', name:'记忆配对', detail:'memdetail'},
+  {key:'link', name:'图形连连看', detail:'linkdetail'},
+  {key:'schulte', name:'舒尔特方格', detail:'schdetail'},
+  {key:'flash', name:'快闪记忆', detail:'fldetail'},
+  {key:'merge', name:'数字合成', detail:'mgdetail'},
+  {key:'sudoku', name:'数独', detail:'sddetail'}
+];
+function saveProgress(key,data){ try{ localStorage.setItem('bt_save_'+key, JSON.stringify({v:1,at:Date.now(),data:data})); }catch(e){} }
+function loadProgress(key){ try{ var o=JSON.parse(localStorage.getItem('bt_save_'+key)||'null'); if(o&&o.v===1&&o.data) return o; }catch(e){} return null; }
+function clearProgress(key){ try{ localStorage.removeItem('bt_save_'+key); }catch(e){} try{ refreshResumeUI(); }catch(e){} }
+function practiceSaveOK(mode){ return mode==='practice' && !(window.IRON&&IRON.active); }
+function saveSlide(){ if(!practiceSaveOK(S.mode)||S.solved||!S.startAt) return; saveProgress('slide',{n:S.n,board:S.board.slice(),blank:S.blank,moves:S.moves,seed:S.seed,elapsed:S.elapsed||0}); }
+function saveMem(){ if(!practiceSaveOK(M.mode)||M.solved||!M.startAt) return; saveProgress('memory',{cols:M.cols,total:M.total,pairs:M.pairs,cards:M.cards.map(function(c){return {sym:c.sym,matched:!!c.matched};}),moves:M.moves,matched:M.matched,seed:M.seed,elapsed:M.elapsed||0}); }
+function saveLink(){ if(!practiceSaveOK(L.mode)||L.solved||!L.startAt) return; saveProgress('link',{cols:L.cols,rows:L.rows,total:L.total,remaining:L.remaining,grid:L.grid.map(function(r){return r.slice();}),moves:L.moves,seed:L.seed,shuffleCount:L.shuffleCount||0,elapsed:L.elapsed||0}); }
+function saveSch(){ if(!practiceSaveOK(C.mode)||C.solved||!C.startAt) return; saveProgress('schulte',{n:C.n,total:C.total,grid:C.grid.slice(),next:C.next,errors:C.errors,seed:C.seed,elapsed:C.elapsed||0}); }
+function saveFl(){ if(!practiceSaveOK(F.mode)||F.solved||!F.startAt) return; saveProgress('flash',{seqs:F.seqs.slice(),q:F.q,correct:F.correct,seed:F.seed,elapsed:F.elapsed||0}); }
+function saveMg(){ if(!practiceSaveOK(D.mode)||D.solved||D.over||!D.startAt) return; saveProgress('merge',{board:D.board.slice(),score:D.score,diff:D.diff,target:D.target,seed:D.seed,rngState:(D.rng&&D.rng.getState)?D.rng.getState():0,elapsed:D.elapsed||0}); }
+function saveSd(){ if(!practiceSaveOK(SD.mode)||SD.solved||!SD.startAt) return; saveProgress('sudoku',{n:SD.n,diff:SD.diff,clues:SD.clues,seed:SD.seed,sol:SD.sol.map(function(r){return r.slice();}),grid:SD.grid.map(function(r){return r.slice();}),fixed:SD.fixed.map(function(r){return r.slice();}),notes:SD.notes.map(function(row){return row.map(function(st){return Array.from(st);});}),history:SD.history.slice(-40).map(function(h){return {grid:h.grid.map(function(r){return r.slice();}),notes:h.notes.map(function(row){return row.map(function(st){return Array.from(st);});})};}),selIndex:SD.selIndex,errors:SD.errors,hintsLeft:SD.hintsLeft,notesMode:!!SD.notesMode,elapsed:SD.elapsed||0}); }
+function saveActiveGame(){
+  var a=document.querySelector('.screen.active'); if(!a) return;
+  try{
+    if(a.id==='play') saveSlide();
+    else if(a.id==='memplay') saveMem();
+    else if(a.id==='linkplay') saveLink();
+    else if(a.id==='schplay') saveSch();
+    else if(a.id==='flplay') saveFl();
+    else if(a.id==='mgplay') saveMg();
+    else if(a.id==='sdplay') saveSd();
+  }catch(e){}
+}
+function resumeSlide(d){
+  S.n=d.n; S.mode='practice'; S.pk=null; S.seed=d.seed>>>0; S.board=d.board.slice(); S.blank=d.blank; S.moves=d.moves; S.solved=false;
+  var board=$('#board'); board.setAttribute('data-n',String(S.n)); board.style.setProperty('--n',S.n);
+  renderBoard(); updateHUD(); show('play');
+  $('#playModeLabel').textContent='练习模式 · 已保存'; $('#roomNo').textContent='题号 '+S.seed.toString(36).toUpperCase();
+  startTimer(d.elapsed||0); saveSlide();
+}
+function resumeMem(d){
+  M.cols=d.cols; M.total=d.total; M.pairs=d.pairs; M.mode='practice'; M.pk=null; M.seed=d.seed>>>0;
+  M.cards=d.cards.map(function(c){return {sym:c.sym,flipped:false,matched:!!c.matched};});
+  M.first=-1; M.second=-1; M.lock=false; M.matched=d.matched; M.moves=d.moves; M.solved=false;
+  $('#memBoard').style.setProperty('--mc',M.cols); buildMemBoard();
+  for(var i=0;i<M.cards.length;i++) if(M.cards[i].matched) syncMemCard(i);
+  updateMemHUD(); show('memplay');
+  $('#memLabel').textContent='练习模式 · 已保存'; $('#memRoom').textContent='题号 '+M.seed.toString(36).toUpperCase();
+  startMemTimer(d.elapsed||0); saveMem();
+}
+function resumeLink(d){
+  L.cols=d.cols; L.rows=d.rows; L.total=d.total; L.remaining=d.remaining; L.grid=d.grid.map(function(r){return r.slice();});
+  L.moves=d.moves; L.seed=d.seed>>>0; L.shuffleCount=d.shuffleCount||0; L.mode='practice'; L.pk=null; L.sel=null; L.solved=false; L.lock=false;
+  buildLinkBoard(); updateLinkHUD(); show('linkplay');
+  $('#linkLabel').textContent='练习模式 · 已保存'; $('#linkRoom').textContent='题号 '+L.seed.toString(36).toUpperCase();
+  startLinkTimer(d.elapsed||0); saveLink();
+}
+function resumeSch(d){
+  C.n=d.n; C.total=d.total; C.grid=d.grid.slice(); C.next=d.next; C.errors=d.errors; C.seed=d.seed>>>0; C.mode='practice'; C.pk=null; C.solved=false;
+  buildSchBoard(); for(var i=0;i<C.cellEls.length;i++){ if(C.grid[i]<C.next) C.cellEls[i].classList.add('done'); }
+  updateSchHUD(); show('schplay');
+  $('#schLabel').textContent='练习模式 · 已保存'; $('#schRoom').textContent='题号 '+C.seed.toString(36).toUpperCase();
+  startSchTimer(d.elapsed||0); saveSch();
+}
+function resumeFl(d){
+  F.mode='practice'; F.seed=d.seed>>>0; F.pk=null; F.seqs=d.seqs.slice(); F.q=d.q; F.correct=d.correct; F.input=''; F.solved=false; F.phase='idle';
+  $('#flCorrect').textContent=String(F.correct); $('#flRoom').textContent='题号 '+F.seed.toString(36).toUpperCase();
+  buildFlPad(); show('flplay'); startFlTimer(d.elapsed||0); flShowQuestion();
+}
+function resumeMg(d){
+  D.n=4; D.board=d.board.slice(); D.score=d.score; D.diff=d.diff; D.target=d.target; D.seed=d.seed>>>0; D.mode='practice'; D.pk=null; D.solved=false; D.over=false; D.pop={};
+  D.rng=mulberry32(D.seed); if(D.rng.setState&&d.rngState) D.rng.setState(d.rngState);
+  renderMg(); updateMgHUD(); show('mgplay');
+  $('#mgLabel').textContent='练习模式 · 已保存'; $('#mgRoom').textContent='题号 '+D.seed.toString(36).toUpperCase();
+  startMgTimer(d.elapsed||0); saveMg();
+}
+function resumeSd(d){
+  var cfg=SD_SIZES[d.n]; SD.n=d.n; SD.br=cfg.br; SD.bc=cfg.bc; SD.diff=d.diff; SD.clues=d.clues||0;
+  SD.sol=d.sol.map(function(r){return r.slice();}); SD.grid=d.grid.map(function(r){return r.slice();}); SD.fixed=d.fixed.map(function(r){return r.slice();});
+  SD.notes=d.notes.map(function(row){return row.map(function(a){return new Set(a);});});
+  SD.history=(d.history||[]).map(function(h){return {grid:h.grid.map(function(r){return r.slice();}),notes:h.notes.map(function(row){return row.map(function(a){return new Set(a);});})};});
+  SD.selIndex=d.selIndex; SD.errors=d.errors; SD.hintsLeft=d.hintsLeft; SD.notesMode=!!d.notesMode; SD.seed=d.seed>>>0; SD.mode='practice'; SD.pk=null; SD.solved=false;
+  $('#sdNotes').classList.toggle('on',SD.notesMode); $('#sdHint').style.opacity=SD.hintsLeft>0?'1':'.5'; $('#sdHintLbl').textContent='提示 '+SD.hintsLeft;
+  sdFit(); buildSdPad(SD.n); sdRender(); sdUpdateHUD(); show('sdplay');
+  $('#sdLabel').textContent='练习 · '+SD_SIZES[SD.n].name+' · '+SD_DIFF_CN[SD.diff]+' · 已保存'; $('#sdRoom').textContent='题号 '+SD.seed.toString(36).toUpperCase();
+  startSdTimer(d.elapsed||0); saveSd();
+}
+function resumeGame(key){
+  var r=loadProgress(key); if(!r){ toast('没有可继续的存档'); return; }
+  if(key==='slide') resumeSlide(r.data);
+  else if(key==='memory') resumeMem(r.data);
+  else if(key==='link') resumeLink(r.data);
+  else if(key==='schulte') resumeSch(r.data);
+  else if(key==='flash') resumeFl(r.data);
+  else if(key==='merge') resumeMg(r.data);
+  else if(key==='sudoku') resumeSd(r.data);
+}
+function injectResumeButtons(){
+  RESUME_DEFS.forEach(function(d){
+    var card=document.querySelector('#'+d.detail+' .detail-card')||document.querySelector('#'+d.detail+' .wrap');
+    if(!card) return;
+    var b=card.querySelector('.resume-btn[data-resume="'+d.key+'"]');
+    if(!b){
+      b=document.createElement('button'); b.className='menu-btn resume-btn'; b.setAttribute('data-resume',d.key); b.textContent='继续上一局';
+      var first=card.querySelector('.menu-btn'); card.insertBefore(b, first||null);
+    }
+  });
+}
+function refreshResumeUI(){
+  var saves=[];
+  RESUME_DEFS.forEach(function(d){ var r=loadProgress(d.key); if(r) saves.push({d:d,r:r}); });
+  saves.sort(function(a,b){ return b.r.at-a.r.at; });
+  var box=document.getElementById('resumeBox'), list=document.getElementById('resumeList');
+  if(box&&list){
+    if(saves.length){
+      box.style.display='';
+      list.innerHTML=saves.map(function(x){ var t=(x.r.data&&x.r.data.elapsed)||0; return '<button class="resume-chip" data-resume="'+x.d.key+'"><b>'+x.d.name+'</b><span class="rt">'+fmtTime(t)+'</span></button>'; }).join('');
+    } else { box.style.display='none'; list.innerHTML=''; }
+  }
+  RESUME_DEFS.forEach(function(d){
+    var b=document.querySelector('.resume-btn[data-resume="'+d.key+'"]'); if(!b) return;
+    var r=loadProgress(d.key);
+    if(r){ b.style.display=''; b.textContent='继续上一局 · '+fmtTime((r.data&&r.data.elapsed)||0); } else { b.style.display='none'; }
+  });
+}
+document.addEventListener('click', function(e){
+  var el=e.target.closest('[data-resume]'); if(!el) return;
+  e.preventDefault(); resumeGame(el.getAttribute('data-resume'));
+});
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') saveActiveGame(); });
+window.addEventListener('pagehide', saveActiveGame);
+injectResumeButtons(); refreshResumeUI();
+
 /* 调试/自测接口 */
 window.__BT = { get S(){ return S; }, get M(){ return M; }, get L(){ return L; }, get C(){ return C; }, genBoard:genBoard, isSolved:isSolved, pkEncode:pkEncode, pkDecode:pkDecode, memEncode:memEncode, memDecode:memDecode, memDeck:memDeck, linkEncode:linkEncode, linkDecode:linkDecode, linkDeck:linkDeck, linkConnect:linkConnect, startPlay:startPlay, slideByDir:slideByDir, memStart:memStart, linkStart:linkStart, schStart:schStart, schDecode:schDecode, schEncode:schEncode, schDeck:schDeck, get F(){ return F; }, flStart:flStart, FL_LEVELS:FL_LEVELS, flDecode:flDecode, flEncode:flEncode, flGenerate:flGenerate, flBeginInput:flBeginInput, flPress:flPress, get D(){ return D; }, mgStart:mgStart, mgDecode:mgDecode, mgEncode:mgEncode, mgMove:mgMove, mgCheck:checkMg, sdStart:sdStart, sdGen:sdGen, sdEncode:sdEncode, sdDecode:sdDecode, sdInput:sdInput, selectSdCell:selectSdCell, sdErase:sdErase, sdDoUndo:sdDoUndo, sdHint:sdHint, sdToggleNotes:sdToggleNotes, sdCheckWin:sdCheckWin, get SD(){ return SD; }, show:show };
+window.__BT.resumeGame=resumeGame; window.__BT.loadProgress=loadProgress; window.__BT.saveActiveGame=saveActiveGame;
 </script>
 <script>
 /* ===== 在线（Supabase Presence + 铁人在线PK） ===== */
