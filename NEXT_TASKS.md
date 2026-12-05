@@ -22,12 +22,12 @@
   - 空格已在对应边界时忽略，不计步数。
 - `#board` 新增 `touchstart / touchmove / touchend / touchcancel` `index.html:1281`，阈值 24px；`touchmove` 时 `preventDefault`，配合 `#board{touch-action:none}`（`index.html:78`）防止滚页。
 - 点击仍保留（`index.html:1233`），桌面端可继续用。
-- 数字合成的 ↑←↓→ 按钮已从 `#mgplay` 删除（原 `index.html:963-966`），统一使用滑动；`mgMove` 与键盘方向键逻辑不变。
+- 数字合成的 ↑←↓→ 按钮已恢复（`index.html:967-972`），与滑动、键盘方向键并存；桌面端可用鼠标点按钮，手机端可滑动。`mgMove` 逻辑不变。
 
 ### 已验证
 - 右/左/上/下滑动各 1 次，目标块进入空格、空格位置正确、步数 +1。
 - 空格在边界时反向滑动不改变棋盘、不增加步数。
-- 数字合成页 `.mg-key` 数量为 0。
+- 数字合成页 `.mg-key` 数量为 4；点击上/下/左/右按钮均能正确移动。
 - 对局页 `overflowY=hidden`，`#board` / `#flPad` 的 `touch-action=none`。
 
 ### 待真机确认

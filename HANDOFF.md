@@ -119,7 +119,7 @@ APK 内的 `assets/index.html` 与网页版当前是同一份（170110 字节，
   3. 快闪键盘改为 1-9 / 空位 / 0 / 删除，0 在底部中间；
   4. 快闪最难档 700ms → 800ms；
   5. 首页新增「今日 / 累计」人数（外部计数服务，断网显示缓存/—）。
-- 数字合成原有的 ↑←↓→ 4 个按钮已移除，统一为滑动。
+- 数字合成已恢复 ↑←↓→ 4 个按钮，并与滑动、键盘方向键并存：桌面可用鼠标点按钮，手机可滑动。
 - 旧会话因 `ProviderError: ... x-auth-token not found` 中断，已归档到 `~/.codearts/kernel/sessions_archive/`。
 - 本地验证：18 项浏览器断言全部 PASS（滑动四向、无效方向、键盘布局、0 键、800ms、按钮移除、滚动/`touch-action`、统计元素）。
 
@@ -152,7 +152,7 @@ APK 内的 `assets/index.html` 与网页版当前是同一份（170110 字节，
 
 | 项 | 实现 |
 |---|---|
-| T1 | `tryMove()` 加 FLIP 位移动画；新增 `slideByDir()` + `#board` 的 touchstart/touchmove/touchend；数字合成 ↑←↓→ 按钮已删除，保留滑动与键盘 |
+| T1 | `tryMove()` 加 FLIP 位移动画；新增 `slideByDir()` + `#board` 的 touchstart/touchmove/touchend；数字合成保留 ↑←↓→ 按钮 + 滑动 + 键盘，桌面鼠标可操作 |
 | T2 | `html,body` 禁止 overscroll；对局页 `overflow:hidden`；`.play-wrap` 用 flex 填满剩余高度；闪存键盘/舞台紧凑化；棋盘与键盘 `touch-action:none` |
 | T3 | `buildFlPad()` 改为 1-9 + 空占位 + 0 + 删除；0 在底部中间，删除在底部右 |
 | T4 | `FL_LEVELS` 最后一档 `ms` 改为 800 |
