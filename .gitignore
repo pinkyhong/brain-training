@@ -13,3 +13,6 @@ tests/_*.js
 
 # macOS
 .DS_Store
+
+# wrangler OAuth 本地会话缓存
+.wrangler/
