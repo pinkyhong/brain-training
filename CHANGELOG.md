@@ -3,6 +3,18 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 1.2.3 — 2026-12-06
+
+壳版本 `versionCode 15` / `versionName 1.2.3`，网页版本 `1.2.3`。这版把 1.2.2 之后的几项修复一起收进正式包，并把 GitHub Release 的说明与附件对齐到当前代码。
+
+- **状态栏毛玻璃**：顶部与状态栏重叠的地方加了一条 `backdrop-filter: blur(18px)` 的半透明带，图标和卡片不再糊在一起（浏览器里高度为 0，不影响网页版）。
+- **修连连看图形缺失**：12 个水果 SVG 原有固定 `filter id="mfc1..mfc12"`，同页反复插入后卓易通 WebView 会引用到隐藏容器里的定义，导致部分图形消失。已去掉 SVG 内 `<filter>`，投影改用 CSS `drop-shadow`。
+- **首页底部版本栏 + 在线更新提示**：显示网页版本与 App 版本（壳注入）；发现新版时显示「有新版本」和下载按钮。
+- **APK 在线更新走 Cloudflare Pages 中转**（`https://brain-training-cn.pages.dev/brain-training.apk`），不再走 GitHub 直链，国内下载更快；`version.json` 由打包脚本自动生成。
+- 继承 1.2.2 的安全区避让与透明导航条修复；四语文案同步。
+
+> 装过 APK 后网页改动会自动热更新；这一版主要解决 GitHub Release 上的说明和 APK 还停留在旧包的问题。
+
 ## 版本栏与在线更新 — 2026-12-06
 
 ### 首页底部版本栏
