@@ -3,6 +3,30 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 1.2.2 — 2026-12-06
+
+壳版本 `versionCode 14` / `versionName 1.2.2`，安装包 340 KB。
+
+### 修「顶部被状态栏压住、底部贴着手势条」
+
+现象：APK 里返回按钮压在状态栏上、盘面上沿被顶掉一截，底部的「步数 / 提示」贴着手势条，点不准也看不清。
+
+根因是个很常见的误解：`env(safe-area-inset-*)` 只在 iOS Safari 里等于状态栏/导航栏高度，**Android WebView 里恒为 0**（它只认刘海 display cutout）。而壳又开了沉浸式（`LAYOUT_FULLSCREEN | LAYOUT_HIDE_NAVIGATION`），页面于是铺到了系统栏下面。
+
+壳其实一直在把量到的真实高度注入成 `html` 上的 `--sys-top` / `--sys-bottom`（`onPageFinished` 后推一次），但**网页里从来没用过这两个变量**，等于白量。
+
+- `:root` 新增 `--sat / --sab / --sal / --sar`：优先取 `--sys-*`，浏览器里退回 `env()`
+- `.screen` 四边 padding、`.ol-live` 的 top、横屏矮屏媒体查询全部改用这四个变量
+- 实测：浏览器里 paddingTop 仍是 14px（不受影响）；壳注入 28/24 后为 42/46px
+
+### 修「底部导航条那条白边」
+
+- `windowBackground` 与 WebView 背景色从 `#EEE9FA`（淡紫）改成 `#F3EBD9`（与网页 body 同色）。网页没铺满时露出的是同色底，不再是突兀的浅色条。
+- Android 10+ 默认会给透明导航栏垫一层对比度蒙层（`setNavigationBarContrastEnforced`），浅色页面下就是一条白边 —— 现已关掉，导航栏真正透出网页背景。
+- 补 `windowLightNavigationBar`，浅色页面下导航图标为深色。
+
+⚠️ 这版改的是**原生壳**，需要装一次新 APK（覆盖安装即可，签名未变）。之后继续热更新。
+
 ## 1.2.1 — 2026-12-06
 
 壳版本 `versionCode 13` / `versionName 1.2.1`，安装包 336 KB。
