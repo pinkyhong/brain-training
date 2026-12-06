@@ -5,14 +5,32 @@
 - 打开方式：浏览器直接打开 `index.html`
 - 在线功能依赖 `supabase.js` 与网络
 - 11 个游戏均支持单机练习中途自动保存（对局页另有 💾 手动保存），首页「继续上一局」可恢复
-- 2026-12-05 新增的 4 个游戏为纯网页热更新；APK 1.1.6 起主通道改为 GitHub Pages，后续网页更新自动生效
+- 2026-12-05 新增的 4 个游戏为纯网页热更新；APK 1.1.8 起主通道为 GitHub Pages → Gitee → jsDelivr → Cloudflare，后续网页更新自动生效
 - 新游戏全部支持 PK / 在线 PK：速算冲刺、色词干扰固定 20 题，找规律 12 题，迷宫同迷宫比步数/用时
 - 题面数字改为糖果色数字格子；迷宫兔子和苹果使用 SVG 图标
 
+## 参与开发
+
+```bash
+git clone git@github.com:pinkyhong/brain-training.git && cd brain-training
+python3 -m http.server 8099 --bind 127.0.0.1     # 打开 http://127.0.0.1:8099/index.html
+cd tests && npm install && npm run smoke          # 18 项全 ok 说明环境正常
+```
+
+- **新人先读**：`docs/协作指南.md`（15 分钟上手 + 三条最容易改错的地方）
+- **规则是自动生效的**：`.codebuddy/` 下的文件会被 WorkBuddy / CodeBuddy 自动加载为项目级记忆，
+  clone 下来 AI 就按团队约定工作，不用每次交代
+- **发版前最低要求**：`cd tests && npm run all`（smoke + iron + pk 三项全绿）
+- **发版权限在维护者手上**，成员提交分支 + PR 即可
+
 ## 交接文档
 
+- `docs/协作指南.md`：团队上手指南、分区边界、红线
+- `.codebuddy/CODEBUDDY.md`：项目记忆（架构、文件地图、命令）— AI 自动加载
+- `.codebuddy/rules/`：发版流程 / 红线 / 测试要求 — AI 自动加载
+- `tests/`：回归测试脚本（puppeteer-core + 本机 Chrome）
 - `HANDOFF.md`：架构、页面/代码映射、Supabase、部署与已知坑
 - `NEXT_TASKS.md`：待实现的 5 项需求与验收标准
-- `HOT_UPDATE.md`：APK 1.1.6 起的在线热更新说明
+- `HOT_UPDATE.md`：APK 在线热更新说明
 - `CREDITS.md`：图形素材来源（Twemoji / OpenMoji）
 - `pattern-options/`：图案风格对比页（A 软糖水果已选）

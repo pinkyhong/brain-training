@@ -1,2 +1,6 @@
 # icon candidate drafts (local only)
 *-icon-options/
+
+# tests
+node_modules/
+tests/node_modules/

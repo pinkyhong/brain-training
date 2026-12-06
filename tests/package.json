@@ -1,0 +1,16 @@
+{
+  "name": "brain-training-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "多巴胺脑力锻炼营 — 回归测试（puppeteer-core + 本机 Chrome）",
+  "scripts": {
+    "smoke": "node smoke.js",
+    "iron": "node iron_rule.js",
+    "pk": "node pk2.js",
+    "sweep": "node sweep.js",
+    "all": "node smoke.js && node iron_rule.js && node pk2.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}
