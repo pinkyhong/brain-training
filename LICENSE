@@ -19,14 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-第三方素材不适用上述许可，各自遵循原许可：
-
-- Twemoji 图形（记忆配对 / 图形连连看的水果图标）：CC-BY 4.0，需保留署名
-  https://github.com/jdecked/twemoji
-- OpenMoji 图形（仅风格参考，未进入正式页面）：CC BY-SA 4.0
-  https://openmoji.org
-
-详见 CREDITS.md。
