@@ -3,6 +3,14 @@
 -- 用法：打开 Supabase 控制台 → SQL Editor → 粘贴本文件全部内容 → Run。
 -- 执行完前端会自动优先走这里的 RPC；RPC 不可用时仍回退 abacus，不会白屏。
 --
+-- 自检（执行后在终端跑，等价于前端调用；uid 相同应返回相同 today_count）：
+--   K=sb_publishable_27yjDoIDbUw859_50XS-fg_al4CZf6u
+--   curl -s -X POST https://xbnlnbthzjzrxjsndnsx.supabase.co/rest/v1/rpc/bt_track_visit \
+--     -H "apikey: $K" -H "Authorization: Bearer $K" -H 'Content-Type: application/json' \
+--     -d '{"p_uid":"probe-1"}'
+--   期望：[{"today_count":N,"total_count":M}]；若报 PGRST202 说明函数没建成功，
+--   若读表返回 42501 permission denied 才是正确状态（匿名只能调函数，不能读表）。
+--
 -- 设计要点：
 --   * 主键 (day, uid)：同一设备同一天只记一次，天然去重，不用先查后写。
 --   * uid 是前端随机生成的匿名串（bt_uid），不含任何个人信息。
