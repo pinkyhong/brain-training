@@ -18,7 +18,7 @@ fi
 
 CUR=$(git rev-parse --abbrev-ref HEAD)
 SHA=$(git rev-parse --short master)
-echo "→ 源分支 $CUR，master=$SHA"
+echo "→ 源分支 ${CUR}，master=${SHA}"
 
 git fetch test --prune
 git checkout -q -B tmp-test-sync test/master
