@@ -59,7 +59,7 @@
 258	Careful: a full board ends it
 259	After they vanish, repeat them in your head before tapping.
 260	mixed
-261	Swipe or use the arrows to walk the maze from the top-left rabbit to the bottom-right apple; fewer steps, faster time.
+261	Swipe or use the arrows to walk the maze from the top-left rabbit to the bottom-right carrot; fewer steps, faster time
 262	Swipe tiles; equal numbers merge and double—reach the target to clear.
 263	Slide to move
 264	Slide your way to the exit

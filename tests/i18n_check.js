@@ -68,8 +68,13 @@ const LANG = process.env.LANG_CODE || 'en';
     return [...hits.entries()].sort((a, b) => b[1] - a[1]);
   });
 
+  // 上面 showWin 调用里传的是本脚本自造的占位文案，词表里自然没有，
+  // 统计时剔掉，否则每次都报 3 条假残留。
+  const SELF_MADE = new Set(['标题占位', '副标题占位', '第二行占位', '副标题占位第二行占位']);
+  const real = out.filter(([t]) => !SELF_MADE.has(t.trim()));
+
   console.log('语言', LANG, '| 页面异常', errs.length ? errs : '无');
-  console.log('残留中文', out.length, '条');
-  out.forEach(([t, n]) => console.log('  ' + String(n).padStart(3) + ' | ' + t.slice(0, 70)));
+  console.log('残留中文', real.length, '条');
+  real.forEach(([t, n]) => console.log('  ' + String(n).padStart(3) + ' | ' + t.slice(0, 70)));
   await browser.close();
 })();

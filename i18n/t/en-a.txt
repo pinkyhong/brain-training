@@ -80,7 +80,7 @@
 79	Start at 1 and tap upward; clear them all to finish.
 80	Randomly draw 3 of 7 events, or pick your own 3; lowest total time wins
 81	Start where only one fits
-82	Start at the rabbit top-left, reach the apple bottom-right.
+82	Start at the rabbit top-left, reach the carrot bottom-right.
 83	You 
 84	You correct
 85	Stronger you!
