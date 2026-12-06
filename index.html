@@ -28,6 +28,10 @@
        --sab:var(--sys-bottom,env(safe-area-inset-bottom,0px));
        --sal:env(safe-area-inset-left,0px);
        --sar:env(safe-area-inset-right,0px);}
+  /* 兜底：某些 Android 容器（如鸿蒙上的卓易通）给不出任何安全区，两个注入值都是 0，
+     页面会直接铺到状态栏和手势条下面。JS 检测到这种情况时打这两个属性，用经验常量让开。 */
+  html[data-nosafe-t]{--sat:28px;}
+  html[data-nosafe-b]{--sab:28px;}
 
   .screen{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:flex-start;
     overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;
@@ -3610,6 +3614,33 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
   window.addEventListener('load',function(){init();var a=el('hubAccept');if(a)a.addEventListener('click',toggleAccept);var io=el('ironOnline');if(io)io.addEventListener('click',openPick);});
 })();
 
+</script>
+<script>
+/* ===== 安全区兜底 =====
+ * Android WebView 的 env(safe-area-inset-*) 恒为 0（只认刘海），
+ * 正常壳（MainActivity）会把自己量到的状态栏/导航栏高度注入成
+ * html 上的 --sys-top / --sys-bottom。
+ * 但有些 Android 容器（典型是鸿蒙上的「卓易通」）给不出任何安全区，
+ * 两个值都是 0 —— 页面就会铺到状态栏和手势条下面，按钮点不到。
+ * 这里在 WebView 环境里发现注入值无效时，退回经验常量让开。
+ * 壳只要注入得出真实值，就立刻撤掉兜底（removeAttribute），不叠加。
+ */
+(function(){
+  var d = document.documentElement;
+  function val(n){ var v = parseFloat(getComputedStyle(d).getPropertyValue(n)); return isNaN(v) ? 0 : v; }
+  function fix(){
+    var ua = navigator.userAgent || '';
+    // 只在 WebView 里兜底：普通 Chrome/Safari 的 UA 不含 "; wv)"
+    var isWv = /;\s*wv\)/.test(ua) || /Android[^)]*Version\/[\d.]+/.test(ua);
+    if (!isWv) return;
+    if (val('--sys-top')    <= 0) d.setAttribute('data-nosafe-t', ''); else d.removeAttribute('data-nosafe-t');
+    if (val('--sys-bottom') <= 0) d.setAttribute('data-nosafe-b', ''); else d.removeAttribute('data-nosafe-b');
+  }
+  // 壳在 onPageFinished 之后才注入，这里多次补检；切前后台、转屏也复查
+  [200, 600, 1200, 2500].forEach(function(ms){ setTimeout(fix, ms); });
+  addEventListener('resize', fix);
+  addEventListener('orientationchange', fix);
+})();
 </script>
 <script>
 /* ===== 首页访问统计（今日 / 累计，不发任何个人信息） =====
