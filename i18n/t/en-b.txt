@@ -185,3 +185,9 @@
 384	, cannot generate a code
 385	, round lost
 386	; up to 5
+403	Web version 
+404	App version 
+405	New version available
+406	New version v
+407	Download update
+408	Browser
