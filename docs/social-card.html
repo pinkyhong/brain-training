@@ -1,0 +1,87 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>social preview</title>
+<style>
+  @page { margin: 0 }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1280px; height: 640px; overflow: hidden;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    background: #FFFDF8;
+    position: relative;
+    color: #3A2F3E;
+  }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(760px 420px at 8% 6%, #FFE7EF 0%, rgba(255,231,239,0) 62%),
+      radial-gradient(680px 400px at 96% 96%, #FFF0D6 0%, rgba(255,240,214,0) 60%),
+      linear-gradient(150deg, #FFFDF8 0%, #FFF6E7 100%);
+  }
+  .dots {
+    position: absolute; inset: 0; opacity: .5;
+    background-image: radial-gradient(#EBD9C4 1.5px, transparent 1.5px);
+    background-size: 34px 34px;
+    mask-image: linear-gradient(160deg, rgba(0,0,0,.55), rgba(0,0,0,0) 70%);
+    -webkit-mask-image: linear-gradient(160deg, rgba(0,0,0,.55), rgba(0,0,0,0) 70%);
+  }
+  .wrap {
+    position: relative; height: 100%;
+    display: flex; align-items: center;
+    padding: 0 84px; box-sizing: border-box; gap: 62px;
+  }
+  .icon {
+    width: 306px; height: 306px; flex: 0 0 306px;
+    border-radius: 70px;
+    background: #FFF6E7;
+    border: 3px solid #F0DFC6;
+    box-shadow: 0 26px 52px -14px rgba(185,130,90,.38);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .icon img {
+    width: 214px; height: 214px; display: block;
+    filter: drop-shadow(0 6px 10px rgba(185,130,90,.22));
+  }
+  h1 {
+    margin: 0 0 18px; font-size: 74px; line-height: 1.1;
+    font-weight: 800; letter-spacing: 1px;
+  }
+  .sub {
+    margin: 0 0 30px; font-size: 31px; line-height: 1.5; color: #8B7A87; font-weight: 500;
+  }
+  .sub b { color: #E4567A; font-weight: 700; }
+  .pills { display: flex; flex-wrap: wrap; gap: 12px; max-width: 760px; }
+  .pill {
+    font-size: 22px; line-height: 1; padding: 12px 20px; border-radius: 999px;
+    background: #FFFFFF; color: #6B5A66; font-weight: 600;
+    border: 2px solid #F3E3D0; box-shadow: 0 2px 0 #F6EADA;
+  }
+  .pill.hot { background: #FFE1EA; border-color: #FFC2D2; color: #C63A63; }
+  .foot {
+    position: absolute; left: 84px; bottom: 40px;
+    font-size: 22px; color: #B9825A; font-weight: 600; letter-spacing: .5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .foot .num { color: #A88E77; font-weight: 500; }
+</style>
+<div class="bg"></div>
+<div class="dots"></div>
+<div class="wrap">
+  <div class="icon"><img src="../icon-styles/social-brain.svg" alt=""></div>
+  <div>
+    <h1>多巴胺脑力锻炼营</h1>
+    <p class="sub">11 个脑力小游戏 · <b>在线 PK</b> · 铁人三项 / 五项 / 八项</p>
+    <div class="pills">
+      <span class="pill">数独</span>
+      <span class="pill">记忆配对</span>
+      <span class="pill">舒尔特方格</span>
+      <span class="pill">迷宫逃脱</span>
+      <span class="pill">速算冲刺</span>
+      <span class="pill">色词干扰</span>
+      <span class="pill hot">简 · 繁 · EN · 日</span>
+      <span class="pill hot">纯静态 PWA</span>
+    </div>
+  </div>
+</div>
+<div class="foot">github.com/pinkyhong/brain-training <span class="num">· 浏览器即开即玩</span></div>

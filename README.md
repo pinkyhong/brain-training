@@ -5,6 +5,7 @@
 ![build](https://img.shields.io/badge/build-none%20%C2%B7%20single%20file-9ad0f5?style=flat-square)
 ![apk](https://img.shields.io/badge/APK-1.2.1-ffd43b?style=flat-square)
 ![pwa](https://img.shields.io/badge/PWA-offline%20ready-8ce99a?style=flat-square)
+![license](https://img.shields.io/badge/license-MIT-4c9a6a?style=flat-square)
 
 **▶ 在线试玩**：https://pinkyhong.github.io/brain-training/　　**📦 下载 APK**：[Releases](https://github.com/pinkyhong/brain-training/releases/latest)
 
@@ -43,3 +44,12 @@ cd tests && npm install && npm run smoke          # 18 项全 ok 说明环境正
 - `CHANGELOG.md`：版本更新日志（网页改动 + 壳版本）
 - `CREDITS.md`：图形素材来源（Twemoji / OpenMoji）
 - `pattern-options/`：图案风格对比页（A 软糖水果已选）
+- `docs/social-card.html`：仓库社交预览卡的源文件（改完用无头 Chrome 截 1280×640 覆盖 `docs/social-preview.png`）
+
+## 许可
+
+本仓库代码以 **MIT** 发布，见 `LICENSE`。
+
+第三方图形不适用 MIT：记忆配对 / 图形连连看的水果图标来自 **Twemoji（CC-BY 4.0）**，保留署名即可商用；
+`pattern-options/` 里的 OpenMoji 参考图（CC BY-SA 4.0）仅用于风格挑选，未进入正式页面。详见 `CREDITS.md`。
+
