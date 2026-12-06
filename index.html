@@ -332,6 +332,15 @@
   .ol-user input{width:18px;height:18px;accent-color:#9B5DE5;flex:0 0 auto;}
   .ol-user .st{font-size:12px;font-weight:800;color:#9A96B0;}
   .ol-rank{width:100%;text-align:left;font-size:13px;font-weight:700;color:#3A2E5C;line-height:1.6;max-height:44vh;overflow:auto;}
+  .ol-rank .me{background:#F0E7FF;border-radius:10px;padding:4px 8px;}
+  .ol-rank .rk-hi{color:#6E4FD0;}
+  /* 静默提示条：别人完赛/过项时飘一下，不挡点击、不打断当前对局、自动消失 */
+  .ol-live{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 44px);transform:translate(-50%,-8px);z-index:45;
+    max-width:min(88vw,340px);background:rgba(42,36,64,.93);color:#fff;font-size:11.5px;font-weight:800;line-height:1.3;
+    padding:7px 13px;border-radius:999px;box-shadow:0 10px 26px rgba(40,30,70,.3);text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease;}
+  .ol-live.on{opacity:1;transform:translate(-50%,0);}
   @media(min-width:700px){ .projects{grid-template-columns:repeat(4,1fr);gap:16px;} .modes3{grid-template-columns:repeat(2,1fr);gap:14px;} }
   @media (orientation:landscape) and (max-height:520px){
     .hero .logo{display:none;}
@@ -1415,6 +1424,7 @@
   <div id="winOverlay" class="overlay"><div class="win-card" id="winCard"></div></div>
   <div id="olPickOverlay" class="overlay"><div class="win-card" id="olPickCard"></div></div>
   <div id="olInviteOverlay" class="overlay"><div class="win-card" id="olInviteCard"></div></div>
+  <div id="olLive" class="ol-live" aria-live="polite"></div>
 
 <script src="supabase.js"></script>
 <script>
@@ -2162,6 +2172,7 @@ function flCheck(){
   F.phase='check'; var ok=(F.input===F.seqs[F.q]); var slots=document.querySelectorAll('#flInput .fl-slot');
   for(var i=0;i<slots.length;i++){ slots[i].classList.remove('filled'); slots[i].classList.add(ok?'ok':'bad'); }
   if(ok){ F.correct++; $('#flCorrect').textContent=String(F.correct); $('#flPrompt').textContent='✅ 正确'; }
+  else if(ironStrict()){ $('#flPrompt').textContent='❌ 答错了，本题重来'; clearTimeout(F.stepT); F.stepT=setTimeout(function(){ F.input=''; flShowQuestion(); },1150); return; }
   else { $('#flPrompt').textContent='❌ 正确是 '+F.seqs[F.q]; }
   clearTimeout(F.stepT); F.stepT=setTimeout(function(){ F.q++; F.input=''; flShowQuestion(); }, ok?650:1150);
 }
@@ -2530,7 +2541,7 @@ function sdClearPeerNotes(r,c,v){
   for(var a=0;a<SD.br;a++)for(var b=0;b<SD.bc;b++) SD.notes[r0+a][c0+b].delete(v);
 }
 function sdInput(v){
-  if(SD.solved||SD.selIndex<0) return;
+  if(SD.solved||!(SD.selIndex>=0)) return;   /* >=0 同时挡住 -1 与 NaN（NaN<0 为 false，旧写法会漏） */
   var r=(SD.selIndex/SD.n)|0,c=SD.selIndex%SD.n;
   if(SD.fixed[r][c]){ sdBeep(180,.1); return; }
   if(SD.notesMode){
@@ -2818,6 +2829,8 @@ renderMgTut(0);
 renderSdTut(0);
 
 /* ===== 新游戏通用框架：速算 / 迷宫 / 找规律 / 色词干扰 ===== */
+/* 铁人赛规则：出错不允许跳过，只能重答本题/重做本项，直至完成才进入下一条 */
+function ironStrict(){ return !!(window.IRON&&IRON.active); }
 var NG_CFG={
   math:{name:'速算冲刺',icon:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM5QjVERTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRjZCOUQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU2IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz4KPGcgZmlsbD0iI2ZmZiI+PHJlY3QgeD0iMTUiIHk9IjI5IiB3aWR0aD0iMTQiIGhlaWdodD0iNSIgcng9IjIuNSIvPjxyZWN0IHg9IjIwIiB5PSIyNCIgd2lkdGg9IjQiIGhlaWdodD0iMTUiIHJ4PSIyIi8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyMiIgcj0iMyIvPjxjaXJjbGUgY3g9IjUxIiBjeT0iMjIiIHI9IjMiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjI5IiByPSIzIi8+PGNpcmNsZSBjeD0iNTEiIGN5PSIyOSIgcj0iMyIvPjxwYXRoIGQ9Ik0zOSA0MGw4IDhNNDcgNDBsLTggOCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjM5IiB5PSI0OSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjQiIHJ4PSIyIi8+PC9nPgo8L3N2Zz4K',desc:'固定 20 题，答对连击加分；题目越难运算越复杂，完成后按正确率与用时结算。',
     diffs:[{v:'easy',l:'简单',s:'20 以内加减'},{v:'medium',l:'中等',s:'加减乘'},{v:'hard',l:'困难',s:'乘除 / 混合'}],timer:'up',total:20,
@@ -3079,18 +3092,18 @@ function ngAnswerOpt(i){
     var btn=stage.querySelector('[data-ngopt="'+i+'"]'); if(btn) btn.classList.add(ok?'ok':'bad');
     if(ok){ st.combo++; st.maxCombo=Math.max(st.maxCombo,st.combo); st.score+=10*(1+Math.min(st.combo-1,4)); st.correct++; }
     else { st.wrong++; st.combo=0; }
-    setTimeout(function(){ NG.lock=false; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(st.qIndex>=st.total){ ngFinish(); } else { ngMathNext(); saveNg(); } },260);
+    setTimeout(function(){ NG.lock=false; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(!ok && ironStrict()){ ngRender(); toast('答错，重答本题'); return; } if(st.qIndex>=st.total){ ngFinish(); } else { ngMathNext(); saveNg(); } },260);
   } else if(NG.key==='stroop'){
     var ss=NG.stroop, cu=ss.current, ok2=(cu.options[i].n===cu.ink.n);
     var b2=stage.querySelector('[data-ngcolor="'+i+'"]'); if(b2) b2.classList.add(ok2?'ok':'bad');
     if(ok2){ ss.combo++; ss.maxCombo=Math.max(ss.maxCombo,ss.combo); ss.score+=10*(1+Math.min(ss.combo-1,4)); ss.correct++; }
     else { ss.wrong++; ss.combo=0; }
-    setTimeout(function(){ NG.lock=false; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(ss.qIndex>=ss.total){ ngFinish(); } else { ngStroopNext(); saveNg(); } },260);
+    setTimeout(function(){ NG.lock=false; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(!ok2 && ironStrict()){ ngRender(); toast('答错，重答本题'); return; } if(ss.qIndex>=ss.total){ ngFinish(); } else { ngStroopNext(); saveNg(); } },260);
   } else if(NG.key==='pattern'){
     var pt=NG.pattern, cp=pt.current, ok3=(i===cp.correct);
     var b3=stage.querySelector('[data-ngopt="'+i+'"]'); if(b3) b3.classList.add(ok3?'ok':'bad');
     if(ok3) pt.correct++; else pt.wrong++;
-    setTimeout(function(){ NG.lock=false; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(pt.qIndex>=pt.total){ ngFinish(); } else { ngPatternNext(); saveNg(); } },260);
+    setTimeout(function(){ NG.lock=false; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(!ok3 && ironStrict()){ ngRender(); toast('答错，重答本题'); return; } if(pt.qIndex>=pt.total){ ngFinish(); } else { ngPatternNext(); saveNg(); } },260);
   }
 }
 function ngTutRender(i){
@@ -3365,7 +3378,8 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
   var BAD=['fuck','shit','bitch','asshole','dick','porn','sex','nazi','rape','cunt','slut','whore','admin','system','official','kefu','service','support','guanfang','kf','cs','help','vx','wx','qq','wechat','weixin','addv','jiav','vip','svip','verified'];
   var selfId='u'+Math.random().toString(36).slice(2,9);
   var stt={name:'',accept:true,ch:null,ready:false};
-  var OL={role:null,roomId:null,hostId:null,hostName:'',events:null,seeds:null,invited:[],accepted:[],results:{},mySplits:[],rankSent:false};
+  var OL={role:null,roomId:null,hostId:null,hostName:'',events:null,seeds:null,invited:[],accepted:[],results:{},progress:{},mySplits:[],rankSent:false,players:0,boardOpen:false,started:false};
+  var liveT=null;
   function el(id){return document.getElementById(id);}
   function clean(v){return String(v||'').replace(/[^A-Za-z0-9]/g,'').slice(0,5);}
   function validName(v){v=clean(v);return /^[A-Za-z0-9]{1,5}$/.test(v)&&!BAD.some(function(w){return v.toLowerCase().indexOf(w)>=0;});}
@@ -3385,7 +3399,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
   function init(){setAcceptUI();updateHub();if(!configured())return;
     try{
       var ch=client().channel('bt-hub',{config:{presence:{key:selfId},broadcast:{self:false}}});
-      ch.on('presence',{event:'sync'},function(){updateHub();if(OL.role==='host')showHostWait();});
+      ch.on('presence',{event:'sync'},function(){updateHub();if(OL.role==='host'&&!OL.started)showHostWait();});
       ch.on('presence',{event:'join'},updateHub); ch.on('presence',{event:'leave'},updateHub);
       ch.on('broadcast',{event:'iron-invite'},function(m){onInvite(m.payload||{});});
       ch.on('broadcast',{event:'iron-accept'},function(m){onAccept(m.payload||{});});
@@ -3393,6 +3407,8 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
       ch.on('broadcast',{event:'iron-start'},function(m){onStart(m.payload||{});});
       ch.on('broadcast',{event:'iron-result'},function(m){onResult(m.payload||{});});
       ch.on('broadcast',{event:'iron-rank'},function(m){onRank(m.payload||{});});
+      ch.on('broadcast',{event:'iron-progress'},function(m){onProgress(m.payload||{});});
+      ch.on('broadcast',{event:'iron-split'},function(m){onSplit(m.payload||{});});
       ch.subscribe(function(s){if(s==='SUBSCRIBED'){stt.ready=true;track();updateHub();}});
       stt.ch=ch;
     }catch(e){}
@@ -3417,7 +3433,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
     btns.appendChild(b1);btns.appendChild(b2);
     el('olPickOverlay').classList.add('on');
   }
-  function hostInvite(ev,ids){OL.role='host';OL.roomId='r'+Math.random().toString(36).slice(2,8);OL.events=ev;OL.accepted=[];OL.results={};OL.rankSent=false;OL.invited=ids.slice(0,5);OL.hostId=selfId;OL.hostName=stt.name;send('iron-invite',{to:OL.invited,from:selfId,name:stt.name,roomId:OL.roomId,events:ev});showHostWait();track();}
+  function hostInvite(ev,ids){OL.role='host';OL.roomId='r'+Math.random().toString(36).slice(2,8);OL.events=ev;OL.accepted=[];OL.results={};OL.progress={};OL.boardOpen=false;OL.started=false;OL.players=0;OL.rankSent=false;OL.invited=ids.slice(0,5);OL.hostId=selfId;OL.hostName=stt.name;send('iron-invite',{to:OL.invited,from:selfId,name:stt.name,roomId:OL.roomId,events:ev});showHostWait();track();}
   function showHostWait(){
     var card=el('olPickCard'); if(!card)return;
     var names=(OL.accepted||[]).map(function(a){return a.name;});
@@ -3427,7 +3443,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
     el('olCancelBtn').onclick=function(){OL.role=null;track();el('olPickOverlay').classList.remove('on');};
     el('olPickOverlay').classList.add('on');
   }
-  function hostStart(){var seeds=OL.events.map(function(){return rndSeed();});var ids=(OL.accepted||[]).map(function(a){return a.id;});OL.seeds=seeds;OL.mySplits=[];send('iron-start',{to:ids,from:selfId,hostName:stt.name,roomId:OL.roomId,events:OL.events,seeds:seeds});el('olPickOverlay').classList.remove('on');ironBeginOnline(OL.events,seeds);}
+  function hostStart(){var seeds=OL.events.map(function(){return rndSeed();});var ids=(OL.accepted||[]).map(function(a){return a.id;});OL.seeds=seeds;OL.mySplits=[];OL.progress={};OL.boardOpen=false;OL.started=true;OL.players=ids.length+1;send('iron-start',{to:ids,from:selfId,hostName:stt.name,roomId:OL.roomId,events:OL.events,seeds:seeds,players:OL.players});el('olPickOverlay').classList.remove('on');ironBeginOnline(OL.events,seeds);}
 
   function onInvite(p){
     if(!p.to||p.to.indexOf(selfId)<0)return;
@@ -3441,33 +3457,101 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
   }
   function onAccept(p){if(OL.role!=='host'||p.to!==selfId)return;if(!(OL.accepted||[]).some(function(a){return a.id===p.from;}))OL.accepted.push({id:p.from,name:p.name||'对手'});showHostWait();}
   function onReject(p){if(OL.role!=='host'||p.to!==selfId)return;toast((p.name||'对手')+' 拒绝了邀请');}
-  function onStart(p){if(!p.to||p.to.indexOf(selfId)<0)return;OL.role='guest';OL.hostId=p.from;OL.hostName=p.hostName||'';OL.events=p.events;OL.seeds=p.seeds;OL.mySplits=[];el('olPickOverlay').classList.remove('on');el('olInviteOverlay').classList.remove('on');ironBeginOnline(p.events,p.seeds);}
+  function onStart(p){if(!p.to||p.to.indexOf(selfId)<0)return;OL.role='guest';OL.hostId=p.from;OL.hostName=p.hostName||'';OL.events=p.events;OL.seeds=p.seeds;OL.mySplits=[];OL.results={};OL.progress={};OL.boardOpen=false;OL.started=true;OL.players=p.players||0;el('olPickOverlay').classList.remove('on');el('olInviteOverlay').classList.remove('on');ironBeginOnline(p.events,p.seeds);}
 
   function reportSplit(idx,secs,seed){OL.mySplits[idx]={secs:secs,seed:seed};if(OL.role==='guest')send('iron-split',{to:OL.hostId,from:selfId,name:stt.name,idx:idx,secs:secs});}
-  function waitCard(){var card=el('olPickCard');card.innerHTML='<div class="we">⏳</div><h2>已完成</h2><div class="ws">等待房主汇总成绩…</div>';el('olPickOverlay').classList.add('on');}
-  function reportResult(){
-    if(!OL.role){return;}
-    var payload={from:selfId,name:stt.name,splits:IRON.times.slice(),seeds:IRON.seeds.slice(),total:IRON.total};
-    if(OL.role==='host'){OL.results[selfId]=payload;renderRank();}
-    else{send('iron-result',{to:OL.hostId,from:selfId,name:stt.name,splits:payload.splits,seeds:payload.seeds,total:payload.total});waitCard();}
+  // ---- 名次 & 静默推送 ----
+  function livePill(txt){
+    var b=el('olLive'); if(!b) return;
+    b.textContent=txt; b.classList.add('on');
+    if(liveT) clearTimeout(liveT);
+    liveT=setTimeout(function(){ b.classList.remove('on'); }, 4200);
   }
-  function onResult(p){if(OL.role!=='host')return;OL.results[p.from]={from:p.from,name:p.name,splits:p.splits,seeds:p.seeds,total:p.total};renderRank();}
-  function rankHtml(list,need){
-    var h='<div class="we">🏁</div><h2>在线PK 成绩</h2><div class="ol-rank">';
-    list.forEach(function(r,i){h+='<div><b>'+(i+1)+'. '+r.name+'</b> — 总 '+fmtTime(r.total)+'<br><span style="font-size:12px;color:#7a7292">'+r.splits.map(function(s,j){var no=((r.seeds&&r.seeds[j])||0).toString(36).toUpperCase();return '第'+(j+1)+'项 '+fmtTime(s)+'(题号'+no+')';}).join(' · ')+'</span></div><br>';});
-    if(list.length<need)h+='<div class="ws">等待其他对手完成…（'+list.length+'/'+need+'）</div>';
+  function resultsMap(){
+    var m={},k,src=OL.results||{};
+    for(k in src) if(src.hasOwnProperty(k)) m[k]=src[k];
+    var pr=OL.progress||{};
+    for(k in pr) if(pr.hasOwnProperty(k)&&!m[k]) m[k]=pr[k];
+    return m;
+  }
+  function sortedList(){
+    var m=resultsMap(),list=[],k;
+    for(k in m) if(m.hasOwnProperty(k)) list.push(m[k]);
+    list.sort(function(a,b){ var d=(a.total||0)-(b.total||0); if(d) return d; return (a.at||0)-(b.at||0); });
+    return list;
+  }
+  function rankOf(id){ var l=sortedList(); for(var i=0;i<l.length;i++) if(l[i].from===id) return i+1; return 0; }
+  function playersTotal(){ if(OL.role==='host') return (OL.accepted||[]).length+1; return OL.players||Math.max(2,sortedList().length); }
+
+  function boardHtml(){
+    var list=sortedList(), tp=playersTotal(), me=rankOf(selfId), full=list.length>=tp;
+    var h='<div class="we">🏁</div><h2>在线PK 成绩</h2>';
+    h+='<div class="ws">'+(me?('你 '+(full?'第':'暂列第')+' <b class="rk-hi">'+me+'</b> 名 · 共 '+tp+' 人'):('已完赛 '+list.length+'/'+tp+' 人'))+'</div>';
+    h+='<div class="ol-rank">';
+    list.forEach(function(r,i){
+      var isMe=(r.from===selfId);
+      var sp=(r.splits||[]).map(function(s,j){var no=((r.seeds&&r.seeds[j])||0).toString(36).toUpperCase();return '第'+(j+1)+'项 '+fmtTime(s)+'(题号'+no+')';}).join(' · ');
+      h+='<div'+(isMe?' class="me"':'')+'><b>'+(i+1)+'. '+r.name+(isMe?'（你）':'')+'</b> — 总 '+fmtTime(r.total||0)+(sp?('<br><span style="font-size:12px;color:#7a7292">'+sp+'</span>'):'')+'</div><br>';
+    });
+    if(!full) h+='<div class="ws">等待其他对手完成…（'+list.length+'/'+tp+'）</div>';
     h+='</div><div class="win-btns"><button class="primary" id="olRankClose">完成</button></div>';
     return h;
   }
-  function renderRank(){
-    var list=Object.keys(OL.results).map(function(k){return OL.results[k];}); if(!OL.results[selfId])return;
-    list.sort(function(a,b){return a.total-b.total;});
-    var need=(OL.accepted||[]).length+1;
-    var card=el('olPickCard'); card.innerHTML=rankHtml(list,need); el('olPickOverlay').classList.add('on');
-    el('olRankClose').onclick=function(){el('olPickOverlay').classList.remove('on');OL.role=null;track();show('hub');};
-    if(list.length>=need && !OL.rankSent){OL.rankSent=true;send('iron-rank',{to:(OL.accepted||[]).map(function(a){return a.id;}),list:list});}
+  function renderBoard(){
+    if(!OL.role) return;
+    var card=el('olPickCard'); if(!card) return;
+    card.innerHTML=boardHtml();
+    el('olPickOverlay').classList.add('on'); OL.boardOpen=true;
+    var c=el('olRankClose');
+    if(c) c.onclick=function(){ el('olPickOverlay').classList.remove('on'); OL.boardOpen=false; OL.started=false; OL.role=null; track(); show('hub'); };
   }
-  function onRank(p){var card=el('olPickCard');card.innerHTML=rankHtml(p.list||[],0);el('olPickOverlay').classList.add('on');el('olRankClose').onclick=function(){el('olPickOverlay').classList.remove('on');OL.role=null;track();show('hub');};}
+  function maybeFinal(){
+    if(OL.role!=='host'||OL.rankSent) return;
+    var list=sortedList(), tp=playersTotal();
+    if(list.length>=tp){ OL.rankSent=true; send('iron-rank',{to:(OL.accepted||[]).map(function(a){return a.id;}),list:list}); }
+  }
+
+  function reportResult(){
+    if(!OL.role){return;}
+    var payload={from:selfId,name:stt.name,splits:IRON.times.slice(),seeds:IRON.seeds.slice(),total:IRON.total,at:Date.now()};
+    OL.progress[selfId]=payload;
+    if(OL.role==='host') OL.results[selfId]=payload;
+    else send('iron-result',{to:OL.hostId,from:selfId,name:stt.name,splits:payload.splits,seeds:payload.seeds,total:payload.total,at:payload.at});
+    renderBoard();                 // 自己完赛：立刻看到名次（暂列）
+    maybeFinal();
+    // 静默告知其他选手：我完赛了。对方只飘一条提示，不弹窗、不打断
+    send('iron-progress',{from:selfId,name:stt.name,total:payload.total,splits:payload.splits,seeds:payload.seeds,at:payload.at});
+  }
+  function onResult(p){
+    if(OL.role!=='host'||!p.from) return;
+    var rec={from:p.from,name:p.name||'对手',splits:p.splits||[],seeds:p.seeds||[],total:p.total||0,at:p.at||Date.now()};
+    OL.results[p.from]=rec; OL.progress[p.from]=rec;
+    if(OL.boardOpen) renderBoard();
+    maybeFinal();
+  }
+  function onProgress(p){
+    if(!OL.role||!p.from||p.from===selfId) return;
+    var known=!!OL.progress[p.from];
+    if(!known) OL.progress[p.from]={from:p.from,name:p.name||'对手',splits:p.splits||[],seeds:p.seeds||[],total:p.total||0,at:p.at||Date.now()};
+    if(!known){
+      var rk=rankOf(p.from), tp=playersTotal();
+      livePill((p.name||'对手')+' 已完成 '+fmtTime(p.total||0)+' · 第'+rk+'名（'+sortedList().length+'/'+tp+'）');
+    }
+    if(OL.boardOpen) renderBoard();
+    maybeFinal();
+  }
+  function onSplit(p){
+    if(OL.role!=='host'||!p.from) return;
+    var need=(OL.events||[]).length;
+    livePill((p.name||'对手')+' 第'+((p.idx|0)+1)+'/'+need+' 项完成 · '+fmtTime(p.secs||0));
+  }
+  function onRank(p){
+    var list=p.list||[];
+    for(var i=0;i<list.length;i++){ if(list[i]&&list[i].from) OL.results[list[i].from]=list[i]; }
+    if(!OL.role) return;
+    if(IRON.active){ livePill('全部完赛，最终名次已出'); return; }  // 还在比赛中：不打断，只飘提示
+    renderBoard();
+  }
 
   window.BT_RT={init:init,toggleAccept:toggleAccept,openPick:openPick,reportSplit:reportSplit,reportResult:reportResult,get accept(){return stt.accept;},get ready(){return stt.ready;},get users(){return others();}};
   window.ironBeginOnline=function(events,seeds){
