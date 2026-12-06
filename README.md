@@ -1,5 +1,13 @@
 # 多巴胺脑力锻炼营
 
+![games](https://img.shields.io/badge/games-11-ffc9de?style=flat-square)
+![i18n](https://img.shields.io/badge/i18n-%E7%AE%80%C2%B7%E7%B9%81%C2%B7EN%C2%B7%E6%97%A5-c0a9ff?style=flat-square)
+![build](https://img.shields.io/badge/build-none%20%C2%B7%20single%20file-9ad0f5?style=flat-square)
+![apk](https://img.shields.io/badge/APK-1.2.1-ffd43b?style=flat-square)
+![pwa](https://img.shields.io/badge/PWA-offline%20ready-8ce99a?style=flat-square)
+
+**▶ 在线试玩**：https://pinkyhong.github.io/brain-training/　　**📦 下载 APK**：[Releases](https://github.com/pinkyhong/brain-training/releases/latest)
+
 多巴胺配色单页益智应用，共 11 个小游戏：滑块归位 / 记忆配对 / 图形连连看 / 数字合成 / 舒尔特方格 / 快闪记忆 / 数独 / 速算冲刺 / 迷宫逃脱 / 找规律 / 色词干扰，含铁人三项·五项·八项、在线人数与在线PK（Supabase Realtime）。
 
 - 打开方式：浏览器直接打开 `index.html`
@@ -32,5 +40,6 @@ cd tests && npm install && npm run smoke          # 18 项全 ok 说明环境正
 - `HANDOFF.md`：架构、页面/代码映射、Supabase、部署与已知坑
 - `NEXT_TASKS.md`：待实现的 5 项需求与验收标准
 - `HOT_UPDATE.md`：APK 在线热更新说明
+- `CHANGELOG.md`：版本更新日志（网页改动 + 壳版本）
 - `CREDITS.md`：图形素材来源（Twemoji / OpenMoji）
 - `pattern-options/`：图案风格对比页（A 软糖水果已选）
