@@ -211,3 +211,21 @@ APK **1.1.6** 的 `assets/index.html` 为 257861 字节（含铁人八项/无彩
 - 以后改网页：推 `origin master` 即可，朋友重开 App 就是新版；只有改原生壳才需要重发 APK。
 - 改 icons / supabase.js / manifest / sw.js 后，可运行 `android-apk-build/purge_jsdelivr.sh` 清 jsDelivr 缓存。
 - 模拟器验证日志：`adb logcat -s BrainTraining:I`，正常应出现 `html source=pages`、`intercept ok`、`dom {"t":"多巴胺脑力锻炼营","bt":"object","keys":4,...}`。
+
+---
+
+## 12. 2026-12-06 适配修复（横屏 / 缩放 / 存档）
+
+提交：`85a602f`
+
+- 新增 `@media (orientation:landscape) and (max-height:540px)`：对局页改**左右分栏**
+  - 快闪：左题面 / 右键盘；数独：左棋盘 / 右状态+操作+键盘；迷宫：左棋盘 / 右方向键。
+  - `#ngplay` 补进 `overflow:hidden` 名单（原来漏了，滑动会带页面滚）。
+- 输入框 `font-size` 14px → 16px（iOS Safari 低于 16px 会聚焦自动放大页面）。
+- `html,body` 与 buttons/cards 统一 `touch-action:manipulation`，禁双击缩放（iOS 忽略 `user-scalable=no`）。
+- `html,body` 加 `-webkit-text-size-adjust:100%;text-size-adjust:100%`。
+- 8 个存档函数加进度判断：**没玩过的局不写存档**；历史空档在 `refreshResumeUI()` 里自动清理；手动 💾 用 `force=true` 仍可强制保存。
+- `ngStart` 迷宫难度夹取 5–13，非法值回落 9×9（防异常挑战码/旧档白屏）。
+- 验证：11 游戏 × 12 视口（320 宽起）对局页零裁切零横向溢出；冒烟 0 JS 报错；存档写入/读回正确。
+
+> 待真机：iOS 手势、软键盘弹起、鸿蒙 WebView；若朋友「字体变大」是系统字体缩放，需在 `MainActivity` 加 `setTextZoom(100)` 并发 1.1.7。
