@@ -87,6 +87,34 @@ git push git@gitee.com:pinkyhong/sudoku-pwa.git master:brain-training
 - 腾讯云 EdgeOne Pages / 腾讯云 COS / 阿里云 OSS / 华为云 OBS：开静态网站托管 + HTTPS，把 `PRIMARY` / `GITEE_HTML` 替换成桶域名；
 - 这些需要你的云账号，配一次即可；之后仍然只更新网页，不用发 APK。
 
+## Cloudflare Pages 怎么更新
+
+项目 `brain-training-cn`（域名 `brain-training-cn.pages.dev`）本机**没有凭据**，两条路：
+
+**A. 手动上传（不需要 Token，最省事）**
+
+```bash
+./deploy_cf.sh        # 只生成 ../brain-training-cf-upload.zip，index.html 在 zip 根目录
+```
+
+然后 Dashboard → Workers & Pages → `brain-training-cn` → Create deployment → Upload assets → 拖入 zip → Deploy。
+
+**B. 脚本自动（配一次 Token，以后一条命令）**
+
+1. Dashboard → 右上角头像 → My Profile → API Tokens → Create Token，
+   用 "Edit Cloudflare Workers" 模板最省事；自定义则需要 `Account → Cloudflare Pages → Edit`；
+2. 之后：
+
+```bash
+CLOUDFLARE_API_TOKEN=xxxxx ./deploy_cf.sh
+```
+
+脚本会自动查 account id、调 wrangler 上传，最后打印 md5 供核对（`md5 -q index.html` 对比）。
+
+> **先看一眼有没有 Git 集成**：Dashboard → 项目 → Settings → Build。如果当初绑了 GitHub 仓库，
+> 直接点 "Retry deployment" 拉最新 commit 就行，上面两条都不需要。
+> 限制：免费版单次上传 25MB / 20000 文件；本站 49 文件 1.3MB（zip 860KB），远低于上限。
+
 ## 打包命令
 
 ```bash
