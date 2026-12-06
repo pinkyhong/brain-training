@@ -1,12 +1,25 @@
-# 在线热更新说明（APK 1.2.0 起；1.1.4 为旧壳）
+# 在线热更新说明（APK 1.2.1 起；1.1.4 为旧壳）
 
 ## 结论
 
-从 **1.1.4** 开始 APK 是 WebView 壳；**1.1.6** 起主通道改为 GitHub Pages，解决 jsDelivr `@master` 分支缓存导致新网页不生效的问题；**1.1.8** 修了三处通道隐患（见下）；**1.2.0** 换整套图标并把内置页面升到四语言。
+从 **1.1.4** 开始 APK 是 WebView 壳；**1.1.6** 起主通道改为 GitHub Pages，解决 jsDelivr `@master` 分支缓存导致新网页不生效的问题；**1.1.8** 修了三处通道隐患（见下）；**1.2.0** 换整套图标并把内置页面升到四语言；**1.2.1** 让桌面应用名也跟着系统语言走。
 
 - 启动时优先加载线上网页；
 - 以后改网页只要推 GitHub（并同步 Gitee 备用分支），朋友**重开 App 就是新版**，不需要再发 APK；
-- 只有改原生壳（`MainActivity.java`、权限、图标、包名、远程地址）才需要重新打 APK。
+- 只有改原生壳（`MainActivity.java`、权限、图标、应用名、包名、远程地址）才需要重新打 APK。
+
+### 1.2.1 应用名多语言（2026-12-06）
+
+| 系统语言 | 桌面显示名 |
+|---|---|
+| 简体中文（默认） | 多巴胺脑力锻炼营 |
+| English | Dopamine Brain Gym |
+| 日本語 | ドーパミン脳トレ道場 |
+| 繁體中文（台湾 / 香港） | 多巴胺腦力鍛鍊營 |
+
+- 资源目录：`res/values/`（默认简中）、`values-en/`、`values-ja/`、`values-zh-rTW/`、`values-zh-rHK/`。
+- **顺手修掉一个坑**：`build_bt.sh` 原来会用 `$APP` 变量**重写** `res/values/strings.xml`，导致改了资源文件却不生效（源文件里长期留着旧名「数独小宇宙」）。现在删掉这段，资源文件即真理，改名只改 `res/values*/strings.xml`。
+- 与网页一致：应用名和页面内语言都跟随系统语言，两者取的名字相同（对应 `manifest.{en,ja,zh-Hant}.webmanifest`）。
 
 ### 1.2.0 壳更新（2026-12-06）
 
@@ -138,7 +151,8 @@ cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/android-apk-build
 
 当前交付：
 
-- `多巴胺脑力锻炼营.apk`（**1.1.8**，versionCode 10，主通道 GitHub Pages，Gitee 裸域名 / jsDelivr `@master` / Cloudflare Pages 备用，已锁 `setTextZoom(100)`）
+- `多巴胺脑力锻炼营.apk`（**1.2.1**，versionCode 13，主通道 GitHub Pages，Gitee 裸域名 / jsDelivr `@master` / Cloudflare Pages 备用，已锁 `setTextZoom(100)`）
+- 以下为历史版本，仅作回滚参考（1.1.6 及以前的备用通道有缺陷，不要用）：
 - `多巴胺脑力锻炼营-1.1.8.apk`（同名版本副本）
 - `多巴胺脑力锻炼营-1.1.6.apk` / `多巴胺脑力锻炼营-1.1.5.apk`（旧版，备用通道有缺陷）
 - `多巴胺脑力锻炼营-1.1.4.apk`（旧版）
