@@ -3482,41 +3482,75 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
 </script>
 <script>
 /* ===== 首页访问统计（今日 / 累计，不发任何个人信息） =====
- * 计数服务：abacus.jasoncameron.dev（CORS 开放，仅计数）。
- * 规则：同一设备一生只给「累计」+1；同一设备同一天只给「今日」+1。
- * 断网或服务不可用时显示上次缓存值，否则显示 —。
+ * ① 优先 Supabase RPC bt_track_visit（自控、按「设备+日期」去重）；
+ * ② RPC 不存在或失败 → 自动回退第三方 abacus 计数（原逻辑）；
+ * ③ 两边都失败 → 保留上次缓存值，否则显示 —。
+ * 建表/建函数脚本：supabase/bt_visits.sql（在 Supabase SQL Editor 执行一次即可）。
  */
 (function(){
   if(!window.fetch) return;
+  var SB={url:'https://xbnlnbthzjzrxjsndnsx.supabase.co',
+          key:'sb_publishable_27yjDoIDbUw859_50XS-fg_al4CZf6u'};
   var NS='pinkyhong-brain-training', API='https://abacus.jasoncameron.dev';
   var todayEl=document.getElementById('hubToday'), totalEl=document.getElementById('hubTotal');
   function set(el,v){ if(el) el.textContent=(v===null||v===undefined||isNaN(v))?'—':String(v); }
   function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lss(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   function ymd(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function uid(){
+    var v=ls('bt_uid');
+    if(!v){ v='u'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); lss('bt_uid',v); }
+    return v;
+  }
+  function apply(p){
+    if(!p || (p.today===null && p.total===null)) return;   // 全失败：保留缓存显示
+    set(todayEl,p.today); set(totalEl,p.total);
+    lss('bt_stats_cache',JSON.stringify({today:p.today,total:p.total,at:Date.now()}));
+  }
+
+  // ① Supabase RPC（前端随机匿名 uid，不含个人信息）
+  function viaSupabase(){
+    return fetch(SB.url+'/rest/v1/rpc/bt_track_visit',{
+      method:'POST', cache:'no-store',
+      headers:{'apikey':SB.key,'Authorization':'Bearer '+SB.key,'Content-Type':'application/json'},
+      body:JSON.stringify({p_uid:uid()})
+    }).then(function(r){
+      if(!r.ok) throw new Error('rpc '+r.status);
+      return r.json();
+    }).then(function(d){
+      var o=Array.isArray(d)?d[0]:d;
+      if(!o || o.today_count===undefined || o.today_count===null) throw new Error('shape');
+      return {today:+o.today_count, total:+o.total_count};
+    });
+  }
+
+  // ② abacus 回退
   function req(path){
     return fetch(API+path,{cache:'no-store'}).then(function(r){
       if(!r.ok) throw new Error('http '+r.status);
       return r.json();
     }).then(function(o){ return (o&&typeof o.value!=='undefined')?+o.value:null; });
   }
-  var day=ymd(), dayKey=encodeURIComponent('day-'+day);
+  function viaAbacus(){
+    var day=ymd(), dayKey=encodeURIComponent('day-'+day), jobs=[];
+    if(ls('bt_total_sent')!=='1'){
+      jobs.push(req('/hit/'+NS+'/total').then(function(v){ lss('bt_total_sent','1'); return v; }));
+    }
+    if(ls('bt_day_sent')!==day){
+      jobs.push(req('/hit/'+NS+'/'+dayKey).then(function(v){ lss('bt_day_sent',day); return v; }));
+    }
+    return Promise.all(jobs).catch(function(){}).then(function(){
+      return Promise.all([
+        req('/get/'+NS+'/'+dayKey).catch(function(){ return null; }),
+        req('/get/'+NS+'/total').catch(function(){ return null; })
+      ]);
+    }).then(function(a){ return {today:a[0], total:a[1]}; });
+  }
+
   try{ var c=JSON.parse(ls('bt_stats_cache')||'null'); if(c){ set(todayEl,c.today); set(totalEl,c.total); } }catch(e){}
-  var jobs=[];
-  if(ls('bt_total_sent')!=='1'){
-    jobs.push(req('/hit/'+NS+'/total').then(function(v){ lss('bt_total_sent','1'); return v; }));
-  }
-  if(ls('bt_day_sent')!==day){
-    jobs.push(req('/hit/'+NS+'/'+dayKey).then(function(v){ lss('bt_day_sent',day); return v; }));
-  }
-  Promise.all(jobs).catch(function(){}).then(function(){
-    return Promise.all([
-      req('/get/'+NS+'/'+dayKey).catch(function(){ return null; }),
-      req('/get/'+NS+'/total').catch(function(){ return null; })
-    ]);
-  }).then(function(a){
-    set(todayEl,a[0]); set(totalEl,a[1]);
-    if(a[0]!==null || a[1]!==null){ lss('bt_stats_cache',JSON.stringify({today:a[0],total:a[1],at:Date.now()})); }
+
+  viaSupabase().then(apply).catch(function(){
+    return viaAbacus().then(apply);
   }).catch(function(){});
 })();
 </script>
