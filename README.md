@@ -3,7 +3,8 @@
 ![games](https://img.shields.io/badge/games-11-ffc9de?style=flat-square)
 ![i18n](https://img.shields.io/badge/i18n-%E7%AE%80%C2%B7%E7%B9%81%C2%B7EN%C2%B7%E6%97%A5-c0a9ff?style=flat-square)
 ![build](https://img.shields.io/badge/build-none%20%C2%B7%20single%20file-9ad0f5?style=flat-square)
-![apk](https://img.shields.io/badge/APK-1.2.1-ffd43b?style=flat-square)
+[![apk](https://img.shields.io/github/v/release/pinkyhong/brain-training?style=flat-square&label=APK&color=ffd43b)](https://github.com/pinkyhong/brain-training/releases/latest)
+[![downloads](https://img.shields.io/github/downloads/pinkyhong/brain-training/latest/total?style=flat-square&label=%E4%B8%8B%E8%BD%BD&color=ffd43b)](https://github.com/pinkyhong/brain-training/releases/latest)
 ![pwa](https://img.shields.io/badge/PWA-offline%20ready-8ce99a?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-4c9a6a?style=flat-square)
 
@@ -34,6 +35,7 @@ cd tests && npm install && npm run smoke          # 18 项全 ok 说明环境正
 
 ## 交接文档
 
+- **`docs/开发经验.md`：开发经验与维护手册 — 为什么这么设计、哪里最容易改坏、坑速查表、发版 checklist。接手/维护先读这份**
 - `docs/协作指南.md`：团队上手指南、分区边界、红线
 - `.codebuddy/CODEBUDDY.md`：项目记忆（架构、文件地图、命令）— AI 自动加载
 - `.codebuddy/rules/`：发版流程 / 红线 / 测试要求 — AI 自动加载
