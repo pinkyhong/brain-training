@@ -46,8 +46,14 @@ end $$;
 revoke all on public.bt_visits from anon, authenticated;
 grant execute on function public.bt_track_visit(text) to anon, authenticated;
 
--- 可选：把 abacus 的历史累计数一次性写进来，避免切换后累计从 1 开始。
--- 2026-12-06 时 abacus 累计 101 人，其中今日 23 人。按需改日期后执行（只执行一次）。
+-- 可选：把 abacus 的历史累计数一次性写进来，避免切换后累计从 1 开始（只执行一次）。
+-- 2026-12-06 时 abacus 累计 101 人，其中今日 23 人 → 历史 78 人。
+--
+-- ⚠️ 必须插到「昨天」，不能插到今天：day 用的是 Asia/Shanghai 当天日期，
+--    插今天会让 today_count 立刻虚高 78，把今日真实数据污染掉。
+-- ⚠️ 保持注释状态：本文件可能被重复执行，若长期留在正文里，明天再跑就会又插到今天-1。
+--    迁移时单独复制下面 4 行执行一次即可。
 -- insert into public.bt_visits(day, uid)
--- select (now() at time zone 'Asia/Shanghai')::date, 'legacy-' || g
--- from generate_series(1, 78) g;
+-- select ((now() at time zone 'Asia/Shanghai')::date - 1), 'legacy-' || g
+-- from generate_series(1, 78) g
+-- on conflict (day, uid) do nothing;
