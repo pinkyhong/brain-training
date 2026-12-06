@@ -1,0 +1,200 @@
+0	 · Score
+1	 · started
+2	 · misses
+3	 · misses 
+4	 · rival 
+5	 · rival correct
+6	 · saved
+7	 · challenge 
+8	 · time
+9	 · time 
+10	 · no.
+11	 · total 
+12	 · counted
+13	 · pick difficulty
+14	 · Q
+15	 — total 
+16	 events
+17	 events, random pick of 
+18	
+19	 · total 
+20	, accepted 
+21	
+22	 · of 
+23	 pairs
+24	 finished 
+25	 declined the invite
+26	
+27	 steps
+28	No.
+29	 invites you to an Ironman
+30	 events
+31	 done
+32	 done · 
+33	 events (now 
+34	 events back-to-back; lowest total time wins
+35	 events, or pick 
+36	 events, tap to start
+37	(Q
+38	/8 · time
+39	/8 time
+40	/8 questions
+41	12 pairs
+42	15 tiles + 1 gap
+43	18 pairs
+44	Add/sub within 20
+45	20 questions
+46	Score more for more correct answers in 20 questions.
+47	20 mental-math questions; accuracy and time decide
+48	20 rounds: tap the ink color, not the meaning
+49	24 pairs
+50	3 pairs
+51	4×4
+52	4 colors
+53	5 colors
+54	6×6
+55	6 pairs
+56	6 colors
+57	8 tiles + 1 gap
+58	8 pairs
+59	9×9
+60	= ? Pick an answer
+61	PK · start challenge
+62	PK · challenge 
+63	Board is locked during PK
+64	Questions are locked during PK
+65	Puzzle is locked during PK
+66	PK duel
+67	PK duel · 
+68	PK invite
+69	Back
+70	Next
+71	Mismatches flip back
+72	Not too hard
+73	Two different cards show briefly, then flip back—remember where they were.
+74	Medium
+75	×÷ / mixed
+76	Only solo practice can be saved
+77	Today 
+78	From 
+79	Start at 1 and tap upward; clear them all to finish.
+80	Randomly draw 3 of 7 events, or pick your own 3; lowest total time wins
+81	Start where only one fits
+82	Start at the rabbit top-left, reach the apple bottom-right.
+83	You 
+84	You correct
+85	Stronger you!
+86	Faster you!
+87	You win!
+88	E.g. the word “red” in blue ink: pick blue, not red.
+89	Finish every event in turn; lowest total time wins
+90	Save
+91	Save progress
+92	×N / alternating
+93	Find a cell with only one candidate, then reason outward to fill the grid.
+94	Get the first row and column right, then work through the rest.
+95	Clear edge tiles first to open up more paths.
+96	Tap one card, then another; a match stays face up.
+97	Check the gap first
+98	Measure the gap between neighbours; a constant gap means arithmetic.
+99	Memorize corners and edges first; pair what you know before exploring.
+100	Say it in your head first
+101	Starter
+102	All done!
+103	Everyone finished—final standings are in
+104	Board cleared!
+105	All tapped!
+106	All pairs found!
+107	8 rounds; digits grow and flash time shrinks.
+108	Retry
+109	Try once more
+110	Keep going
+111	Play again
+112	Check the ratio
+113	More conflict, harder
+114	Score 
+115	Chunk it
+116	Delete
+117	Left 
+118	+ − ×
+119	Check the events, then set difficulty on the right
+120	Start challenge
+121	Challenge (reach the target first to get a code)
+122	Challenge (finish first to get a code)
+123	Cancel
+124	You can go around the outside
+125	Practice / PK
+126	Practice / PK / Online
+127	Merge matching numbers, aim higher
+128	Target reached!
+129	Same board and target; first to the target wins. Local demo for now
+130	Same-board race
+131	Same-board race · 
+132	Same-board race · same start, first to the target wins
+133	Same-board race · same puzzle, faster time wins
+134	Same-board race · same cards, faster time wins
+135	Same-board race · same puzzle, faster time wins
+136	Same-maze race · same maze, fewest steps and fastest time
+137	Same-set race · same questions or maze, accuracy and time
+138	Same-set race · same questions, accuracy and time
+139	Same-set race · same puzzle, faster time wins
+140	Same-set race · same set, more correct and faster wins
+141	Same set, same flash pace; correct first, then time. Local demo for now
+142	 (
+143	Swipe one way; tiles slide to the edge and matching ones merge once.
+144	Hard
+145	Hard adds Fibonacci (sum of the last two) and squares.
+146	Fixed 20 questions
+147	20 questions where meaning and ink color clash; tap the ink color, not the meaning.
+148	20 questions—get them all; longer streaks score more per question.
+149	20 questions; correct answers build a streak and harder sums score more. Scored on accuracy and time.
+150	20 questions; a wrong answer only resets the streak. Accuracy and time decide.
+151	Tile Link
+152	Online PK
+153	Online PK · 
+154	Online PK · pick rivals (up to 5)
+155	Online PK results
+156	Online service unreachable—check your connection
+157	Keep practicing
+158	Copy challenge code
+159	Dopamine Brain Gym
+160	Misses 
+161	Miss = +1s
+162	Misses are recorded only and do not affect your time. Online racing comes later; local for now
+163	Each miss adds +1s. Online racing comes later; local for now
+164	If blocked, route around the outside—no more than two turns.
+165	If each number is 2× or 3× the previous one, use the ratio.
+166	Done
+167	Done!
+168	Rival
+169	Rival was faster
+170	Saved · 
+171	Finished 
+172	Accepted, waiting to start
+173	Picked 
+174	Start
+175	Start race
+176	Start practice
+177	Start (local)
+178	Online now 
+179	Flash Recall
+180	Quick brain drills
+181	My nickname (1–5 letters or digits)
+182	or join a friend’s challenge
+183	Swipe on the maze or use the arrows below; walls block you.
+184	Tie!
+185	Find two matching tiles and link them to clear; clear them all to finish.
+186	Link two matching tiles with at most two turns to clear them.
+187	Match and link tiles
+188	Pattern Hunt
+189	Tip: first row first
+190	Tip: clear the edges
+191	Tip: keep big tiles in a corner
+192	Tip: memorize pairs
+193	Order 1..N with the gap at bottom-right. Faster is better.
+194	Chunk long numbers like 52-97-1—it sticks better.
+195	Put 1, 2, 3… in order with the gap at bottom-right to finish.
+196	Slide the numbers back in order
+197	Park the biggest tile in a corner and swipe the other three ways.
+198	Tap 1..N fast; less time and fewer misses is better.
+199	Find the numbers in order

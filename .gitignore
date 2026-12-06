@@ -1,6 +1,12 @@
 # icon candidate drafts (local only)
+icon-options/
 *-icon-options/
+
+# 图标生成器目录下只提交 .py，预览页与测试 SVG 不入库
+icon-styles/*.html
+icon-styles/t*.svg
 
 # tests
 node_modules/
 tests/node_modules/
+tests/_*.js

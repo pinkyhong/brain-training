@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect x="4" y="4" width="56" height="56" rx="16" fill="#FFF4D6"/>
-<circle cx="17" cy="24" r="7" fill="#FF6B9D"/><circle cx="32" cy="24" r="7" fill="#4ECDC4"/><circle cx="47" cy="24" r="7" fill="#FF6B9D"/>
-<circle cx="17" cy="43" r="7" fill="#4ECDC4"/><circle cx="32" cy="43" r="7" fill="#FFC93C"/><circle cx="47" cy="43" r="7" fill="#9B5DE5"/>
-<path d="M14 32h36" stroke="#5B4A86" stroke-width="2.5" stroke-dasharray="3 4" stroke-linecap="round"/>
-<path d="M44 38l5 5-5 5" fill="none" stroke="#5B4A86" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="gA0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FBF0F5"/></linearGradient><filter id="fA0" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#703550" flood-opacity=".20"/></filter></defs><rect x="2" y="2" width="96" height="96" rx="28" fill="url(#gA0)"/><rect x="2" y="2" width="96" height="96" rx="28" fill="none" stroke="#F5D2E2" stroke-width="2.5"/><circle cx="24" cy="22" r="15" fill="#4ECDC4" opacity=".15"/><g filter="url(#fA0)"><circle cx="23" cy="71" r="10" fill="#F1A8C6"/><circle cx="50" cy="55" r="13.5" fill="#E06AA0"/><circle cx="77" cy="35" r="17" fill="#4ECDC4"/></g></svg>

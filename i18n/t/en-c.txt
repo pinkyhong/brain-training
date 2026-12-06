@@ -1,0 +1,16 @@
+387	Invited 
+388	Retries so far: 
+389	Start race
+390	Decline
+391	Accept
+392	Tap the ink color of this word, not its meaning
+393	Waiting for rivals to accept
+394	Pick an answer
+395	Pick rivals
+396	Ironman requires every event—no skipping
+397	Clear
+398	Clear all saves?
+399	This deletes every saved game on this device. It cannot be undone.
+400	Clear all
+401	All saves cleared
+402	No saves to clear

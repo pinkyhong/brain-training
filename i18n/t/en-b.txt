@@ -1,0 +1,187 @@
+200	Type in order
+201	Challenge
+202	Challenge complete!
+203	The code carries the same difficulty and random seed; finish the same number of questions and accuracy plus time decide
+204	Challenge code copied
+205	Invalid challenge code
+206	New question
+207	Accept PK · off
+208	Accept PK · on
+209	Accept / decline
+210	Hints 
+211	Hints 3
+212	Undo
+213	How: flip two at a time
+214	How: swipe to merge
+215	How: tap the tile next to the gap
+216	Erase
+217	Numbers flash briefly, then you type them back in order.
+218	Tiles only slide into the adjacent gap—no diagonals, no jumping.
+219	2048 Merge
+220	Numbers flash, then you key them back in order. 8 rounds, easy to hard.
+221	Flash numbers, type them in order
+222	Sudoku
+223	Sudoku solved!
+224	Fibonacci / squares
+225	Tutorial
+226	New game
+227	Method: peripheral scanning
+228	No moves left—reshuffled
+229	Nickname saved
+230	currently 
+231	No one else online (they need this page open with “Accept PK” on)
+232	No one else online yet—open this with a friend
+233	More modes
+234	Up to 5 rivals
+235	not yet 
+236	Target not reached
+237	Target missed
+238	Round complete
+239	Game over
+240	Device 
+241	Event not passed
+242	Standard
+243	orange
+244	correct
+245	Correct 
+246	correct is 
+247	Steps 
+248	Fewer steps is better
+249	Each column holds 1–N exactly once too.
+250	Every row needs 1–N with no repeats; the highlighted row shows it.
+251	each box
+252	columns too
+253	A few minutes a day, a sharper mind
+254	A few minutes daily sharpens attention and visual search.
+255	Each move spawns a tile; the game ends when the board fills with no merges left.
+256	No repeats in any row, column, or box—fill the grid by logic.
+257	No saved game to resume
+258	Careful: a full board ends it
+259	After they vanish, repeat them in your head before tapping.
+260	mixed
+261	Swipe or use the arrows to walk the maze from the top-left rabbit to the bottom-right apple; fewer steps, faster time.
+262	Swipe tiles; equal numbers merge and double—reach the target to clear.
+263	Slide to move
+264	Slide your way to the exit
+265	Sliding Puzzle
+266	Tap the ink color of this word, not its meaning
+267	Tap the tile next to the gap
+268	Tap a tile next to the gap and it slides in.
+269	A wrong tap costs 1 miss (+1s at the end), so steady beats rushed.
+270	Time
+271	Time 
+272	Time + steps
+273	Target
+274	Target 
+275	Target 1024
+276	Target 128
+277	Target 512
+278	Goal: 20-question streak
+279	Goal: match them all
+280	Goal: reach the target number
+281	Goal: find the exit
+282	Goal: restore the order
+283	Goal: tap in order
+284	Goal: recall in order
+285	Goal: clear the matching tiles
+286	Equal numbers merge and double; reach the target (128 / 512 / 1024) to clear.
+287	Read the sequence, pick the next
+288	Watch the ink, not the word
+289	Spot the pattern—what comes next?
+290	True online play (presence, invites, accept/decline) arrives with the backend; local for now
+291	Keep your eyes near the center and use peripheral vision—faster than scanning.
+292	Steady climb
+293	idle
+294	Notes
+295	No.
+296	No. 
+297	Q 1/8
+298	arithmetic
+299	Waiting for the others… (
+300	Waiting for rivals to accept—invited 
+301	Wrong—this question restarts
+302	A wrong answer resets the streak but costs no time; accuracy and time decide.
+303	A miss only resets the streak
+304	Wrong—answer this one again
+305	Easy
+306	Easy is add/sub within 20; medium adds ×; hard adds ÷ and mixed.
+307	The outlined 2×2 box needs 1–4 once each.
+308	Paste challenge code
+309	purple
+310	Total time 
+311	red
+312	red (blue)
+313	Practice
+314	Practice · 
+315	Practice mode
+316	Practice mode · saved
+317	Resume last game
+318	Resume last game 
+319	Resume last game · 
+320	green
+321	green yellow purple
+322	Flip two matching cards to pair them; pair them all to finish.
+323	Flip two matching cards to pair them; pair them all, faster is better.
+324	Flip and match—a memory test
+325	Online same-board racing is coming; this is a local demo
+326	Pick events
+327	Schulte Grid
+328	Stroop Test
+329	blue
+330	Read the pattern in 4 numbers and pick the 5th from 4 options; 12 rounds.
+331	Rule: up, down, left, right only
+332	Rule: at most two turns
+333	Rule: no repeats per row
+334	Time and steps are both tracked—solve it, then shorten it.
+335	Remember this number
+336	Remember this number…
+337	Memory Match
+338	Set nickname
+339	Visit stats
+340	Pick a cell first
+341	First choose 
+342	Pick at least 1 rival
+343	Choose 
+344	Easy warm-up
+345	Target reached!
+346	Back
+347	Home
+348	No one has accepted yet
+349	That cell is already empty
+350	That is a given number—cannot erase
+351	Advanced
+352	Streak 
+353	Links run horizontally or vertically with at most two turns; they cannot cross other tiles.
+354	Maze Escape
+355	Pick rivals—chosen 
+356	Choose a board
+357	Choose difficulty
+358	Gets harder
+359	Mental Math
+360	Fill by logic, no repeats
+361	Pairs 
+362	Restart
+363	Shuffle
+364	Redraw
+365	Retry this event
+366	Ironman 3
+367	Ironman 5
+368	Ironman 8
+369	Ironman in progress—finish this event to continue
+370	Ironman requires every event—no skipping. Retries so far: 
+371	Draw 3 events at random or pick your own; lowest total time wins
+372	Draw 5 events at random or pick your own; lowest total time wins
+373	Draw 8 events at random or pick your own; lowest total time wins
+374	Random draw
+375	Difficulty 
+376	3 digits
+377	Difficulty is one notch easier; “Hard” here matches the old medium
+378	Harder means more colors and more meaning–color clashes.
+379	Choose difficulty
+380	 events 
+381	Q 
+382	yellow
+383	 (you)
+384	, cannot generate a code
+385	, round lost
+386	; up to 5
