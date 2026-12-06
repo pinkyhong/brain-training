@@ -3,6 +3,18 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 版本栏与在线更新 — 2026-12-06
+
+### 首页底部版本栏
+
+首页最底部新增一行版本信息：网页版本 + App 版本。原生壳在 `onPageFinished` 里注入 `window.BT_APP_VERSION`，浏览器打开时显示「浏览器」。四语均已同步。
+
+### 在线更新提示（APK 走 Cloudflare Pages 中转）
+
+- 网页启动后异步读取 `version.json`（优先 CF Pages，失败退回 GitHub Pages / Gitee），发现新版本就在版本栏显示「有新版本 vX.Y.Z」和「下载更新」按钮。
+- **下载链接走 `https://brain-training-cn.pages.dev/brain-training.apk`，不走 GitHub Release 直链**——实测 CF 国内约 270 KB/s，比 GitHub 快得多。
+- `version.json` 与 APK 由 `build_bt.sh` 在打包时生成到 `android-apk-build/cf_update/`，`deploy_cf.sh` 一并上传；网页版本从 `index.html` 的 `WEB_VER` 常量自动提取，App 版本取自构建脚本的 `VN`，两处不用手改。
+
 ## 网页修复 — 2026-12-06
 
 ### 修「卓易通里连连看部分水果图形缺失」
