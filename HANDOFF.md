@@ -229,3 +229,34 @@ APK **1.1.6** 的 `assets/index.html` 为 257861 字节（含铁人八项/无彩
 - 验证：11 游戏 × 12 视口（320 宽起）对局页零裁切零横向溢出；冒烟 0 JS 报错；存档写入/读回正确。
 
 > 待真机：iOS 手势、软键盘弹起、鸿蒙 WebView；若朋友「字体变大」是系统字体缩放，需在 `MainActivity` 加 `setTextZoom(100)` 并发 1.1.7。
+
+---
+
+## 13. 2026-12-06 发布 + APK 1.1.8（通道修复）
+
+### 网页（已推三通道，commit `0d7e077`）
+- 生产 `pinkyhong.github.io/brain-training` ✅ 262190B，md5 `3aed5992…` 与本地一致
+- 测试 `pinkyhong.github.io/brain-training-test` ✅（同步时剔除了 `.github/workflows/deploy.yml`，测试仓是分支部署）
+- Gitee `sudoku-pwa@brain-training` ✅ 文件已更新
+
+### 发布踩坑（重要）
+1. **测试仓会 non-fast-forward**：dev 分支上有大量 `Merge ... into tmp-test` 部署提交。不能 `git push test master`
+   直接推，也不能 force（会把生产的 `deploy.yml` 带进测试仓、与分支部署打架）。
+   做法：临时分支基于 `test/master` → `git checkout master -- .` → 删掉 `.github` → `git add -u` → commit → `git push test HEAD:master`。
+   注意**别用 `git add -A`**，会把本地未跟踪的 `icon-options/` 设计稿一起提交。
+2. **`gitee.com/.../raw/...` 已被内容审核稳定拦截**：请求 302 到带 signature 的 `raw.giteeusercontent.com`，
+   该链返回 `451 The content may contain violation information`。而**裸域名**（不带 signature）
+   `https://raw.giteeusercontent.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html` 直接 200。
+   → 1.1.8 起 `GITEE_BASE` 改裸域名。
+3. **`rawcdn.githack.com` 返回 175KB 截断旧版**（正常 262KB），`fetchBytes` 只校验标题能过，会把用户带进旧界面 → 整层移除。
+4. **jsDelivr 兜底原来固定在 `@125e172`**（很旧），改成 `@master`。
+
+### APK 1.1.8 / versionCode 10
+- `setTextZoom(100)`：锁死系统字体缩放，解决「用户调大系统字号 → WebView 整体放大 → 布局溢出」。
+- 通道最终顺序：GitHub Pages → Gitee 裸域名 → jsDelivr `@master` → Cloudflare Pages → 本地 assets。
+- 签名 SHA-256 `f3e55c7b…bd5f` 与 1.1.6 一致，可直接覆盖安装。
+- 产物：`../多巴胺脑力锻炼营.apk`、`../多巴胺脑力锻炼营-1.1.8.apk`。
+- 本机无 adb 设备，**真机安装验证待做**。
+
+### 注意
+- `android-apk-build/` 不在任何 git 仓库里（工作区根目录无 `.git`），APK 壳源码只有本地一份，建议单独备份。

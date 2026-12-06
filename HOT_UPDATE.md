@@ -1,12 +1,23 @@
-# 在线热更新说明（APK 1.1.6 起；1.1.4 为旧壳）
+# 在线热更新说明（APK 1.1.8 起；1.1.4 为旧壳）
 
 ## 结论
 
-从 **1.1.4** 开始 APK 是 WebView 壳；**1.1.6** 起主通道改为 GitHub Pages，解决 jsDelivr `@master` 分支缓存导致新网页不生效的问题。
+从 **1.1.4** 开始 APK 是 WebView 壳；**1.1.6** 起主通道改为 GitHub Pages，解决 jsDelivr `@master` 分支缓存导致新网页不生效的问题；**1.1.8** 修了三处通道隐患（见下）。
 
 - 启动时优先加载线上网页；
 - 以后改网页只要推 GitHub（并同步 Gitee 备用分支），朋友**重开 App 就是新版**，不需要再发 APK；
 - 只有改原生壳（`MainActivity.java`、权限、图标、包名、远程地址）才需要重新打 APK。
+
+### 1.1.8 原生壳修复（2026-12-06）
+
+| 问题 | 现象 | 修法 |
+|---|---|---|
+| Gitee 备用链失效 | `gitee.com/.../raw/...` 会 302 到带 signature 的地址，该链被内容审核拦成 **451**，国内备用等于没有 | 改用裸域名 `raw.giteeusercontent.com`（实测 200，1.0~1.3s） |
+| jsDelivr 兜底是旧版 | 固定 `@125e172` commit，落到这一层拿到的是旧游戏界面 | 改成 `@master`，跟随最新 |
+| githack 层有害 | `rawcdn.githack.com` 返回 **175KB 截断旧版**，但校验只查标题能通过，用户会进旧界面 | 整层移除 |
+| 系统字体缩放 | 用户把 Android 系统字号调大时，WebView 整体放大导致布局溢出、键盘被裁 | `settings.setTextZoom(100)` 锁死 |
+
+> **2026-12-06 网页更新**：手机横屏对局页改左右分栏（快闪/数独/迷宫不再被裁）、输入框 16px 防 iOS 聚焦放大、`touch-action:manipulation` 禁双击缩放、`text-size-adjust` 防安卓字体增强、空存档不再污染「继续上一局」、迷宫难度参数容错。网页改动已推三通道，**无需重发 APK**；但要让旧壳自动切到可用备用源，需装 **1.1.8**。
 
 > **2026-12-05 网页更新**：新增速算冲刺 / 迷宫逃脱 / 找规律 / 色词干扰 4 个游戏，并全部接入 PK / 在线 PK；速算与色词固定 20 题、找规律 12 题；题面改糖果数字格子，迷宫改用兔子/苹果图标；新增铁人八项，色词选项统一浅色底、无彩色点。1.1.4 及以前的 APK 需安装本次 **1.1.6**；之后网页更新会自动生效。
 
@@ -17,10 +28,12 @@
    - HTML 内容：原生请求 Pages 首页（带 `?v=` 参数），推送后 10 分钟内自动更新
    - icons / `supabase.js` / manifest：同源走 GitHub Pages
 2. **Gitee 国内备用**
-   - document URL：`https://gitee.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html`
-   - HTML 内容：原生请求 Gitee raw（Gitee 返回 `text/plain`，壳强制按 `text/html` 渲染）
+   - document URL：`https://raw.giteeusercontent.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html`
+   - HTML 内容：原生请求 Gitee raw 裸域名（Gitee 返回 `text/plain`，壳强制按 `text/html` 渲染）
    - icons / `supabase.js` / manifest / sw.js：**由 APK 内置 assets 直接返回**，不依赖 Gitee 的 MIME
-3. **rawcdn / jsDelivr 固定 commit / Cloudflare Pages**：rawcdn 第三，`@125e172` 第四，`brain-training-cn.pages.dev` 最后兜底
+   - ⚠️ 不要用 `gitee.com/.../raw/...`：它会 302 到带 signature 的地址，那条链被内容审核拦成 451
+3. **jsDelivr `@master` / Cloudflare Pages**：jsDelivr 跟随 master 第三，`brain-training-cn.pages.dev` 最后兜底
+   （原第三层 `rawcdn.githack.com` 已移除：实测返回 175KB 截断旧版）
 4. **本地兜底**：`file:///android_asset/index.html`（断网可用）
 
 ## 关于 Gitee
@@ -30,7 +43,9 @@
   - 把 `brain-training` 仓库的 `master` 推到你已有的 `pinkyhong/sudoku-pwa` 仓库的 `brain-training` 分支；
   - App 用原生请求读取该分支的 `index.html`（Gitee raw）；
   - 其余资源用 APK 本地包，规避 Gitee raw 把 JS/HTML 返回成 `text/plain` 的问题。
-- 新提交首次访问偶尔会返回 `451 The content may contain violation information`（Gitee 内容扫描），壳会自动重试一次；仍失败则继续走 GitHub Pages / 本地。
+- 新提交首次访问偶尔会返回 `451 The content may contain violation information`（Gitee 内容扫描），壳会自动重试一次；仍失败则继续走 jsDelivr / Cloudflare Pages / 本地。
+- **2026-12-06 实测**：`gitee.com/.../raw/` 入口对 `index.html` 已稳定返回「302 → 带 signature 地址 → 451」，不是首次扫描的偶发现象；而裸域名 `raw.giteeusercontent.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html` 直接 200 且内容与本地 md5 一致。所以 1.1.8 起统一走裸域名。
+- 若哪天裸域名也被拦，可在 Gitee 网页端把该分支改名为 `brain-training2` 重新推一份（同内容新仓库路径通常能绕过扫描缓存），再改壳里的常量。
 
 ## 以后怎么更新
 
@@ -51,7 +66,7 @@ git push git@gitee.com:pinkyhong/sudoku-pwa.git master:brain-training
 ../android-apk-build/purge_jsdelivr.sh
 ```
 
-朋友端：**完全退出 App 再打开**即可；主通道从 rawcdn 实时取 HTML，通常不用等缓存。
+朋友端：**完全退出 App 再打开**即可；主通道走 GitHub Pages（带 `?v=` 时间桶，10 分钟内自动更新）。
 
 ## 什么时候还要发 APK
 
@@ -69,7 +84,7 @@ git push git@gitee.com:pinkyhong/sudoku-pwa.git master:brain-training
 
 当前 Gitee raw 是零成本备用，但属于“借用 raw 文件”，不是正式静态托管。要更稳可以：
 
-- 腾讯云 EdgeOne Pages / 腾讯云 COS / 阿里云 OSS / 华为云 OBS：开静态网站托管 + HTTPS，把 `PRIMARY` / `HTML_FRESH` / `GITEE_HTML` 替换成桶域名；
+- 腾讯云 EdgeOne Pages / 腾讯云 COS / 阿里云 OSS / 华为云 OBS：开静态网站托管 + HTTPS，把 `PRIMARY` / `GITEE_HTML` 替换成桶域名；
 - 这些需要你的云账号，配一次即可；之后仍然只更新网页，不用发 APK。
 
 ## 打包命令
@@ -82,11 +97,14 @@ cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/android-apk-build
 
 当前交付：
 
-- `多巴胺脑力锻炼营.apk`（**1.1.6**，主通道 GitHub Pages，含 Gitee / rawcdn / jsDelivr 固定 commit / Cloudflare Pages 备用）
-- `多巴胺脑力锻炼营-1.1.6.apk`（同名版本副本）
+- `多巴胺脑力锻炼营.apk`（**1.1.8**，versionCode 10，主通道 GitHub Pages，Gitee 裸域名 / jsDelivr `@master` / Cloudflare Pages 备用，已锁 `setTextZoom(100)`）
+- `多巴胺脑力锻炼营-1.1.8.apk`（同名版本副本）
+- `多巴胺脑力锻炼营-1.1.6.apk` / `多巴胺脑力锻炼营-1.1.5.apk`（旧版，备用通道有缺陷）
 - `多巴胺脑力锻炼营-1.1.4.apk`（旧版）
 - `多巴胺脑力锻炼营-1.1.3.apk` / `多巴胺脑力锻炼营-1.1.2.apk` / `多巴胺脑力锻炼营-1.1.1.apk` / `多巴胺脑力锻炼营-1.1.0.apk`（旧版）
 - `多巴胺脑力锻炼营.1.0.0.apk`（旧版备份）
+
+> 签名证书 SHA-256 全程一致（`f3e55c7b…bd5f`），可直接覆盖安装，无需卸载。
 
 ## 验证
 
@@ -99,9 +117,8 @@ adb logcat -s BrainTraining:I
 正常主通道日志：
 
 ```text
-load primary: https://cdn.jsdelivr.net/gh/pinkyhong/brain-training@master/index.html
-html source=jsdelivr
-intercept ok, html bytes=208501
+html source=pages
+intercept ok, html bytes=262190
 dom {"t":"多巴胺脑力锻炼营","bt":"object","sup":"object","ico":192,"keys":4,...}
 ```
 
@@ -115,8 +132,8 @@ adb shell am start -n com.pinkyhong.brain/.MainActivity --ez force_gitee true
 
 ```text
 debug force gitee
-gitee html ok, bytes=...
-page finished: https://gitee.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html
+gitee html ok, bytes=262190
+page finished: https://raw.giteeusercontent.com/pinkyhong/sudoku-pwa/raw/brain-training/index.html
 dom {"t":"多巴胺脑力锻炼营","bt":"object","sup":"object","ico":192,"keys":4,...}
 ```
 
@@ -124,7 +141,8 @@ dom {"t":"多巴胺脑力锻炼营","bt":"object","sup":"object","ico":192,"keys
 
 ## 风险说明
 
-- rawcdn.githack / jsDelivr / Gitee raw 都是第三方通道，可能限流或临时不可达；代码里已有 GitHub Pages / 本地兜底。
-- Gitee 内容扫描可能对新提交短暂返回 451；已加重试一次。
+- jsDelivr / Gitee raw / Cloudflare Pages 都是第三方通道，可能限流或临时不可达；代码里已有 GitHub Pages / 本地兜底。
+- jsDelivr 对 `@master` 有约 12 小时分支缓存，发版后立即落到这一层可能仍拿到上一版；它只是第三优先，可接受。
+- Gitee 内容扫描可能对新提交短暂返回 451；`gitee.com/.../raw/` 入口已被稳定拦截，**1.1.8 起改用裸域名** `raw.giteeusercontent.com`。
 - 远程页面来自你自己的仓库；请保护好 GitHub / Gitee 账号，避免仓库被改。
 - 第三方 CDN 只拿到公开网页文件，不接触用户数据；在线功能仍走 Supabase。
