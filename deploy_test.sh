@@ -10,9 +10,9 @@
 set -e
 cd "$(dirname "$0")"
 
-if [ -n "$(git status --porcelain)" ]; then
-  echo "✗ 工作区有未提交改动，请先提交或 stash："
-  git status --short
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "✗ 有未提交的已跟踪文件改动，请先提交或 stash："
+  git status --short --untracked-files=no
   exit 1
 fi
 
