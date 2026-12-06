@@ -260,3 +260,15 @@ APK **1.1.6** 的 `assets/index.html` 为 257861 字节（含铁人八项/无彩
 
 ### 注意
 - `android-apk-build/` 不在任何 git 仓库里（工作区根目录无 `.git`），APK 壳源码只有本地一份，建议单独备份。
+
+---
+
+## 14. 2026-12-06 首页统计改双通道（commit `129334f`）
+
+- 原实现：只走第三方 `abacus.jasoncameron.dev`（今日 23 / 累计 101 时可用，0.9s）。
+- 现在：**① 优先 Supabase RPC `bt_track_visit` → ② 失败自动回退 abacus → ③ 都失败保留缓存值**。
+- 建表脚本：`supabase/bt_visits.sql`（含表、索引、RLS、`security definer` 函数、权限收紧）。
+  在 Supabase 控制台 SQL Editor 粘一次即可，**前端无需再改**。
+- 已验证（RPC 尚未建表 → 404）：自动回退 abacus，首页正常显示 `今日 24 / 累计 102`，无 JS 报错，`bt_uid`/`bt_stats_cache` 均正常写入。
+- 注意：`bt_uid` 是前端随机匿名串，不含个人信息；与 PK 的 `selfId` 是两套，互不影响。
+- 建表后累计数会从 1 重新开始，SQL 末尾有可选的「把 abacus 历史数搬过来」的注释语句。
