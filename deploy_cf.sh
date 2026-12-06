@@ -21,6 +21,20 @@ BRANCH="${CF_BRANCH:-main}"
 DIST="${TMPDIR:-/tmp}/cf_dist_$$"
 ZIP="$(cd .. && pwd)/brain-training-cf-upload.zip"
 
+# 0) 取凭据：环境变量 > 本地文件（文件权限必须是 600，且绝不能进 git）
+#    存法见 docs/开发经验.md 第 4 节「Cloudflare 令牌」
+CRED_DIR="$HOME/.config/cloudflare"
+if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] && [ -f "$CRED_DIR/api_token" ]; then
+  CLOUDFLARE_API_TOKEN="$(tr -d '[:space:]' < "$CRED_DIR/api_token")"
+  echo "→ 已从 $CRED_DIR/api_token 读取令牌"
+fi
+if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ] && [ -f "$CRED_DIR/account_id" ]; then
+  CLOUDFLARE_ACCOUNT_ID="$(tr -d '[:space:]' < "$CRED_DIR/account_id")"
+  echo "→ 已从 $CRED_DIR/account_id 读取账号 ID"
+fi
+export CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-}"
+export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-}"
+
 # 1) 组装静态文件：只发运行时需要的，不带开发文档 / 脚本
 rm -rf "$DIST"
 mkdir -p "$DIST"
@@ -66,5 +80,19 @@ npx -y wrangler@4 pages deploy "$DIST" \
 
 rm -rf "$DIST"
 echo
-echo "✓ 部署完成，请验证："
-echo "  curl -s https://$PROJECT.pages.dev/index.html | md5   # 应等于 $MD5"
+echo "→ 校验线上版本（最多等 90s，Pages 边缘缓存有延迟）"
+FOUND=0
+for i in $(seq 1 18); do
+  sleep 5
+  curl -s --max-time 20 "https://$PROJECT.pages.dev/index.html?cb=$RANDOM$i" -o "$DIST.chk"
+  if command -v md5 >/dev/null 2>&1; then GOT=$(md5 -q "$DIST.chk"); else GOT=$(md5sum "$DIST.chk" | cut -d' ' -f1); fi
+  if [ "$GOT" = "$MD5" ]; then
+    echo "✓ 已一致：$GOT（用时 $((i*5))s）"; FOUND=1; break
+  fi
+  echo "   [$((i*5))s] $GOT"
+done
+rm -f "$DIST.chk"
+if [ "$FOUND" != 1 ]; then
+  echo "✗ 未收敛，过几分钟再 curl 一次核对（CDN 缓存）；部署本身可能已成功"
+  exit 2
+fi
