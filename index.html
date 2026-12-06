@@ -11,7 +11,7 @@
 <title>多巴胺脑力锻炼营</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;overflow:hidden;overscroll-behavior:none;}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;}
   body{margin:0;font-family:'Nunito','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
        color:#2A2440;background:#F3EBD9;overflow:hidden;}
   :root{--purple:#9B5DE5;--pink:#FF6B9D;--teal:#4ECDC4;--yellow:#FFC93C;--blue:#5B8DEF;--orange:#FF9F1C;--green:#6BCB77;--text:#2A2440;--text2:#6B6480;}
@@ -23,7 +23,7 @@
   .screen{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:flex-start;
     overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;
     padding:calc(env(safe-area-inset-top,0px) + 14px) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 22px) calc(env(safe-area-inset-left,0px) + 16px);}
-  #play,#flplay,#mgplay,#sdplay,#linkplay,#memplay,#schplay,#triplay{overflow:hidden;-webkit-overflow-scrolling:auto;}
+  #play,#flplay,#mgplay,#sdplay,#linkplay,#memplay,#schplay,#triplay,#ngplay{overflow:hidden;-webkit-overflow-scrolling:auto;}
   .screen.active{display:flex;animation:in .35s ease;}
   @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .wrap{width:100%;max-width:720px;display:flex;flex-direction:column;gap:16px;margin:0 auto;}
@@ -76,6 +76,8 @@
   .board{--n:3;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);
     gap:clamp(6px,1.6vw,12px);background:#EAE3F6;border-radius:22px;padding:clamp(8px,2.2vw,14px);box-shadow:0 16px 40px rgba(90,70,140,.16);}
   #board,#mgBoard,#flPad,#sdBoard,#linkBoard,#memBoard,#schBoard{touch-action:none;}
+  /* 防 iOS 双击放大：按钮/卡片只保留单击（仍允许双指缩放与滑动滚动） */
+  button,.proj-card,.mode-card2,.size-card,.ng-opt,.ng-color,.fl-key,.sd-key,.mg-key,.agenda,.ol-user{touch-action:manipulation;}
   .cell{display:flex;align-items:center;justify-content:center;border-radius:14px;font-weight:900;color:#fff;user-select:none;}
   .cell.blank{background:#DAD2EE;}
   .cell.tile{cursor:pointer;box-shadow:inset 0 -4px rgba(0,0,0,.12),0 4px 10px rgba(90,70,140,.14);transition:transform .08s;}
@@ -88,7 +90,7 @@
   .pk-card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 16px 40px rgba(90,70,140,.16);display:flex;flex-direction:column;gap:10px;}
   .lab{font-size:13px;font-weight:800;color:var(--text2);}
   .nickrow,.joinrow{display:flex;gap:8px;}
-  .nickrow input,.joinrow input{flex:1;border:1px solid #E7E2F2;border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;color:var(--text);min-width:0;}
+  .nickrow input,.joinrow input{flex:1;border:1px solid #E7E2F2;border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;color:var(--text);min-width:0;}
   .nickrow button{border:none;border-radius:12px;padding:0 14px;background:#EFEAF9;color:#6E4FD0;font-weight:800;font-family:inherit;font-size:13px;cursor:pointer;}
   .joinrow button{border:none;border-radius:12px;padding:0 16px;background:#6E4FD0;color:#fff;font-weight:800;font-family:inherit;font-size:14px;cursor:pointer;}
   .or{text-align:center;color:#9A96B0;font-weight:700;font-size:12px;margin:2px 0;}
@@ -336,6 +338,51 @@
     .hero h1{font-size:clamp(20px,4vw,30px);}
     .board-wrap{width:min(70vw,54vh,460px);}
     .wrap{gap:10px;}
+  }
+  /* === 手机横置（矮屏）对局页适配：左右分栏，避免内容被裁 === */
+  @media (orientation:landscape) and (max-height:540px){
+    .screen{padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px);}
+    .topbar{min-height:34px;}
+    .icon-btn{width:34px;height:34px;border-radius:11px;font-size:18px;}
+    .topbar .tm{font-size:17px;}
+    .topbar .lv,.topbar .room{font-size:10px;min-height:0;line-height:1.25;}
+    .hud{font-size:12px;} .hud b{font-size:14px;}
+
+    /* 快闪记忆：左题面 / 右键盘 */
+    #flplay .play-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto auto;
+      align-content:center;justify-content:center;column-gap:16px;row-gap:6px;}
+    #flplay .topbar{grid-column:1/3;}
+    #flplay .fl-stage{grid-column:1;width:auto;min-height:50px;padding:4px 10px;font-size:clamp(18px,6vh,30px);}
+    #flplay .fl-prompt{display:none;}
+    #flplay .fl-input{grid-column:1;min-height:32px;}
+    #flplay .fl-slot{width:clamp(26px,6.4vw,38px);height:clamp(30px,7.2vw,42px);font-size:clamp(16px,4.6vw,22px);}
+    #flplay .fl-pad{grid-column:2;grid-row:2/6;align-self:center;width:min(42vw,290px);}
+    #flplay .fl-key{padding:6px 0;font-size:17px;border-radius:11px;}
+    #flplay .hud{grid-column:1;justify-content:flex-start;gap:18px;}
+
+    /* 数独：左盘 / 右操作+键盘 */
+    #sdplay .sd-play-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto;
+      align-content:center;justify-content:center;column-gap:16px;row-gap:6px;}
+    #sdplay .sd-top{grid-column:1/3;grid-row:1;}
+    #sdplay .sd-board-wrap{grid-column:1;grid-row:2/5;width:min(46vw,80vh,340px);}
+    #sdplay .sd-status{grid-column:2;grid-row:2;width:auto;justify-content:flex-start;gap:14px;font-size:12px;}
+    #sdplay .sd-actions{grid-column:2;grid-row:3;width:auto;}
+    #sdplay .sd-act{padding:6px 8px;font-size:12px;}
+    #sdplay .sd-pad{grid-column:2;grid-row:4;width:auto;}
+    #sdplay .sd-key{padding:7px 0;font-size:15px;}
+
+    /* 新游戏：压缩卡片，迷宫方向键挪到右侧 */
+    #ngplay .play-wrap{gap:6px;}
+    #ngplay .ng-stage{gap:8px;}
+    .ng-card{padding:12px;gap:8px;}
+    .ng-question{font-size:clamp(20px,5.4vw,30px);}
+    .ng-opt{padding:10px 8px;font-size:clamp(16px,4.4vw,22px);}
+    .ng-chip{min-width:40px;height:40px;font-size:clamp(15px,4vw,20px);}
+    .ng-maze-wrap{width:auto;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:14px;margin:0 auto;}
+    .ng-maze{width:min(42vw,80vh,340px);}
+    .ng-dpad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);margin-top:0;}
+    /* 铁人赛 / 在线页：允许顺势滚动 */
+    #tri .wrap,#online .wrap{gap:10px;}
   }
 </style>
 </head>
@@ -2966,7 +3013,7 @@ function ngStart(key,diff,seed,mode,pk){
   if(key==='math'){ NG.math={score:0,combo:0,maxCombo:0,correct:0,wrong:0,current:null,rng:mulberry32(seed),qIndex:0,total:cfg.total}; ngMathNext(); }
   else if(key==='stroop'){ NG.stroop={score:0,combo:0,maxCombo:0,correct:0,wrong:0,current:null,rng:mulberry32(seed),qIndex:0,total:cfg.total}; ngStroopNext(); }
   else if(key==='pattern'){ NG.pattern={qIndex:0,total:cfg.total,correct:0,wrong:0,current:null,rng:mulberry32(seed)}; NG.elapsed=0; ngPatternNext(); }
-  else if(key==='maze'){ var n=+diff; NG.maze={n:n,cells:ngMazeGen(n,mulberry32(seed)),pos:0,goal:n*n-1,steps:0}; NG.elapsed=0; ngRender(); }
+  else if(key==='maze'){ var n=+diff; if(!isFinite(n)||n<5||n>13) n=(cfg.diffs&&cfg.diffs[1]&&cfg.diffs[1].v)||9; NG.diff=n; NG.maze={n:n,cells:ngMazeGen(n,mulberry32(seed)),pos:0,goal:n*n-1,steps:0}; NG.elapsed=0; ngRender(); }
   var lab = mode==='pkhost'?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+((pk&&pk.name)||'对手')):('练习 · '+ngDiffLabel()));
   $('#ngLabel').textContent=lab; $('#ngRoom').textContent='题号 '+seed.toString(36).toUpperCase();
   show('ngplay'); ngStartTimer(); saveNg();
@@ -3070,7 +3117,8 @@ function ngSaveData(){
   else { var m=NG.maze; state={n:m.n,cells:m.cells,pos:m.pos,goal:m.goal,steps:m.steps}; }
   return {key:NG.key,diff:NG.diff,seed:NG.seed,elapsed:Math.floor(NG.elapsed||0),remaining:0,state:state};
 }
-function saveNg(){ if(!practiceSaveOK(NG.mode)||NG.solved||!NG.startAt) return; saveProgress(NG.key,ngSaveData()); }
+function ngPlayed(){ if(NG.key==='maze') return !!(NG.maze&&NG.maze.steps>0); var st=NG[NG.key]; return !!(st&&((st.correct||0)+(st.wrong||0)>0)); }
+function saveNg(force){ if(!practiceSaveOK(NG.mode)||NG.solved||!NG.startAt) return; if(!force&&!ngPlayed()) return; saveProgress(NG.key,ngSaveData()); }
 function resumeNg(d){
   NG.key=d.key; NG.diff=d.diff; NG.mode='practice'; NG.seed=d.seed>>>0; NG.solved=false; NG.lock=false; NG.elapsed=d.elapsed||0; NG.remaining=d.remaining||0; NG.startAt=Date.now()-(NG.elapsed*1000);
   var cfg=NG_CFG[d.key], st=d.state;
@@ -3134,13 +3182,13 @@ function saveProgress(key,data){ try{ localStorage.setItem('bt_save_'+key, JSON.
 function loadProgress(key){ try{ var o=JSON.parse(localStorage.getItem('bt_save_'+key)||'null'); if(o&&o.v===1&&o.data) return o; }catch(e){} return null; }
 function clearProgress(key){ try{ localStorage.removeItem('bt_save_'+key); }catch(e){} try{ refreshResumeUI(); }catch(e){} }
 function practiceSaveOK(mode){ return mode==='practice' && !(window.IRON&&IRON.active); }
-function saveSlide(){ if(!practiceSaveOK(S.mode)||S.solved||!S.startAt) return; saveProgress('slide',{n:S.n,board:S.board.slice(),blank:S.blank,moves:S.moves,seed:S.seed,elapsed:S.elapsed||0}); }
-function saveMem(){ if(!practiceSaveOK(M.mode)||M.solved||!M.startAt) return; saveProgress('memory',{cols:M.cols,total:M.total,pairs:M.pairs,cards:M.cards.map(function(c){return {sym:c.sym,matched:!!c.matched};}),moves:M.moves,matched:M.matched,seed:M.seed,elapsed:M.elapsed||0}); }
-function saveLink(){ if(!practiceSaveOK(L.mode)||L.solved||!L.startAt) return; saveProgress('link',{cols:L.cols,rows:L.rows,total:L.total,remaining:L.remaining,grid:L.grid.map(function(r){return r.slice();}),moves:L.moves,seed:L.seed,shuffleCount:L.shuffleCount||0,elapsed:L.elapsed||0}); }
-function saveSch(){ if(!practiceSaveOK(C.mode)||C.solved||!C.startAt) return; saveProgress('schulte',{n:C.n,total:C.total,grid:C.grid.slice(),next:C.next,errors:C.errors,seed:C.seed,elapsed:C.elapsed||0}); }
-function saveFl(){ if(!practiceSaveOK(F.mode)||F.solved||!F.startAt) return; saveProgress('flash',{seqs:F.seqs.slice(),q:F.q,correct:F.correct,seed:F.seed,elapsed:F.elapsed||0}); }
-function saveMg(){ if(!practiceSaveOK(D.mode)||D.solved||D.over||!D.startAt) return; saveProgress('merge',{board:D.board.slice(),score:D.score,diff:D.diff,target:D.target,seed:D.seed,rngState:(D.rng&&D.rng.getState)?D.rng.getState():0,elapsed:D.elapsed||0}); }
-function saveSd(){ if(!practiceSaveOK(SD.mode)||SD.solved||!SD.startAt) return; saveProgress('sudoku',{n:SD.n,diff:SD.diff,clues:SD.clues,seed:SD.seed,sol:SD.sol.map(function(r){return r.slice();}),grid:SD.grid.map(function(r){return r.slice();}),fixed:SD.fixed.map(function(r){return r.slice();}),notes:SD.notes.map(function(row){return row.map(function(st){return Array.from(st);});}),history:SD.history.slice(-40).map(function(h){return {grid:h.grid.map(function(r){return r.slice();}),notes:h.notes.map(function(row){return row.map(function(st){return Array.from(st);});})};}),selIndex:SD.selIndex,errors:SD.errors,hintsLeft:SD.hintsLeft,notesMode:!!SD.notesMode,elapsed:SD.elapsed||0}); }
+function saveSlide(force){ if(!practiceSaveOK(S.mode)||S.solved||!S.startAt) return; if(!force&&!(S.moves>0)) return; saveProgress('slide',{n:S.n,board:S.board.slice(),blank:S.blank,moves:S.moves,seed:S.seed,elapsed:S.elapsed||0}); }
+function saveMem(force){ if(!practiceSaveOK(M.mode)||M.solved||!M.startAt) return; if(!force&&!(M.moves>0)) return; saveProgress('memory',{cols:M.cols,total:M.total,pairs:M.pairs,cards:M.cards.map(function(c){return {sym:c.sym,matched:!!c.matched};}),moves:M.moves,matched:M.matched,seed:M.seed,elapsed:M.elapsed||0}); }
+function saveLink(force){ if(!practiceSaveOK(L.mode)||L.solved||!L.startAt) return; if(!force&&!(L.moves>0)) return; saveProgress('link',{cols:L.cols,rows:L.rows,total:L.total,remaining:L.remaining,grid:L.grid.map(function(r){return r.slice();}),moves:L.moves,seed:L.seed,shuffleCount:L.shuffleCount||0,elapsed:L.elapsed||0}); }
+function saveSch(force){ if(!practiceSaveOK(C.mode)||C.solved||!C.startAt) return; if(!force&&!(C.next>1)) return; saveProgress('schulte',{n:C.n,total:C.total,grid:C.grid.slice(),next:C.next,errors:C.errors,seed:C.seed,elapsed:C.elapsed||0}); }
+function saveFl(force){ if(!practiceSaveOK(F.mode)||F.solved||!F.startAt) return; if(!force&&!(F.q>0||F.correct>0||F.input)) return; saveProgress('flash',{seqs:F.seqs.slice(),q:F.q,correct:F.correct,seed:F.seed,elapsed:F.elapsed||0}); }
+function saveMg(force){ if(!practiceSaveOK(D.mode)||D.solved||D.over||!D.startAt) return; if(!force&&!(D.score>0)) return; saveProgress('merge',{board:D.board.slice(),score:D.score,diff:D.diff,target:D.target,seed:D.seed,rngState:(D.rng&&D.rng.getState)?D.rng.getState():0,elapsed:D.elapsed||0}); }
+function saveSd(force){ if(!practiceSaveOK(SD.mode)||SD.solved||!SD.startAt) return; if(!force&&!(SD.history.length>0||SD.errors>0)) return; saveProgress('sudoku',{n:SD.n,diff:SD.diff,clues:SD.clues,seed:SD.seed,sol:SD.sol.map(function(r){return r.slice();}),grid:SD.grid.map(function(r){return r.slice();}),fixed:SD.fixed.map(function(r){return r.slice();}),notes:SD.notes.map(function(row){return row.map(function(st){return Array.from(st);});}),history:SD.history.slice(-40).map(function(h){return {grid:h.grid.map(function(r){return r.slice();}),notes:h.notes.map(function(row){return row.map(function(st){return Array.from(st);});})};}),selIndex:SD.selIndex,errors:SD.errors,hintsLeft:SD.hintsLeft,notesMode:!!SD.notesMode,elapsed:SD.elapsed||0}); }
 function saveActiveGame(){
   var a=document.querySelector('.screen.active'); if(!a) return;
   try{
@@ -3164,7 +3212,7 @@ function manualSave(key){
   var mode=SAVE_MODE[key]?SAVE_MODE[key]():'';
   if(mode!=='practice'||(window.IRON&&IRON.active)){ toast('仅单机练习模式可保存'); return; }
   if(!SAVE_FN[key]) return;
-  SAVE_FN[key](); refreshResumeUI();
+  SAVE_FN[key](true); refreshResumeUI();
   var t=SAVE_ELAPSED[key]?SAVE_ELAPSED[key]():0;
   toast('已保存 · '+fmtTime(t||0));
 }
@@ -3259,9 +3307,24 @@ function injectResumeButtons(){
     }
   });
 }
+function saveLooksEmpty(k,r){
+  var d=(r&&r.data)||{};
+  if((d.elapsed||0)>1) return false;
+  if((d.moves||0)>0||(d.steps||0)>0||(d.score||0)>0||(d.correct||0)>0||(d.errors||0)>0) return false;
+  if(k==='schulte'&&(d.next||1)>1) return false;
+  if(k==='sudoku'&&d.history&&d.history.length) return false;
+  if(k==='memory'&&(d.matched||0)>0) return false;
+  if(k==='link'&&d.total&&(d.remaining||0)<d.total) return false;
+  if(k==='flash'&&(d.q||0)>0) return false;
+  return true;
+}
 function refreshResumeUI(){
   var saves=[];
-  RESUME_DEFS.forEach(function(d){ var r=loadProgress(d.key); if(r) saves.push({d:d,r:r}); });
+  RESUME_DEFS.forEach(function(d){
+    var r=loadProgress(d.key); if(!r) return;
+    if(saveLooksEmpty(d.key,r)){ try{ localStorage.removeItem('bt_save_'+d.key); }catch(e){} return; }
+    saves.push({d:d,r:r});
+  });
   saves.sort(function(a,b){ return b.r.at-a.r.at; });
   var box=document.getElementById('resumeBox'), list=document.getElementById('resumeList');
   if(box&&list){
