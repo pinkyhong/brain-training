@@ -1,7 +1,7 @@
 // 新游戏安全区/横屏通用验证：竖屏(412×892, --sys-top:28/--sys-bottom:24) + 横屏(740×360)
 const puppeteer = require('puppeteer-core');
 const { CHROME, BASE } = require('./env');
-const GAMES = process.env.GAMES ? process.env.GAMES.split(',') : ['reverse','memo','view','shadow','balance','focus','add'];
+const GAMES = process.env.GAMES ? process.env.GAMES.split(',') : ['reverse','memo','view','balance'];
 (async () => {
   const b = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'] });
   const out = [];

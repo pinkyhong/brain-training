@@ -247,27 +247,9 @@
   .ng-memo .mc.back{background:linear-gradient(155deg,#E9E1FF,#D9C6FA);}
   .ng-memo .mcq{font-size:6vw;--btfw1-font-size:clamp(20px,6vw,30px);font-size:clamp(20px,6vw,30px);font-weight:900;color:#5B3FA6;}
   .ng-memo .mc.gold{outline:3px solid #FFC93C;outline-offset:2px;}
-  .ng-glyph{width:60%;--btfw2-width:min(60%,240px);width:min(60%,240px);}
-  .ng-glyph svg{width:100%;height:auto;display:block;}
-  .ng-sil polygon,.ng-sil rect,.ng-sil circle,.ng-sil ellipse,.ng-sil path{fill:#3A2B63;stroke:#3A2B63;}
-  .ng-blur{animation-name:ngFoc;animation-timing-function:ease-out;animation-fill-mode:forwards;}
-  @keyframes ngFoc{from{filter:blur(var(--fb,10px))}to{filter:blur(var(--fe,3px))}}
-  /* 影子匹配：剪影逐渐显影（放大→缩小、变清晰），越接近揭晓越慢，考验抢快 */
-  .ng-reveal{position:relative;}
-  .ng-reveal svg{width:100%;height:auto;display:block;animation:ngReveal var(--rdur,3.2s) cubic-bezier(.16,.84,.3,1) forwards;}
-  @keyframes ngReveal{from{filter:blur(var(--rb,16px));opacity:var(--ro,.12);transform:scale(var(--rs,1.18));}to{filter:blur(0);opacity:1;transform:scale(1);}}
-  /* 同族相近图形：影子/聚焦的选项，需抓细节区分 */
-  .ng-fam-svg{width:100%;height:auto;display:block;}
   .ng-balance{width:88%;--btfw3-width:min(88%,330px);width:min(88%,330px);display:flex;flex-direction:column;gap:4px;}
   .ng-balance svg{width:100%;height:12vh;--btfw4-height:clamp(84px,12vh,118px);height:clamp(84px,12vh,118px);display:block;}
   .ng-opt-ic svg{width:130px;--btfw5-width:min(130px,22vw);width:min(130px,22vw);height:auto;display:block;margin:0 auto;}
-  .ng-add{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:88%;--btfw6-width:min(88%,320px);width:min(88%,320px);}
-  .ng-add .ac{border:2px solid rgba(155,93,229,.08);border-radius:16px;padding:14px 0;font-family:inherit;font-size:6vw;--btfw7-font-size:clamp(22px,6vw,30px);font-size:clamp(22px,6vw,30px);font-weight:900;background:linear-gradient(155deg,#FFF2F8,#E9E1FF);color:#5B3FA6;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(155,93,229,.14),0 7px 16px rgba(90,70,140,.10);font-variant-numeric:tabular-nums;transition:transform .12s;}
-  .ng-add .ac.sel{background:linear-gradient(155deg,#FFE7B8,#FFC93C);color:#5B3A00;transform:scale(1.05);}
-  .ng-add .ac.ok{background:#2FB86E;color:#fff;}
-  .ng-add .ac.bad{background:#FF5E7E;color:#fff;animation:ngShake .3s;}
-  @keyframes ngShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-  .ng-target{display:flex;gap:8px;align-items:center;justify-content:center;}
   .ng-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
   .ng-opt{border:2px solid rgba(155,93,229,.08);border-radius:16px;padding:15px 8px;font-family:inherit;font-size:5.6vw;--btfw57-font-size:clamp(20px,5.6vw,28px);font-size:clamp(20px,5.6vw,28px);font-weight:900;background:linear-gradient(155deg,#FFF2F8,#E9E1FF);color:#5B3FA6;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(155,93,229,.14),0 7px 16px rgba(90,70,140,.10);transition:transform .12s,background .15s,color .15s;font-variant-numeric:tabular-nums;}
   .ng-opt:nth-child(2){background:linear-gradient(155deg,#EAF2FF,#D9E6FF);color:#355A9E;}
@@ -466,12 +448,9 @@
     .ng-chip{min-width:40px;height:40px;font-size:4vw;--btfw84-font-size:clamp(15px,4vw,20px);font-size:clamp(15px,4vw,20px);}
     /* 数立方体：矮屏里 4×4 立体图很高，宽度跟着视口高走；选项一行四列省高度 */
     .ng-cube{width:52vw;--btfw8-width:min(52vw,34vh,240px);width:min(52vw,34vh,240px);}
-    .ng-glyph{width:34vw;--btfw9-width:min(34vw,30vh,160px);width:min(34vw,30vh,160px);}
     .ng-memo{width:40vw;--btfw10-width:min(40vw,34vh,220px);width:min(40vw,34vh,220px);gap:5px;}
     .ng-memo .mc{padding:4%;}
     .ng-memo .mcq{font-size:4vh;--btfw11-font-size:clamp(14px,4vh,20px);font-size:clamp(14px,4vh,20px);}
-    .ng-add{width:54vw;--btfw12-width:min(54vw,46vh,300px);width:min(54vw,46vh,300px);gap:7px;}
-    .ng-add .ac{padding:9px 0;font-size:5vh;--btfw13-font-size:clamp(16px,5vh,24px);font-size:clamp(16px,5vh,24px);}
     .ng-balance{width:72vw;--btfw14-width:min(72vw,60vh,470px);width:min(72vw,60vh,470px);flex-direction:row;align-items:center;justify-content:center;}
     .ng-balance svg{height:15vh;--btfw15-height:clamp(50px,15vh,72px);height:clamp(50px,15vh,72px);width:31%;}
     .ng-opt-ic svg{width:13vw;--btfw16-width:min(13vw,15vh,70px);width:min(13vw,15vh,70px);}
@@ -615,28 +594,10 @@
           <span class="p-desc">选出立体堆叠从指定方向看的样子</span>
           <span class="p-badge">可练习 / PK / 在线</span>
         </button>
-        <button class="proj-card" data-ng="shadow">
-          <img class="p-ico" src="icons/proj-shadow.svg" alt="">
-          <span class="p-name">影子匹配</span>
-          <span class="p-desc">看剪影，选出对应的图形</span>
-          <span class="p-badge">可练习 / PK / 在线</span>
-        </button>
         <button class="proj-card" data-ng="balance">
           <img class="p-ico" src="icons/proj-balance.svg" alt="">
           <span class="p-name">重量天平</span>
           <span class="p-desc">看天平推理，哪个图形最重</span>
-          <span class="p-badge">可练习 / PK / 在线</span>
-        </button>
-        <button class="proj-card" data-ng="focus">
-          <img class="p-ico" src="icons/proj-focus.svg" alt="">
-          <span class="p-name">快速聚焦</span>
-          <span class="p-desc">模糊图形慢慢变清晰，抢先认出</span>
-          <span class="p-badge">可练习 / PK / 在线</span>
-        </button>
-        <button class="proj-card" data-ng="add">
-          <img class="p-ico" src="icons/proj-add.svg" alt="">
-          <span class="p-name">凑数配对</span>
-          <span class="p-desc">点两张卡片，让和等于目标数字</span>
           <span class="p-badge">可练习 / PK / 在线</span>
         </button>
       </div>
@@ -2978,10 +2939,7 @@ var ONLINE_CFG={
   reverse:{name:'倒序复述', back:'ngdetail', ng:true, opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
   memo:{name:'翻牌记忆', back:'ngdetail', ng:true, opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
   view:{name:'视角转换', back:'ngdetail', ng:true, opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
-  shadow:{name:'影子匹配', back:'ngdetail', ng:true, opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
-  balance:{name:'重量天平', back:'ngdetail', ng:true, opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
-  focus:{name:'快速聚焦', back:'ngdetail', ng:true, opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
-  add:{name:'凑数配对', back:'ngdetail', ng:true, opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]}
+  balance:{name:'重量天平', back:'ngdetail', ng:true, opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]}
 };
 var onlineProj='slide', onlineVal=null;
 function setSegOn(sel,attr,val){ Array.prototype.forEach.call(document.querySelectorAll(sel), function(x){ x.classList.toggle('on', x.getAttribute(attr)===String(val)); }); }
@@ -3030,10 +2988,7 @@ var IRON_PROJECTS=[
  {key:'reverse',name:'倒序复述',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
  {key:'memo',name:'翻牌记忆',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
  {key:'view',name:'视角转换',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
- {key:'shadow',name:'影子匹配',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
- {key:'balance',name:'重量天平',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
- {key:'focus',name:'快速聚焦',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]},
- {key:'add',name:'凑数配对',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]}
+ {key:'balance',name:'重量天平',opts:[{v:'easy',l:'简单'},{v:'medium',l:'中等'},{v:'hard',l:'困难'}]}
 ];
 var IRON={active:false,kind:'tri',need:3,mode:'random',events:[],idx:0,times:[],seeds:[],total:0,retries:0,online:false,fixedSeeds:null};
 window.IRON=IRON;
@@ -3197,26 +3152,11 @@ var NG_CFG={
     tut:[{title:'看箭头方向',desc:'题目会用箭头标出观察方向「正面 / 侧面 / 上面」，按箭头那一面去看。',demo:'↙'},
       {title:'数最高的那块',desc:'从侧面看一排，高度由这排里最高的立方体决定。',demo:'最高'},
       {title:'上面看是脚印',desc:'从上面看只看哪些格有立方体，不看高度。',demo:'10 题'}]},
-  shadow:{name:'影子匹配',icon:'icons/proj-shadow.svg',desc:'影子从模糊慢慢变清晰，越早认出越好；四个选项只有细节不同，共 10 题，比正确率与用时。',
-    diffs:[{v:'easy',l:'简单',s:'显影快'},{v:'medium',l:'中等',s:'显影较慢'},{v:'hard',l:'困难',s:'显影最慢'}],timer:'up',total:10,
-    tut:[{title:'越早认出越好',desc:'影子一开始又大又模糊，会越来越清楚、越来越慢；认出就马上选，越快分越高。',demo:'{{SHADOW_DEMO}}'},
-      {title:'抓细节差异',desc:'四个选项很像，只差细节：尾鳍方向、杯子把手、屋顶形状、伞柄弯向。',demo:'细节'},
-      {title:'耐心等一秒',desc:'越到后面越清楚也越慢，没把握就多等一下，答错照样记失误。',demo:'10 题'}]},
   balance:{name:'重量天平',icon:'icons/proj-balance.svg',desc:'看几台天平的平衡与倾斜，推理出哪个图形最重；共 8 题，比正确率与用时。',
     diffs:[{v:'easy',l:'简单',s:'两两比较'},{v:'medium',l:'中等',s:'倍数推理'},{v:'hard',l:'困难',s:'混合运算'}],timer:'up',total:8,
     tut:[{title:'看倾斜方向',desc:'天平往下沉的一侧更重；平衡说明两边一样重。',demo:'{{BALANCE_DEMO}}'},
       {title:'传递推理',desc:'A 比 B 重、B 比 C 重，那 A 比 C 重；顺着链推到头。',demo:'A>B>C'},
-      {title:'换算倍数',desc:'两个 A 和一个 B 平衡，就是 B 等于两个 A。',demo:'A+A=B'}]},
-  focus:{name:'快速聚焦',icon:'icons/proj-focus.svg',desc:'模糊的图形慢慢变清晰，越早认出越好；四个名字只差一点，看清再选；共 10 题，比正确率与用时。',
-    diffs:[{v:'easy',l:'简单',s:'轻模糊'},{v:'medium',l:'中等',s:'中模糊'},{v:'hard',l:'困难',s:'重模糊'}],timer:'up',total:10,
-    tut:[{title:'盯住轮廓',desc:'图形从模糊慢慢变清楚，认出就马上选。',demo:'{{FOCUS_DEMO}}'},
-      {title:'名字很像别选错',desc:'四个选项只差一两个字（圆尾鱼/长身鱼/翘尾鱼），要看清细节再选。',demo:'细节'},
-      {title:'别瞎猜',desc:'答错照样记失误；没把握时再等一秒会更清楚。',demo:'10 题'}]},
-  add:{name:'凑数配对',icon:'icons/proj-add.svg',desc:'点两张卡片让它们的和等于目标数字；一局 10 题，比正确率与用时。',
-    diffs:[{v:'easy',l:'简单',s:'目标 ≤12'},{v:'medium',l:'中等',s:'目标 ≤24'},{v:'hard',l:'困难',s:'目标 ≤40'}],timer:'up',total:10,
-    tut:[{title:'先看目标',desc:'题目给出一个目标数，点两张卡片，使它们的和正好等于它。',demo:'{{ADD_DEMO}}'},
-      {title:'先找大数',desc:'先看比目标大的卡直接排除；再拿目标减去大卡找搭档。',demo:'目标 − 大卡'},
-      {title:'凑不成就换',desc:'点错只记失误不扣时间；同一题里可以继续再点。',demo:'10 题'}]}
+      {title:'换算倍数',desc:'两个 A 和一个 B 平衡，就是 B 等于两个 A。',demo:'A+A=B'}]}
 };
 var NG_COLORS=[{n:'红',c:'#FF5E7E'},{n:'黄',c:'#F4B400'},{n:'蓝',c:'#4D7CFE'},{n:'绿',c:'#2FB86E'},{n:'紫',c:'#9B5DE5'},{n:'橙',c:'#FF8A3D'}];
 var NG_RABBIT_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#FFD9E6"/><circle cx="50" cy="50" r="46" fill="none" stroke="#FFC2D6" stroke-width="2.4"/><g fill="#FFFFFF"><g transform="rotate(-12 38 32)"><rect x="31.4" y="14" width="13.2" height="36" rx="6.6"/></g><g transform="rotate(12 62 32)"><rect x="55.4" y="14" width="13.2" height="36" rx="6.6"/></g><circle cx="50" cy="64" r="21.6"/></g><circle cx="41.6" cy="61" r="3.8" fill="#E8658E"/><circle cx="58.4" cy="61" r="3.8" fill="#E8658E"/><ellipse cx="34.6" cy="68" rx="4" ry="2.7" fill="#FFB3CC" opacity=".8"/><ellipse cx="65.4" cy="68" rx="4" ry="2.7" fill="#FFB3CC" opacity=".8"/><path d="M47.4,68 C48.6,67.3 51.4,67.3 52.6,68 C52,70.2 51.1,71.2 50,71.2 C48.9,71.2 48,70.2 47.4,68 Z" fill="#E8658E"/><path d="M50,71.2 L50,72.8" fill="none" stroke="#E8658E" stroke-width="2.3" stroke-linecap="round"/><path d="M50,72.6 Q48.4,75 46.4,74.6" fill="none" stroke="#E8658E" stroke-width="2.3" stroke-linecap="round"/><path d="M50,72.6 Q51.6,75 53.6,74.6" fill="none" stroke="#E8658E" stroke-width="2.3" stroke-linecap="round"/></svg>';
@@ -3230,10 +3170,7 @@ var NG={key:'math',diff:'easy',mode:'practice',seed:0,solved:false,startAt:0,tim
   reverse:{qIndex:0,total:10,correct:0,wrong:0,current:null,rng:null},
   memo:{qIndex:0,total:8,correct:0,wrong:0,current:null,rng:null},
   view:{qIndex:0,total:10,correct:0,wrong:0,current:null,rng:null},
-  shadow:{qIndex:0,total:10,correct:0,wrong:0,current:null,rng:null},
-  balance:{qIndex:0,total:8,correct:0,wrong:0,current:null,rng:null},
-  focus:{qIndex:0,total:10,correct:0,wrong:0,current:null,rng:null},
-  add:{qIndex:0,total:10,correct:0,wrong:0,current:null,rng:null,sel1:-1,flash:null}};
+  balance:{qIndex:0,total:8,correct:0,wrong:0,current:null,rng:null}};
 function ngCfg(){ return NG_CFG[NG.key]; }
 function ngDiffLabel(){ var cfg=ngCfg(); for(var i=0;i<cfg.diffs.length;i++){ if(cfg.diffs[i].v===NG.diff) return cfg.diffs[i].l; } return NG.diff; }
 function ngShuffle(a,rng){ for(var i=a.length-1;i>0;i--){ var j=(rng()*(i+1))|0; var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -3415,7 +3352,7 @@ function ngCubeSVG(shape){
   }
   return s+'</svg>';
 }
-/* ===== 脑锻炼系列新游戏：倒序复述/翻牌记忆/视角转换/影子匹配/重量天平/快速聚焦/凑数配对 ===== */
+/* ===== 脑锻炼系列新游戏：倒序复述/翻牌记忆/视角转换/重量天平 ===== */
 var NG_SHAPES=['circle','square','triangle','star','diamond'];
 function ngSymSVG(c,sh,sz){
   var st=' stroke="#4E3390" stroke-width="5" stroke-linejoin="round"', vb='viewBox="0 0 100 100"', w=sz?'width="'+sz+'" height="'+sz+'"':'width="100%" height="100%"';
@@ -3428,74 +3365,11 @@ function ngSymSVG(c,sh,sz){
   else inner='<polygon points="50,16 59.4,38.2 83.4,40.4 65.2,56.6 70.6,80.2 50,67.6 29.4,80.2 34.8,56.6 16.6,40.4 40.6,38.2" fill="'+c+'"'+st+'/>';
   return '<svg xmlns="http://www.w3.org/2000/svg" '+vb+' '+w+' preserveAspectRatio="xMidYMid meet" role="img">'+inner+'</svg>';
 }
-var NG_GLYPHS=[
- {n:'房子',s:'<polygon points="50,14 86,46 14,46" fill="#FF8A3D"/><rect x="22" y="46" width="56" height="38" rx="3" fill="#FFD9E6"/><rect x="43" y="58" width="14" height="26" rx="2" fill="#7E52CE"/>'},
- {n:'大树',s:'<circle cx="50" cy="40" r="26" fill="#2FB86E"/><circle cx="33" cy="52" r="16" fill="#4FAE78"/><rect x="44" y="56" width="12" height="30" rx="3" fill="#B07A45"/>'},
- {n:'雨伞',s:'<path d="M50,12 C22,12 10,34 10,50 L90,50 C90,34 78,12 50,12 Z" fill="#FF5E7E"/><rect x="47" y="50" width="6" height="34" rx="3" fill="#4E3390"/><path d="M47,84 q0,9 -10,9 q-8,0 -8,-7 l7,0 q0,3 3,3 q4,0 4,-5 Z" fill="#4E3390"/>'},
- {n:'小船',s:'<rect x="48" y="12" width="5" height="50" rx="2" fill="#B07A45"/><polygon points="53,16 53,56 24,56" fill="#FFD9E6"/><polygon points="16,66 84,66 72,84 28,84" fill="#4D7CFE"/>'},
- {n:'钥匙',s:'<path d="M32,20 a18,18 0 1,0 0.01,0 Z M32,30 a8,8 0 1,1 -0.01,0 Z" fill-rule="evenodd" fill="#F4B400"/><rect x="44" y="46" width="40" height="10" rx="5" fill="#F4B400"/><rect x="64" y="56" width="9" height="14" rx="3" fill="#F4B400"/><rect x="78" y="56" width="9" height="11" rx="3" fill="#F4B400"/>'},
- {n:'爱心',s:'<path d="M50,84 C18,62 14,40 26,28 C36,18 48,24 50,36 C52,24 64,18 74,28 C86,40 82,62 50,84 Z" fill="#FF5E7E"/>'},
- {n:'星星',s:'<polygon points="50,12 60.5,35.6 86,38.2 66.6,55.6 72.4,81 50,67.4 27.6,81 33.4,55.6 14,38.2 39.5,35.6" fill="#FFC93C"/>'},
- {n:'月亮',s:'<path d="M62,10 A40,40 0 1,0 62,90 A31,31 0 1,1 62,10 Z" fill="#F4B400"/>'},
- {n:'小鱼',s:'<ellipse cx="42" cy="50" rx="27" ry="17" fill="#4D7CFE"/><polygon points="63,50 86,32 86,68" fill="#4FAE78"/><circle cx="28" cy="45" r="4.5" fill="#FFFFFF"/>'},
- {n:'小猫',s:'<polygon points="28,42 36,14 48,38" fill="#A87FE8"/><polygon points="52,38 64,14 72,42" fill="#A87FE8"/><circle cx="50" cy="58" r="26" fill="#CDB4F6"/>'},
- {n:'杯子',s:'<path d="M26,30 L34,80 Q50,86 66,80 L74,30 Z" fill="#FF8A3D"/><rect x="22" y="24" width="56" height="9" rx="4" fill="#7E52CE"/><rect x="58" y="38" width="6" height="26" rx="3" fill="#FFD9E6" transform="rotate(12 61 51)"/>'},
- {n:'铃铛',s:'<path d="M50,12 C35,12 28,25 28,42 L28,58 Q18,64 18,72 L82,72 Q82,64 72,58 L72,42 C72,25 65,12 50,12 Z" fill="#FFC93C"/><circle cx="50" cy="79" r="7" fill="#FF8A3D"/>'}
-];
-/* 相似图形族：影子匹配 / 快速聚焦共用。
-   每族 4 个图形只有细节差异（尾巴方向、把手朝向、房顶形状…），剪影与选项同族，
-   必须抓轮廓缺口与凸起才能区分（参考脑学院 Shadow Shift 的「really similar shapes」）。 */
-var NG_FAMILIES=[
- [ /* 小鱼 */
-  {n:'圆尾鱼',s:'<ellipse cx="42" cy="52" rx="25" ry="16" fill="#4D7CFE"/><polygon points="63,52 86,34 86,70" fill="#4D7CFE"/><circle cx="30" cy="47" r="4" fill="#fff"/>'},
-  {n:'长身鱼',s:'<ellipse cx="38" cy="54" rx="29" ry="12" fill="#5B8DEF"/><polygon points="63,54 88,38 88,70" fill="#5B8DEF"/><polygon points="36,42 46,26 52,44" fill="#5B8DEF"/><circle cx="24" cy="51" r="3.5" fill="#fff"/>'},
-  {n:'翘尾鱼',s:'<ellipse cx="42" cy="54" rx="25" ry="16" fill="#4D7CFE"/><polygon points="63,50 88,22 82,62" fill="#4D7CFE"/><circle cx="30" cy="49" r="4" fill="#fff"/>'},
-  {n:'背鳍鱼',s:'<ellipse cx="42" cy="54" rx="25" ry="16" fill="#6E9CF5"/><polygon points="63,54 86,38 86,70" fill="#6E9CF5"/><polygon points="32,40 44,24 48,42" fill="#6E9CF5"/><polygon points="46,66 54,78 58,64" fill="#6E9CF5"/><circle cx="30" cy="49" r="4" fill="#fff"/>'}
- ],
- [ /* 杯子 */
-  {n:'右把杯',s:'<path d="M32,30 L36,78 Q50,84 64,78 L68,30 Z" fill="#FF8A3D"/><path d="M68,40 q18,2 18,14 q0,12 -18,14 L68,58 q10,0 10,-4 q0,-4 -10,-4 Z" fill="#FF8A3D"/>'},
-  {n:'左把杯',s:'<path d="M32,30 L36,78 Q50,84 64,78 L68,30 Z" fill="#FF8A3D"/><path d="M32,40 q-18,2 -18,14 q0,12 18,14 L32,58 q-10,0 -10,-4 q0,-4 10,-4 Z" fill="#FF8A3D"/>'},
-  {n:'吸管杯',s:'<path d="M34,30 L38,78 Q50,84 62,78 L66,30 Z" fill="#FF8A3D"/><rect x="52" y="12" width="5" height="30" fill="#4D7CFE" transform="rotate(16 54 27)"/>'},
-  {n:'斜口杯',s:'<path d="M30,34 L66,26 L64,78 Q50,84 36,78 Z" fill="#FF8A3D"/>'}
- ],
- [ /* 房子 */
-  {n:'尖顶房',s:'<polygon points="50,14 88,46 12,46" fill="#FF8A3D"/><rect x="26" y="46" width="48" height="40" fill="#FFD9E6"/>'},
-  {n:'梯形顶房',s:'<polygon points="30,18 70,18 88,46 12,46" fill="#FF8A3D"/><rect x="26" y="46" width="48" height="40" fill="#FFD9E6"/>'},
-  {n:'烟囱房',s:'<polygon points="50,14 88,46 12,46" fill="#FF8A3D"/><rect x="26" y="46" width="48" height="40" fill="#FFD9E6"/><rect x="62" y="18" width="10" height="20" fill="#9B5DE5"/>'},
-  {n:'平顶房',s:'<rect x="20" y="28" width="60" height="58" fill="#FF8A3D"/><rect x="34" y="44" width="12" height="12" fill="#FFD9E6"/><rect x="54" y="44" width="12" height="12" fill="#FFD9E6"/>'}
- ],
- [ /* 小树 */
-  {n:'圆冠树',s:'<circle cx="50" cy="38" r="26" fill="#2FB86E"/><rect x="45" y="58" width="10" height="28" fill="#B07A45"/>'},
-  {n:'尖冠树',s:'<polygon points="50,8 78,60 22,60" fill="#2FB86E"/><rect x="45" y="58" width="10" height="28" fill="#B07A45"/>'},
-  {n:'双干树',s:'<circle cx="50" cy="36" r="26" fill="#2FB86E"/><rect x="38" y="56" width="8" height="30" fill="#B07A45"/><rect x="54" y="56" width="8" height="30" fill="#B07A45"/>'},
-  {n:'椭冠树',s:'<ellipse cx="50" cy="38" rx="32" ry="22" fill="#2FB86E"/><rect x="45" y="56" width="10" height="30" fill="#B07A45"/>'}
- ],
- [ /* 雨伞 */
-  {n:'圆面伞',s:'<path d="M12,50 C12,22 88,22 88,50 Z" fill="#FF5E7E"/><rect x="47" y="48" width="6" height="32" fill="#4E3390"/><path d="M50,80 q-12,0 -12,-10" fill="none" stroke="#4E3390" stroke-width="6"/>'},
-  {n:'尖面伞',s:'<polygon points="50,14 90,50 10,50" fill="#FF5E7E"/><rect x="47" y="48" width="6" height="34" fill="#4E3390"/>'},
-  {n:'右弯柄伞',s:'<path d="M12,50 C12,22 88,22 88,50 Z" fill="#FF5E7E"/><rect x="47" y="48" width="6" height="32" fill="#4E3390"/><path d="M53,80 q12,0 12,-10" fill="none" stroke="#4E3390" stroke-width="6"/>'},
-  {n:'双层伞',s:'<path d="M16,50 C16,26 84,26 84,50 Z" fill="#FF5E7E"/><path d="M28,32 C40,18 60,18 72,32 Z" fill="#FF8FB0"/><rect x="47" y="48" width="6" height="34" fill="#4E3390"/>'}
- ]
-];
-/* 抽一族 + 目标 + 打乱的选项索引（影子/聚焦共用） */
-function ngFamPick(rng){
-  var fi=(rng()*NG_FAMILIES.length)|0, fam=NG_FAMILIES[fi];
-  var ti=(rng()*fam.length)|0, idx=[0,1,2,3]; ngShuffle(idx,rng);
-  return {fam:fam,ti:ti,idx:idx};
-}
-function ngGlyphSVG(g,mode,rot,mir){
-  var tr='';
-  if(rot===180) tr='rotate(180 50 50)';
-  else if(rot===90) tr='rotate(90 50 50)';
-  else if(rot===270) tr='rotate(270 50 50)';
-  if(mir) tr='translate(100,0) scale(-1,1)'+(tr?' '+tr:'');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img"><g'+(mode==='sil'?' class="ng-sil"':'')+(tr?' transform="'+tr+'"':'')+' stroke="#4E3390" stroke-width="2.5" stroke-linejoin="round">'+g.s+'</g></svg>';
-}
 function ngShuffleOpts(arr,rng){ var a=arr.slice(); ngShuffle(a,rng); return a; }
 function ngShowTimer(st){
   if(st&&st.current&&st.current.phase==='show'&&st.current.showMs){
     var cur=st.current;
-    cur.timer=setTimeout(function(){ if(NG[NG.key]!==st||NG.solved||NG.key==='add') return; if(st.current!==cur||cur.phase!=='show') return; cur.phase='ask'; ngRender(); },cur.showMs);
+    cur.timer=setTimeout(function(){ if(NG[NG.key]!==st||NG.solved) return; if(st.current!==cur||cur.phase!=='show') return; cur.phase='ask'; ngRender(); },cur.showMs);
   }
 }
 function ngReverseSpec(diff){ if(diff==='easy') return {lens:[3,3],show:2600}; if(diff==='medium') return {lens:[4,5],show:3400}; return {lens:[6,7],show:5000}; }
@@ -3632,24 +3506,6 @@ function ngViewNext(){
   st.current={shape:shape,dir:dir,options:all.map(ngViewSVG),correct:all.map(ngViewVisKey).indexOf(tk)};
   st.qIndex++; ngRender();
 }
-function ngShadowSpec(diff){
-  // 难度靠显影时长区分（越慢越考验瞬时辨认）。同族选项已足够相似，
-  // 不再旋转/镜像剪影——否则旋转后的「右把杯」会和「左把杯」选项撞脸造成答案不唯一。
-  if(diff==='easy')   return {dur:2.0,rot:false,mir:false};
-  if(diff==='medium') return {dur:3.0,rot:false,mir:false};
-  return {dur:4.2,rot:false,mir:false};
-}
-function ngShadowNext(){
-  var st=NG.shadow,rng=st.rng,sp=ngShadowSpec(NG.diff);
-  var pick=ngFamPick(rng), fam=pick.fam, tgt=pick.ti, idx=pick.idx;
-  var rot=sp.rot?[90,180,270][(rng()*3)|0]:0, mir=sp.mir&&rng()<0.5;
-  var ans=ngGlyphSVG(fam[tgt],'full',0,false);
-  var opts=idx.map(function(k){ return ngGlyphSVG(fam[k],'full',0,false); });
-  var all=ngShuffleOpts(opts,rng);
-  st.current={sil:ngGlyphSVG(fam[tgt],'sil',rot,mir),options:all,correct:all.indexOf(ans),
-              dur:sp.dur,rot:rot,mir:mir,name:fam[tgt].n};
-  st.qIndex++; ngRender();
-}
 function ngBalanceSpec(diff){ return diff; }
 function ngBalanceItems(rng){
   var combos=[]; for(var i=0;i<NG_COLORS.length;i++) for(var j=0;j<NG_SHAPES.length;j++) combos.push([NG_COLORS[i].c,NG_SHAPES[j]]);
@@ -3757,69 +3613,6 @@ function ngBalanceNext(){
   st.current={cons:cons,items:b.items,options:opts,correct:ci};
   st.qIndex++; ngRender();
 }
-function ngFocusSpec(diff){
-  if(diff==='easy')   return {fb:8,fe:2.5,dur:2.4};
-  if(diff==='medium') return {fb:14,fe:4,dur:3.6};
-  return {fb:20,fe:6,dur:5};
-}
-function ngFocusNext(){
-  var st=NG.focus,rng=st.rng,sp=ngFocusSpec(NG.diff);
-  var pick=ngFamPick(rng), fam=pick.fam, tgt=pick.ti, idx=pick.idx;
-  var ans=fam[tgt].n;
-  var all=ngShuffleOpts(idx.map(function(k){ return fam[k].n; }),rng);
-  st.current={glyph:ngGlyphSVG(fam[tgt],'full',0,false),fb:sp.fb,fe:sp.fe,dur:sp.dur,options:all,correct:all.indexOf(ans)};
-  st.qIndex++; ngRender();
-}
-function ngAddSpec(diff){ if(diff==='easy') return {tmin:6,tmax:12,vmax:9,n:9}; if(diff==='medium') return {tmin:12,tmax:24,vmax:16,n:9}; return {tmin:18,tmax:40,vmax:30,n:9}; }
-function ngAddGen(diff,rng){
-  var sp=ngAddSpec(diff),i,tries;
-  for(tries=0;tries<60;tries++){
-    var T=sp.tmin+((rng()*(sp.tmax-sp.tmin+1))|0);
-    var a=1+((rng()*(T-2))|0); if(a===T-a) continue;
-    if(a>sp.vmax||T-a>sp.vmax||T-a<1) continue;
-    var b=T-a;
-    var cards=[a,b], seen={}; seen[a]=1; seen[b]=1;
-    var guard=0;
-    while(cards.length<sp.n&&guard++<200){
-      var v=1+((rng()*sp.vmax)|0);
-      if(seen[v]) continue;
-      var bad=false;
-      for(i=0;i<cards.length;i++) if(cards[i]+v===T){ bad=true; break; }
-      if(bad) continue;
-      seen[v]=1; cards.push(v);
-    }
-    if(cards.length<sp.n) continue;
-    var np=0;
-    for(var pi=0;pi<cards.length;pi++)for(var pj=pi+1;pj<cards.length;pj++) if(cards[pi]+cards[pj]===T) np++;
-    if(np<1) continue;
-    ngShuffle(cards,rng);
-    return {T:T,cards:cards};
-  }
-  return {T:10,cards:[3,7,1,5,9,2,8,4,6]};
-}
-function ngAddNext(){
-  var st=NG.add;
-  st.current=ngAddGen(NG.diff,st.rng);
-  st.sel1=-1; st.qIndex++; ngRender();
-}
-function ngAddCard(idx){
-  var st=NG.add, cur=st.current;
-  if(!cur||NG.lock||NG.solved) return;
-  if(idx===st.sel1){ st.sel1=-1; ngRender(); return; }
-  if(st.sel1<0){ st.sel1=idx; ngRender(); return; }
-  var a=cur.cards[st.sel1], b2=cur.cards[idx];
-  st.sel1=-1; NG.lock=true;
-  if(a+b2===cur.T){
-    st.correct++;
-    st.flash={a:idx,b:idx,ok:true};
-    ngRender();
-    setTimeout(function(){ NG.lock=false; st.flash=null; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(st.qIndex>=st.total){ ngFinish(); } else { ngAddNext(); saveNg(); } },420);
-  } else {
-    st.wrong++; st.flash={a:st.sel1,b:idx,ok:false}; st.sel1=-1;
-    ngRender();
-    setTimeout(function(){ NG.lock=false; st.flash=null; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(ironStrict()){ ngRender(); toast('答错，重答本题'); } else { ngRender(); } },380);
-  }
-}
 function ngCubeNext(){
   var st=NG.cube; var q=ngCubeGen(NG.diff,st.rng); var opts=ngNumOptions(q.total,st.rng);
   st.current={shape:q,answer:q.total,options:opts,correct:opts.indexOf(q.total)}; st.qIndex++;
@@ -3867,7 +3660,7 @@ function ngStartTimer(){
 function ngStopTimer(){ if(NG.timer){ clearInterval(NG.timer); NG.timer=null; } }
 function ngHud(){
   if(NG.key==='math'||NG.key==='stroop'){ var st=NG[NG.key]; return '<span>第 <b>'+Math.min(st.qIndex,st.total)+'</b>/'+st.total+'</span><span>正确 <b>'+st.correct+'</b></span><span>失误 <b>'+st.wrong+'</b></span><span>连击 <b>'+st.combo+'</b></span>'; }
-  if(NG.key==='pattern'||NG.key==='cube'||NG.key==='reverse'||NG.key==='memo'||NG.key==='view'||NG.key==='shadow'||NG.key==='balance'||NG.key==='focus'||NG.key==='add'){ var p=NG[NG.key]; return '<span>第 <b>'+Math.min(p.qIndex,p.total)+'</b>/'+p.total+'</span><span>正确 <b>'+p.correct+'</b></span><span>失误 <b>'+p.wrong+'</b></span>'; }
+  if(NG.key==='pattern'||NG.key==='cube'||NG.key==='reverse'||NG.key==='memo'||NG.key==='view'||NG.key==='balance'){ var p=NG[NG.key]; return '<span>第 <b>'+Math.min(p.qIndex,p.total)+'</b>/'+p.total+'</span><span>正确 <b>'+p.correct+'</b></span><span>失误 <b>'+p.wrong+'</b></span>'; }
   var m=NG.maze; return '<span>步数 <b>'+m.steps+'</b></span><span>用时 <b>'+fmtTime(Math.floor(NG.elapsed||0))+'</b></span>';
 }
 function ngRender(){
@@ -3912,27 +3705,10 @@ function ngRender(){
     stage.style.touchAction='';
     var dirTxt=vc.dir==='front'?'正面':(vc.dir==='side'?'侧面':'上面');
     stage.innerHTML='<div class="ng-card"><div class="ng-prompt">'+ngDirArrowSVG(vc.dir)+'<span>从箭头方向看「'+dirTxt+'」是什么样？</span></div><div class="ng-cube">'+ngCubeSVG(vc.shape)+'</div><div class="ng-options">'+vc.options.map(function(v,i){ return '<button class="ng-opt ng-opt-ic" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
-  } else if(NG.key==='shadow'){
-    var sd=NG.shadow, sc=sd.current; if(!sc) return;
-    stage.style.touchAction='';
-    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">影子会慢慢变清楚，越早认出越好</div><div class="ng-glyph ng-reveal" style="--rdur:'+sc.dur+'s;--rb:18px;--ro:.10;--rs:1.22">'+sc.sil+'</div><div class="ng-options">'+sc.options.map(function(v,i){ return '<button class="ng-opt ng-opt-ic" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
   } else if(NG.key==='balance'){
     var bl=NG.balance, bc=bl.current; if(!bc) return;
     stage.style.touchAction='';
     stage.innerHTML='<div class="ng-card"><div class="ng-prompt">哪个最重？</div><div class="ng-balance">'+bc.cons.map(function(r){ return ngBalanceSVG(r,bc.items); }).join('')+'</div><div class="ng-options">'+bc.options.map(function(v,i){ return '<button class="ng-opt ng-opt-ic" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
-  } else if(NG.key==='focus'){
-    var fc=NG.focus, fz=fc.current; if(!fz) return;
-    stage.style.touchAction='';
-    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">图形会慢慢变清楚，认出就马上选</div><div class="ng-glyph ng-blur" style="--fb:'+fz.fb+'px;--fe:'+fz.fe+'px;animation-duration:'+fz.dur+'s">'+fz.glyph+'</div><div class="ng-options">'+fz.options.map(function(v,i){ return '<button class="ng-opt" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
-  } else if(NG.key==='add'){
-    var ad=NG.add, ac=ad.current; if(!ac) return;
-    stage.style.touchAction='';
-    var tiles='';
-    for(var ai=0;ai<ac.cards.length;ai++){
-      var cls='ac'+(ai===ad.sel1?' sel':'')+(ad.flash&&(ad.flash.a===ai||ad.flash.b===ai)?(ad.flash.ok?' ok':' bad'):'');
-      tiles+='<button class="'+cls+'" data-ngcard="'+ai+'">'+ac.cards[ai]+'</button>';
-    }
-    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">点两张卡片，让它们的和等于目标</div><div class="ng-target"><span class="ng-chip q">目标</span><span class="ng-chip">'+ac.T+'</span></div><div class="ng-add">'+tiles+'</div></div>';
   } else if(NG.key==='maze'){
     var m=NG.maze, cells='';
     for(var i=0;i<m.cells.length;i++){
@@ -3976,10 +3752,7 @@ function ngStart(key,diff,seed,mode,pk){
   else if(key==='reverse'){ NG.reverse={qIndex:0,total:cfg.total,correct:0,wrong:0,current:null,rng:mulberry32(seed)}; NG.elapsed=0; ngReverseNext(); }
   else if(key==='memo'){ NG.memo={qIndex:0,total:cfg.total,correct:0,wrong:0,current:null,rng:mulberry32(seed)}; NG.elapsed=0; ngMemoNext(); }
   else if(key==='view'){ NG.view={qIndex:0,total:cfg.total,correct:0,wrong:0,current:null,rng:mulberry32(seed)}; NG.elapsed=0; ngViewNext(); }
-  else if(key==='shadow'){ NG.shadow={qIndex:0,total:cfg.total,correct:0,wrong:0,current:null,rng:mulberry32(seed)}; NG.elapsed=0; ngShadowNext(); }
   else if(key==='balance'){ NG.balance={qIndex:0,total:cfg.total,correct:0,wrong:0,current:null,rng:mulberry32(seed)}; NG.elapsed=0; ngBalanceNext(); }
-  else if(key==='focus'){ NG.focus={qIndex:0,total:cfg.total,correct:0,wrong:0,current:null,rng:mulberry32(seed)}; NG.elapsed=0; ngFocusNext(); }
-  else if(key==='add'){ NG.add={qIndex:0,total:cfg.total,correct:0,wrong:0,current:null,rng:mulberry32(seed),sel1:-1,flash:null}; NG.elapsed=0; ngAddNext(); }
   else if(key==='maze'){ var n=+diff; if(!isFinite(n)||n<5||n>13) n=(cfg.diffs&&cfg.diffs[1]&&cfg.diffs[1].v)||9; NG.diff=n; NG.maze={n:n,cells:ngMazeGen(n,mulberry32(seed)),pos:0,goal:n*n-1,steps:0}; NG.elapsed=0; ngRender(); }
   var lab = mode==='pkhost'?'PK · 发起挑战':(mode==='pkguest'?('PK · 挑战 '+((pk&&pk.name)||'对手')):('练习 · '+ngDiffLabel()));
   $('#ngLabel').textContent=lab; $('#ngRoom').textContent='题号 '+seed.toString(36).toUpperCase();
@@ -4070,7 +3843,7 @@ function ngAnswerOpt(i){
       var okG=(i===gc.correct);
       var bG=stage.querySelector('[data-ngopt="'+i+'"]'); if(bG) bG.classList.add(okG?'ok':'bad');
       if(okG) gx.correct++; else gx.wrong++;
-      setTimeout(function(){ NG.lock=false; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(!okG && ironStrict()){ ngRender(); toast('答错，重答本题'); return; } if(gx.qIndex>=gx.total){ ngFinish(); } else { if(NG.key==='reverse') ngReverseNext(); else if(NG.key==='memo') ngMemoNext(); else if(NG.key==='view') ngViewNext(); else if(NG.key==='shadow') ngShadowNext(); else if(NG.key==='balance') ngBalanceNext(); else if(NG.key==='focus') ngFocusNext(); else if(NG.key==='pattern') ngPatternNext(); saveNg(); } },260);
+      setTimeout(function(){ NG.lock=false; $('#ngHud').innerHTML=ngHud(); if(NG.solved) return; if(!okG && ironStrict()){ ngRender(); toast('答错，重答本题'); return; } if(gx.qIndex>=gx.total){ ngFinish(); } else { if(NG.key==='reverse') ngReverseNext(); else if(NG.key==='memo') ngMemoNext(); else if(NG.key==='view') ngViewNext(); else if(NG.key==='balance') ngBalanceNext(); else if(NG.key==='pattern') ngPatternNext(); saveNg(); } },260);
     } else { NG.lock=false; }
   }
 }
@@ -4092,10 +3865,7 @@ function ngTutRender(i){
   else if(NG.key==='reverse'){ mini.innerHTML='<div class="ng-seq" style="justify-content:center"><span class="ng-chip">5</span><span class="ng-chip">2</span><span class="ng-chip">8</span><span class="ng-op">→</span><span class="ng-chip q">8</span><span class="ng-chip q">2</span><span class="ng-chip q">5</span></div>'; }
   else if(NG.key==='memo'){ mini.innerHTML='<div class="ng-memo" style="width:170px;grid-template-columns:repeat(3,1fr)"><div class="mc">'+ngSymSVG('#FF5E7E','heart')+'</div><div class="mc back gold"><span class="mcq">?</span></div><div class="mc">'+ngSymSVG('#4D7CFE','circle')+'</div><div class="mc">'+ngSymSVG('#2FB86E','triangle')+'</div><div class="mc">'+ngSymSVG('#F4B400','star')+'</div><div class="mc">'+ngSymSVG('#9B5DE5','diamond')+'</div></div>'; }
   else if(NG.key==='view'){ mini.innerHTML='<div class="ng-cube" style="width:130px">'+ngCubeSVG({gw:2,gh:2,hs:[1,2,1,0]})+'</div>'; }
-  else if(NG.key==='shadow'){ mini.innerHTML='<div class="ng-sil" style="width:110px">'+ngGlyphSVG(NG_GLYPHS[0],'full',0,false)+'</div>'; }
   else if(NG.key==='balance'){ mini.innerHTML='<div style="width:180px">'+ngBalanceSVG({l:[0],r:[1],tilt:1},[['#FF5E7E','heart'],['#4D7CFE','circle']])+'</div>'; }
-  else if(NG.key==='focus'){ mini.innerHTML='<div class="ng-glyph ng-blur" style="width:120px;--fb:8px;--fe:2px;animation-duration:2.4s">'+ngGlyphSVG(NG_GLYPHS[2],'full',0,false)+'</div>'; }
-  else if(NG.key==='add'){ mini.innerHTML='<div class="ng-question" style="font-size:26px">4 + 8 = 12</div>'; }
   else if(t.demo==='{{RABBIT_CARROT}}'){
     mini.innerHTML='<div style="font-size:34px">'
       +'<span class="tut-demo-ic">'+NG_RABBIT_SVG+'</span>'
@@ -4126,7 +3896,7 @@ function resumeNg(d){
   else if(d.key==='stroop'){ NG.stroop={score:st.score,combo:st.combo,maxCombo:st.maxCombo,correct:st.correct,wrong:st.wrong,current:st.current,qIndex:st.qIndex||1,total:cfg.total,rng:mulberry32(NG.seed)}; if(st.rngState) NG.stroop.rng.setState(st.rngState); ngRender(); }
   else if(d.key==='pattern'){ NG.pattern={qIndex:st.qIndex,total:st.total,correct:st.correct,wrong:st.wrong,current:st.current,rng:mulberry32(NG.seed)}; if(st.rngState) NG.pattern.rng.setState(st.rngState); ngRender(); }
   else if(d.key==='cube'){ NG.cube={qIndex:st.qIndex,total:st.total,correct:st.correct,wrong:st.wrong,current:st.current,rng:mulberry32(NG.seed)}; if(st.rngState) NG.cube.rng.setState(st.rngState); ngRender(); }
-  else if(st.rngState){ NG[d.key]={qIndex:st.qIndex,total:st.total||cfg.total,correct:st.correct,wrong:st.wrong,current:st.current,rng:mulberry32(NG.seed)}; if(st.rngState) NG[d.key].rng.setState(st.rngState); if(d.key==='add') NG.add.sel1=-1; if(NG[d.key].current&&NG[d.key].current.phase==='show'){ ngRender(); ngShowTimer(NG[d.key]); } else ngRender(); }
+  else if(st.rngState){ NG[d.key]={qIndex:st.qIndex,total:st.total||cfg.total,correct:st.correct,wrong:st.wrong,current:st.current,rng:mulberry32(NG.seed)}; if(st.rngState) NG[d.key].rng.setState(st.rngState); if(NG[d.key].current&&NG[d.key].current.phase==='show'){ ngRender(); ngShowTimer(NG[d.key]); } else ngRender(); }
   else { NG.maze={n:st.n,cells:st.cells,pos:st.pos,goal:st.goal,steps:st.steps}; ngRender(); }
   $('#ngLabel').textContent='练习 · '+ngDiffLabel()+' · 已保存'; $('#ngRoom').textContent='题号 '+NG.seed.toString(36).toUpperCase();
   show('ngplay'); ngStartTimer(); saveNg();
@@ -4144,7 +3914,6 @@ function ngPkOpen(key,diff){
 document.addEventListener('click', function(e){
   var ng=e.target.closest('[data-ng]'); if(ng){ e.preventDefault(); ngDetail(ng.getAttribute('data-ng')); return; }
   var opt=e.target.closest('[data-ngopt]'); if(opt){ e.preventDefault(); ngAnswerOpt(+opt.getAttribute('data-ngopt')); return; }
-  var crd=e.target.closest('[data-ngcard]'); if(crd){ e.preventDefault(); ngAddCard(+crd.getAttribute('data-ngcard')); return; }
   var col=e.target.closest('[data-ngcolor]'); if(col){ e.preventDefault(); ngAnswerOpt(+col.getAttribute('data-ngcolor')); return; }
   var mv=e.target.closest('[data-mv]'); if(mv){ e.preventDefault(); ngMazeMove(mv.getAttribute('data-mv')); return; }
 });
@@ -4184,10 +3953,7 @@ var RESUME_DEFS=[
   {key:'reverse', name:'倒序复述', detail:'ngdetail', noBtn:true},
   {key:'memo', name:'翻牌记忆', detail:'ngdetail', noBtn:true},
   {key:'view', name:'视角转换', detail:'ngdetail', noBtn:true},
-  {key:'shadow', name:'影子匹配', detail:'ngdetail', noBtn:true},
-  {key:'balance', name:'重量天平', detail:'ngdetail', noBtn:true},
-  {key:'focus', name:'快速聚焦', detail:'ngdetail', noBtn:true},
-  {key:'add', name:'凑数配对', detail:'ngdetail', noBtn:true}
+  {key:'balance', name:'重量天平', detail:'ngdetail', noBtn:true}
 ];
 function saveProgress(key,data){ try{ localStorage.setItem('bt_save_'+key, JSON.stringify({v:1,at:Date.now(),deviceId:DEVICE_ID,data:data})); }catch(e){} }
 function loadProgress(key){ try{ var o=JSON.parse(localStorage.getItem('bt_save_'+key)||'null'); if(o&&o.v===1&&o.data) return o; }catch(e){} return null; }
