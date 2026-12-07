@@ -239,6 +239,7 @@
   .ng-tile.q{background:linear-gradient(155deg,#FFE7B8,#FFC93C);color:#5B3A00;}
   .ng-op{color:#9B5DE5;font-weight:900;}
   .ng-prompt{font-size:12px;color:#8B87A0;font-weight:800;text-align:center;min-height:16px;}
+  .ng-prompt svg{display:inline-block;vertical-align:middle;margin-right:6px;}
   .ng-cube{width:88%;--btfw48-width:min(88%,330px);width:min(88%,330px);}
   .ng-cube svg{width:100%;height:auto;display:block;}
   .ng-memo{display:grid;gap:8px;width:88%;--btfw0-width:min(88%,340px);width:min(88%,340px);}
@@ -251,6 +252,12 @@
   .ng-sil polygon,.ng-sil rect,.ng-sil circle,.ng-sil ellipse,.ng-sil path{fill:#3A2B63;stroke:#3A2B63;}
   .ng-blur{animation-name:ngFoc;animation-timing-function:ease-out;animation-fill-mode:forwards;}
   @keyframes ngFoc{from{filter:blur(var(--fb,10px))}to{filter:blur(var(--fe,3px))}}
+  /* 影子匹配：剪影逐渐显影（放大→缩小、变清晰），越接近揭晓越慢，考验抢快 */
+  .ng-reveal{position:relative;}
+  .ng-reveal svg{width:100%;height:auto;display:block;animation:ngReveal var(--rdur,3.2s) cubic-bezier(.16,.84,.3,1) forwards;}
+  @keyframes ngReveal{from{filter:blur(var(--rb,16px));opacity:var(--ro,.12);transform:scale(var(--rs,1.18));}to{filter:blur(0);opacity:1;transform:scale(1);}}
+  /* 同族相近图形：影子/聚焦的选项，需抓细节区分 */
+  .ng-fam-svg{width:100%;height:auto;display:block;}
   .ng-balance{width:88%;--btfw3-width:min(88%,330px);width:min(88%,330px);display:flex;flex-direction:column;gap:4px;}
   .ng-balance svg{width:100%;height:12vh;--btfw4-height:clamp(84px,12vh,118px);height:clamp(84px,12vh,118px);display:block;}
   .ng-opt-ic svg{width:130px;--btfw5-width:min(130px,22vw);width:min(130px,22vw);height:auto;display:block;margin:0 auto;}
@@ -455,6 +462,7 @@
     .ng-card{padding:12px;gap:8px;}
     .ng-question{font-size:5.4vw;--btfw82-font-size:clamp(20px,5.4vw,30px);font-size:clamp(20px,5.4vw,30px);}
     .ng-opt{padding:10px 8px;font-size:4.4vw;--btfw83-font-size:clamp(16px,4.4vw,22px);font-size:clamp(16px,4.4vw,22px);}
+    .ng-dirarrow{width:18px;height:18px;margin-right:4px;}
     .ng-chip{min-width:40px;height:40px;font-size:4vw;--btfw84-font-size:clamp(15px,4vw,20px);font-size:clamp(15px,4vw,20px);}
     /* 数立方体：矮屏里 4×4 立体图很高，宽度跟着视口高走；选项一行四列省高度 */
     .ng-cube{width:52vw;--btfw8-width:min(52vw,34vh,240px);width:min(52vw,34vh,240px);}
@@ -479,6 +487,7 @@
   @media (orientation:portrait) and (max-height:700px){
     .ng-card{padding:12px;gap:8px;}
     .ng-opt{padding:10px 8px;font-size:4.4vw;--btfw95-font-size:clamp(16px,4.4vw,22px);font-size:clamp(16px,4.4vw,22px);}
+    .ng-dirarrow{width:18px;height:18px;margin-right:4px;}
     .ng-memo{width:78vw;--btfw96-width:min(78vw,216px);width:min(78vw,216px);gap:5px;}
     .ng-memo .mcq{font-size:5vw;--btfw97-font-size:clamp(16px,5vw,22px);font-size:clamp(16px,5vw,22px);}
     .ng-balance{width:84vw;--btfw98-width:min(84vw,330px);width:min(84vw,330px);flex-direction:row;align-items:center;justify-content:center;}
@@ -3183,25 +3192,25 @@ var NG_CFG={
     tut:[{title:'先记位置和图案',desc:'卡片会整面亮出几秒，趁机记住每个位置是什么图案。',demo:'3×2'},
       {title:'位置会标出来',desc:'盖上后会用金框标出一张卡的位置，选出它刚才的图案。',demo:'金框'},
       {title:'分组更好记',desc:'按颜色或形状分组记，比一张一张记更牢。',demo:'8 题'}]},
-  view:{name:'视角转换',icon:'icons/proj-view.svg',desc:'看一个立体堆叠，选出从指定方向看过去的样子；共 10 题，比正确率与用时。',
+  view:{name:'视角转换',icon:'icons/proj-view.svg',desc:'看一个立体堆叠，按箭头方向选出从那一面看到的平面图；共 10 题，比正确率与用时。',
     diffs:[{v:'easy',l:'简单',s:'2×2'},{v:'medium',l:'中等',s:'3×3'},{v:'hard',l:'困难',s:'4×3'}],timer:'up',total:10,
-    tut:[{title:'三个方向',desc:'会问「正面 / 侧面 / 上面」三个方向之一；正面是沿排的方向看，侧面是沿另一排。',demo:'正面'},
+    tut:[{title:'看箭头方向',desc:'题目会用箭头标出观察方向「正面 / 侧面 / 上面」，按箭头那一面去看。',demo:'↙'},
       {title:'数最高的那块',desc:'从侧面看一排，高度由这排里最高的立方体决定。',demo:'最高'},
       {title:'上面看是脚印',desc:'从上面看只看哪些格有立方体，不看高度。',demo:'10 题'}]},
-  shadow:{name:'影子匹配',icon:'icons/proj-shadow.svg',desc:'看剪影选出对应的图形；难度越高剪影旋转越多；共 10 题，比正确率与用时。',
-    diffs:[{v:'easy',l:'简单',s:'正向剪影'},{v:'medium',l:'中等',s:'旋转剪影'},{v:'hard',l:'困难',s:'镜像剪影'}],timer:'up',total:10,
-    tut:[{title:'认轮廓',desc:'影子只有轮廓，抓图形最特别的部分：伞的弧、钥匙的齿。',demo:'{{SHADOW_DEMO}}'},
-      {title:'转过来也要认得',desc:'中等和困难的影子会旋转甚至镜像，在脑中把它转回正着看。',demo:'旋转'},
-      {title:'先排除',desc:'先排除明显不同的，再在剩下里比较。',demo:'10 题'}]},
+  shadow:{name:'影子匹配',icon:'icons/proj-shadow.svg',desc:'影子从模糊慢慢变清晰，越早认出越好；四个选项只有细节不同，共 10 题，比正确率与用时。',
+    diffs:[{v:'easy',l:'简单',s:'显影快'},{v:'medium',l:'中等',s:'显影较慢'},{v:'hard',l:'困难',s:'显影最慢'}],timer:'up',total:10,
+    tut:[{title:'越早认出越好',desc:'影子一开始又大又模糊，会越来越清楚、越来越慢；认出就马上选，越快分越高。',demo:'{{SHADOW_DEMO}}'},
+      {title:'抓细节差异',desc:'四个选项很像，只差细节：尾鳍方向、杯子把手、屋顶形状、伞柄弯向。',demo:'细节'},
+      {title:'耐心等一秒',desc:'越到后面越清楚也越慢，没把握就多等一下，答错照样记失误。',demo:'10 题'}]},
   balance:{name:'重量天平',icon:'icons/proj-balance.svg',desc:'看几台天平的平衡与倾斜，推理出哪个图形最重；共 8 题，比正确率与用时。',
     diffs:[{v:'easy',l:'简单',s:'两两比较'},{v:'medium',l:'中等',s:'倍数推理'},{v:'hard',l:'困难',s:'混合运算'}],timer:'up',total:8,
     tut:[{title:'看倾斜方向',desc:'天平往下沉的一侧更重；平衡说明两边一样重。',demo:'{{BALANCE_DEMO}}'},
       {title:'传递推理',desc:'A 比 B 重、B 比 C 重，那 A 比 C 重；顺着链推到头。',demo:'A>B>C'},
       {title:'换算倍数',desc:'两个 A 和一个 B 平衡，就是 B 等于两个 A。',demo:'A+A=B'}]},
-  focus:{name:'快速聚焦',icon:'icons/proj-focus.svg',desc:'模糊的图形会慢慢变清晰，越早认出越好；从 4 个名字里选；共 10 题，比正确率与用时。',
+  focus:{name:'快速聚焦',icon:'icons/proj-focus.svg',desc:'模糊的图形慢慢变清晰，越早认出越好；四个名字只差一点，看清再选；共 10 题，比正确率与用时。',
     diffs:[{v:'easy',l:'简单',s:'轻模糊'},{v:'medium',l:'中等',s:'中模糊'},{v:'hard',l:'困难',s:'重模糊'}],timer:'up',total:10,
     tut:[{title:'盯住轮廓',desc:'图形从模糊慢慢变清楚，认出就马上选。',demo:'{{FOCUS_DEMO}}'},
-      {title:'抓特征',desc:'不用等完全清楚，抓住特征就够了：伞的弧、月亮的缺口。',demo:'特征'},
+      {title:'名字很像别选错',desc:'四个选项只差一两个字（圆尾鱼/长身鱼/翘尾鱼），要看清细节再选。',demo:'细节'},
       {title:'别瞎猜',desc:'答错照样记失误；没把握时再等一秒会更清楚。',demo:'10 题'}]},
   add:{name:'凑数配对',icon:'icons/proj-add.svg',desc:'点两张卡片让它们的和等于目标数字；一局 10 题，比正确率与用时。',
     diffs:[{v:'easy',l:'简单',s:'目标 ≤12'},{v:'medium',l:'中等',s:'目标 ≤24'},{v:'hard',l:'困难',s:'目标 ≤40'}],timer:'up',total:10,
@@ -3433,6 +3442,47 @@ var NG_GLYPHS=[
  {n:'杯子',s:'<path d="M26,30 L34,80 Q50,86 66,80 L74,30 Z" fill="#FF8A3D"/><rect x="22" y="24" width="56" height="9" rx="4" fill="#7E52CE"/><rect x="58" y="38" width="6" height="26" rx="3" fill="#FFD9E6" transform="rotate(12 61 51)"/>'},
  {n:'铃铛',s:'<path d="M50,12 C35,12 28,25 28,42 L28,58 Q18,64 18,72 L82,72 Q82,64 72,58 L72,42 C72,25 65,12 50,12 Z" fill="#FFC93C"/><circle cx="50" cy="79" r="7" fill="#FF8A3D"/>'}
 ];
+/* 相似图形族：影子匹配 / 快速聚焦共用。
+   每族 4 个图形只有细节差异（尾巴方向、把手朝向、房顶形状…），剪影与选项同族，
+   必须抓轮廓缺口与凸起才能区分（参考脑学院 Shadow Shift 的「really similar shapes」）。 */
+var NG_FAMILIES=[
+ [ /* 小鱼 */
+  {n:'圆尾鱼',s:'<ellipse cx="42" cy="52" rx="25" ry="16" fill="#4D7CFE"/><polygon points="63,52 86,34 86,70" fill="#4D7CFE"/><circle cx="30" cy="47" r="4" fill="#fff"/>'},
+  {n:'长身鱼',s:'<ellipse cx="38" cy="54" rx="29" ry="12" fill="#5B8DEF"/><polygon points="63,54 88,38 88,70" fill="#5B8DEF"/><polygon points="36,42 46,26 52,44" fill="#5B8DEF"/><circle cx="24" cy="51" r="3.5" fill="#fff"/>'},
+  {n:'翘尾鱼',s:'<ellipse cx="42" cy="54" rx="25" ry="16" fill="#4D7CFE"/><polygon points="63,50 88,22 82,62" fill="#4D7CFE"/><circle cx="30" cy="49" r="4" fill="#fff"/>'},
+  {n:'背鳍鱼',s:'<ellipse cx="42" cy="54" rx="25" ry="16" fill="#6E9CF5"/><polygon points="63,54 86,38 86,70" fill="#6E9CF5"/><polygon points="32,40 44,24 48,42" fill="#6E9CF5"/><polygon points="46,66 54,78 58,64" fill="#6E9CF5"/><circle cx="30" cy="49" r="4" fill="#fff"/>'}
+ ],
+ [ /* 杯子 */
+  {n:'右把杯',s:'<path d="M32,30 L36,78 Q50,84 64,78 L68,30 Z" fill="#FF8A3D"/><path d="M68,40 q18,2 18,14 q0,12 -18,14 L68,58 q10,0 10,-4 q0,-4 -10,-4 Z" fill="#FF8A3D"/>'},
+  {n:'左把杯',s:'<path d="M32,30 L36,78 Q50,84 64,78 L68,30 Z" fill="#FF8A3D"/><path d="M32,40 q-18,2 -18,14 q0,12 18,14 L32,58 q-10,0 -10,-4 q0,-4 10,-4 Z" fill="#FF8A3D"/>'},
+  {n:'吸管杯',s:'<path d="M34,30 L38,78 Q50,84 62,78 L66,30 Z" fill="#FF8A3D"/><rect x="52" y="12" width="5" height="30" fill="#4D7CFE" transform="rotate(16 54 27)"/>'},
+  {n:'斜口杯',s:'<path d="M30,34 L66,26 L64,78 Q50,84 36,78 Z" fill="#FF8A3D"/>'}
+ ],
+ [ /* 房子 */
+  {n:'尖顶房',s:'<polygon points="50,14 88,46 12,46" fill="#FF8A3D"/><rect x="26" y="46" width="48" height="40" fill="#FFD9E6"/>'},
+  {n:'梯形顶房',s:'<polygon points="30,18 70,18 88,46 12,46" fill="#FF8A3D"/><rect x="26" y="46" width="48" height="40" fill="#FFD9E6"/>'},
+  {n:'烟囱房',s:'<polygon points="50,14 88,46 12,46" fill="#FF8A3D"/><rect x="26" y="46" width="48" height="40" fill="#FFD9E6"/><rect x="62" y="18" width="10" height="20" fill="#9B5DE5"/>'},
+  {n:'平顶房',s:'<rect x="20" y="28" width="60" height="58" fill="#FF8A3D"/><rect x="34" y="44" width="12" height="12" fill="#FFD9E6"/><rect x="54" y="44" width="12" height="12" fill="#FFD9E6"/>'}
+ ],
+ [ /* 小树 */
+  {n:'圆冠树',s:'<circle cx="50" cy="38" r="26" fill="#2FB86E"/><rect x="45" y="58" width="10" height="28" fill="#B07A45"/>'},
+  {n:'尖冠树',s:'<polygon points="50,8 78,60 22,60" fill="#2FB86E"/><rect x="45" y="58" width="10" height="28" fill="#B07A45"/>'},
+  {n:'双干树',s:'<circle cx="50" cy="36" r="26" fill="#2FB86E"/><rect x="38" y="56" width="8" height="30" fill="#B07A45"/><rect x="54" y="56" width="8" height="30" fill="#B07A45"/>'},
+  {n:'椭冠树',s:'<ellipse cx="50" cy="38" rx="32" ry="22" fill="#2FB86E"/><rect x="45" y="56" width="10" height="30" fill="#B07A45"/>'}
+ ],
+ [ /* 雨伞 */
+  {n:'圆面伞',s:'<path d="M12,50 C12,22 88,22 88,50 Z" fill="#FF5E7E"/><rect x="47" y="48" width="6" height="32" fill="#4E3390"/><path d="M50,80 q-12,0 -12,-10" fill="none" stroke="#4E3390" stroke-width="6"/>'},
+  {n:'尖面伞',s:'<polygon points="50,14 90,50 10,50" fill="#FF5E7E"/><rect x="47" y="48" width="6" height="34" fill="#4E3390"/>'},
+  {n:'右弯柄伞',s:'<path d="M12,50 C12,22 88,22 88,50 Z" fill="#FF5E7E"/><rect x="47" y="48" width="6" height="32" fill="#4E3390"/><path d="M53,80 q12,0 12,-10" fill="none" stroke="#4E3390" stroke-width="6"/>'},
+  {n:'双层伞',s:'<path d="M16,50 C16,26 84,26 84,50 Z" fill="#FF5E7E"/><path d="M28,32 C40,18 60,18 72,32 Z" fill="#FF8FB0"/><rect x="47" y="48" width="6" height="34" fill="#4E3390"/>'}
+ ]
+];
+/* 抽一族 + 目标 + 打乱的选项索引（影子/聚焦共用） */
+function ngFamPick(rng){
+  var fi=(rng()*NG_FAMILIES.length)|0, fam=NG_FAMILIES[fi];
+  var ti=(rng()*fam.length)|0, idx=[0,1,2,3]; ngShuffle(idx,rng);
+  return {fam:fam,ti:ti,idx:idx};
+}
 function ngGlyphSVG(g,mode,rot,mir){
   var tr='';
   if(rot===180) tr='rotate(180 50 50)';
@@ -3517,6 +3567,24 @@ function ngViewSVG(v){
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img">'+s+'</svg>';
 }
+/* 视觉签名：把 top 网格与 elev 柱面统一成「从底数」的方块占位，跨类型也能判重，
+   避免「top 的一格缺口」与「elev 的一列高度」画出同一个图却当成不同选项。 */
+function ngViewVisKey(v){
+  var cells=[],w=v.w,h=v.h,x,y;
+  if(v.t==='elev'){
+    for(x=0;x<v.cols.length;x++) for(y=0;y<v.cols[x];y++) cells.push(x+','+y);
+  } else {
+    for(y=0;y<v.g.length;y++) for(x=0;x<v.g[y].length;x++) if(v.g[y][x]) cells.push(x+','+(h-1-y));
+  }
+  return w+'x'+h+'|'+cells.sort().join(';');
+}
+/* 观察方向箭头：front↙ / side↘ / top↓，让「侧面」不再含糊 */
+function ngDirArrowSVG(dir){
+  var d=dir==='top'?'M20,7 L20,30 M13,24 L20,31 L27,24'
+       :dir==='front'?'M31,10 L11,30 M11,30 L11,21 M11,30 L20,30'
+       :'M9,10 L29,30 M29,30 L29,21 M29,30 L20,30';
+  return '<svg class="ng-dirarrow" viewBox="0 0 40 40" width="24" height="24" aria-label="观察方向"><circle cx="20" cy="20" r="18" fill="#EFE7FF" stroke="#9B5DE5" stroke-width="1.5"/><path d="'+d+'" fill="none" stroke="#5B3FA6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
 function ngViewNext(){
   var st=NG.view,rng=st.rng;
   var shape=ngViewGen(NG.diff,rng), dirs=['front','side','top'];
@@ -3524,7 +3592,7 @@ function ngViewNext(){
   var target=ngViewOf(shape,dir);
   var pool=dirs.filter(function(d){ return d!==dir; }).map(function(d){ return ngViewOf(shape,d); });
   var corr=null,i,tries=0;
-  var tk=ngViewKey(target);
+  var tk0=ngViewKey(target);
   while(tries++<40){
     var copy={t:target.t,g:target.g?target.g.map(function(r){ return r.slice(); }):null,cols:target.cols?target.cols.slice():null,w:target.w,h:target.h};
     if(copy.t==='elev'){
@@ -3535,44 +3603,51 @@ function ngViewNext(){
       var y2=(rng()*copy.g.length)|0, x2=(rng()*copy.g[0].length)|0;
       copy.g[y2][x2]=copy.g[y2][x2]?0:1;
     }
-    if(copy.h>=1&&ngViewKey(copy)!==tk){ corr=copy; break; }
+    if(copy.h>=1&&ngViewKey(copy)!==tk0){ corr=copy; break; }
   }
   if(!corr){
     if(target.t==='elev'){ var mc=target.cols.slice(); mc[0]=Math.max(0,mc[0]-1); corr={t:'elev',cols:mc,w:target.w,h:Math.max.apply(null,mc)}; }
     else { var gc=target.g.map(function(r){ return r.slice(); }); gc[0][0]=gc[0][0]?0:1; corr={t:'top',g:gc,w:target.w,h:target.h}; }
   }
+  var tk=ngViewVisKey(target);                 // 统一视觉签名判重（不再用带 t 前缀的 ngViewKey）
   var uniq={},cands=[];
-  pool.concat([corr]).forEach(function(v){ var k=ngViewKey(v); if(!uniq[k]&&k!==tk){ uniq[k]=1; cands.push(v); } });
+  uniq[tk]=1;
+  pool.concat([corr]).forEach(function(v){ var k=ngViewVisKey(v); if(!uniq[k]){ uniq[k]=1; cands.push(v); } });
   var tryN=0;
-  while(cands.length<3&&tryN++<30){
+  while(cands.length<3&&tryN++<80){
     var fake={t:'elev',cols:[],w:Math.max(2,target.w),h:1};
     for(var fi=0;fi<fake.w;fi++) fake.cols.push((rng()*4)|0);
     fake.h=Math.max(1,Math.max.apply(null,fake.cols));
-    var fk=ngViewKey(fake);
-    if(fk!==tk&&!uniq[fk]){ uniq[fk]=1; cands.push(fake); }
+    var fk=ngViewVisKey(fake);
+    if(!uniq[fk]){ uniq[fk]=1; cands.push(fake); }
   }
-  var fb=[[1],[1,1],[2,1],[1,2],[2,2],[3,1],[1,1,1],[2,1,1]];
+  var fb=[[1],[1,1],[2,1],[1,2],[2,2],[3,1],[1,1,1],[2,1,1],[0,1],[1,0,1]];
   for(var fj=0;fj<fb.length&&cands.length<3;fj++){
     var cols2=fb[fj].slice();
-    var fake2={t:'elev',cols:cols2,w:cols2.length,h:Math.max.apply(null,cols2)};
-    var fk2=ngViewKey(fake2);
-    if(fk2!==tk&&!uniq[fk2]){ uniq[fk2]=1; cands.push(fake2); }
+    var fake2={t:'elev',cols:cols2,w:cols2.length,h:Math.max(1,Math.max.apply(null,cols2))};
+    var fk2=ngViewVisKey(fake2);
+    if(!uniq[fk2]){ uniq[fk2]=1; cands.push(fake2); }
   }
   var all=ngShuffleOpts(cands.slice(0,3).concat([target]),rng);
-  st.current={shape:shape,dir:dir,options:all.map(ngViewSVG),correct:all.map(ngViewKey).indexOf(tk)};
+  st.current={shape:shape,dir:dir,options:all.map(ngViewSVG),correct:all.map(ngViewVisKey).indexOf(tk)};
   st.qIndex++; ngRender();
 }
+function ngShadowSpec(diff){
+  // 难度靠显影时长区分（越慢越考验瞬时辨认）。同族选项已足够相似，
+  // 不再旋转/镜像剪影——否则旋转后的「右把杯」会和「左把杯」选项撞脸造成答案不唯一。
+  if(diff==='easy')   return {dur:2.0,rot:false,mir:false};
+  if(diff==='medium') return {dur:3.0,rot:false,mir:false};
+  return {dur:4.2,rot:false,mir:false};
+}
 function ngShadowNext(){
-  var st=NG.shadow,rng=st.rng;
-  var pool=NG_GLYPHS.slice(); ngShuffle(pool,rng);
-  var tgt=pool[0], rot=0, mir=false;
-  if(NG.diff==='medium'){ rot=[90,180,270][(rng()*3)|0]; }
-  else if(NG.diff==='hard'){ mir=true; rot=[90,180,270][(rng()*3)|0]; }
-  var ans=ngGlyphSVG(tgt,'full',0,false);
-  var d1=ngGlyphSVG(pool[1],'full',0,false), d2=ngGlyphSVG(pool[2],'full',0,false);
-  var d3=NG.diff==='hard'?ngGlyphSVG(tgt,'full',rot===90?270:90,!mir):ngGlyphSVG(pool[3],'full',0,false);
-  var all=ngShuffleOpts([ans,d1,d2,d3],rng);
-  st.current={sil:ngGlyphSVG(tgt,'sil',rot,mir),options:all,correct:all.indexOf(ans)};
+  var st=NG.shadow,rng=st.rng,sp=ngShadowSpec(NG.diff);
+  var pick=ngFamPick(rng), fam=pick.fam, tgt=pick.ti, idx=pick.idx;
+  var rot=sp.rot?[90,180,270][(rng()*3)|0]:0, mir=sp.mir&&rng()<0.5;
+  var ans=ngGlyphSVG(fam[tgt],'full',0,false);
+  var opts=idx.map(function(k){ return ngGlyphSVG(fam[k],'full',0,false); });
+  var all=ngShuffleOpts(opts,rng);
+  st.current={sil:ngGlyphSVG(fam[tgt],'sil',rot,mir),options:all,correct:all.indexOf(ans),
+              dur:sp.dur,rot:rot,mir:mir,name:fam[tgt].n};
   st.qIndex++; ngRender();
 }
 function ngBalanceSpec(diff){ return diff; }
@@ -3671,17 +3746,28 @@ function ngBalanceNext(){
   var st=NG.balance,rng=st.rng;
   var b=ngBalanceBuild(NG.diff,rng);
   var mx=Math.max.apply(null,b.W), ci=b.W.indexOf(mx);
+  // 题干天平顺序打乱：避免「第一台永远最重」的无脑套路。
+  // 注意 l/r 是 items 下标，只能对调两侧 + 翻转 tilt，不能重排 items（否则图形与推理关系错位）。
+  var cons=b.cons.map(function(r){
+    if(rng()<0.5) return {l:r.r,r:r.l,tilt:-r.tilt};
+    return {l:r.l,r:r.r,tilt:r.tilt};
+  });
+  ngShuffle(cons,rng);
   var opts=b.items.map(function(it){ return ngSymSVG(it[0],it[1]); });
-  st.current={cons:b.cons,items:b.items,options:opts,correct:ci};
+  st.current={cons:cons,items:b.items,options:opts,correct:ci};
   st.qIndex++; ngRender();
 }
-function ngFocusSpec(diff){ if(diff==='easy') return {fb:5,fe:1.5,dur:2}; if(diff==='medium') return {fb:10,fe:3,dur:3.2}; return {fb:15,fe:4.5,dur:4.5}; }
+function ngFocusSpec(diff){
+  if(diff==='easy')   return {fb:8,fe:2.5,dur:2.4};
+  if(diff==='medium') return {fb:14,fe:4,dur:3.6};
+  return {fb:20,fe:6,dur:5};
+}
 function ngFocusNext(){
   var st=NG.focus,rng=st.rng,sp=ngFocusSpec(NG.diff);
-  var pool=NG_GLYPHS.slice(); ngShuffle(pool,rng);
-  var tgt=pool[0], ans=tgt.n;
-  var all=ngShuffleOpts([tgt.n,pool[1].n,pool[2].n,pool[3].n],rng);
-  st.current={glyph:ngGlyphSVG(tgt,'full',0,false),fb:sp.fb,fe:sp.fe,dur:sp.dur,options:all,correct:all.indexOf(ans)};
+  var pick=ngFamPick(rng), fam=pick.fam, tgt=pick.ti, idx=pick.idx;
+  var ans=fam[tgt].n;
+  var all=ngShuffleOpts(idx.map(function(k){ return fam[k].n; }),rng);
+  st.current={glyph:ngGlyphSVG(fam[tgt],'full',0,false),fb:sp.fb,fe:sp.fe,dur:sp.dur,options:all,correct:all.indexOf(ans)};
   st.qIndex++; ngRender();
 }
 function ngAddSpec(diff){ if(diff==='easy') return {tmin:6,tmax:12,vmax:9,n:9}; if(diff==='medium') return {tmin:12,tmax:24,vmax:16,n:9}; return {tmin:18,tmax:40,vmax:30,n:9}; }
@@ -3816,8 +3902,7 @@ function ngRender(){
     stage.style.touchAction='';
     var showUp=mc.phase==='show', cells='';
     for(var mi=0;mi<mc.cards.length;mi++){
-      var face=showUp||mi===mc.ask&&false;
-      cells+='<div class="mc'+(showUp?'':' back')+(mi===mc.ask?' gold':'')+'">'+(showUp?ngSymSVG(mc.cards[mi][0],mc.cards[mi][1]):'<span class="mcq">?</span>')+'</div>';
+      cells+='<div class="mc'+(showUp?'':' back')+(showUp?'':(mi===mc.ask?' gold':''))+'">'+(showUp?ngSymSVG(mc.cards[mi][0],mc.cards[mi][1]):'<span class="mcq">?</span>')+'</div>';
     }
     var opts='';
     if(!showUp) opts='<div class="ng-options">'+mc.options.map(function(v,i){ return '<button class="ng-opt ng-opt-ic" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div>';
@@ -3826,11 +3911,11 @@ function ngRender(){
     var vw=NG.view, vc=vw.current; if(!vc) return;
     stage.style.touchAction='';
     var dirTxt=vc.dir==='front'?'正面':(vc.dir==='side'?'侧面':'上面');
-    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">从「'+dirTxt+'」看是什么样？</div><div class="ng-cube">'+ngCubeSVG(vc.shape)+'</div><div class="ng-options">'+vc.options.map(function(v,i){ return '<button class="ng-opt ng-opt-ic" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
+    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">'+ngDirArrowSVG(vc.dir)+'<span>从箭头方向看「'+dirTxt+'」是什么样？</span></div><div class="ng-cube">'+ngCubeSVG(vc.shape)+'</div><div class="ng-options">'+vc.options.map(function(v,i){ return '<button class="ng-opt ng-opt-ic" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
   } else if(NG.key==='shadow'){
     var sd=NG.shadow, sc=sd.current; if(!sc) return;
     stage.style.touchAction='';
-    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">哪个图形和影子是同一个？</div><div class="ng-glyph">'+sc.sil+'</div><div class="ng-options">'+sc.options.map(function(v,i){ return '<button class="ng-opt ng-opt-ic" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
+    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">影子会慢慢变清楚，越早认出越好</div><div class="ng-glyph ng-reveal" style="--rdur:'+sc.dur+'s;--rb:18px;--ro:.10;--rs:1.22">'+sc.sil+'</div><div class="ng-options">'+sc.options.map(function(v,i){ return '<button class="ng-opt ng-opt-ic" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
   } else if(NG.key==='balance'){
     var bl=NG.balance, bc=bl.current; if(!bc) return;
     stage.style.touchAction='';
@@ -3838,7 +3923,7 @@ function ngRender(){
   } else if(NG.key==='focus'){
     var fc=NG.focus, fz=fc.current; if(!fz) return;
     stage.style.touchAction='';
-    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">这是什么图形？</div><div class="ng-glyph ng-blur" style="--fb:'+fz.fb+'px;--fe:'+fz.fe+'px;animation-duration:'+fz.dur+'s">'+fz.glyph+'</div><div class="ng-options">'+fz.options.map(function(v,i){ return '<button class="ng-opt" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
+    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">图形会慢慢变清楚，认出就马上选</div><div class="ng-glyph ng-blur" style="--fb:'+fz.fb+'px;--fe:'+fz.fe+'px;animation-duration:'+fz.dur+'s">'+fz.glyph+'</div><div class="ng-options">'+fz.options.map(function(v,i){ return '<button class="ng-opt" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div></div>';
   } else if(NG.key==='add'){
     var ad=NG.add, ac=ad.current; if(!ac) return;
     stage.style.touchAction='';
