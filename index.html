@@ -3159,6 +3159,9 @@ var NG_CFG={
       {title:'换算倍数',desc:'两个 A 和一个 B 平衡，就是 B 等于两个 A。',demo:'A+A=B'}]}
 };
 var NG_COLORS=[{n:'红',c:'#FF5E7E'},{n:'黄',c:'#F4B400'},{n:'蓝',c:'#4D7CFE'},{n:'绿',c:'#2FB86E'},{n:'紫',c:'#9B5DE5'},{n:'橙',c:'#FF8A3D'}];
+/* 翻牌记忆 / 重量天平共用的明亮六色（与色词干扰的 NG_COLORS 解耦，后者依赖中文名 n）。
+   颜色与形状完全交叉：每色都出现在 8 种形状上，玩家无法靠「记住颜色=记住图形」偷懒。 */
+var NG_ICON_COLORS=['#FF5E7E','#FF9E3D','#FFD23F','#3FCB7A','#4D9BF5','#A76BE8'];
 var NG_RABBIT_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#FFD9E6"/><circle cx="50" cy="50" r="46" fill="none" stroke="#FFC2D6" stroke-width="2.4"/><g fill="#FFFFFF"><g transform="rotate(-12 38 32)"><rect x="31.4" y="14" width="13.2" height="36" rx="6.6"/></g><g transform="rotate(12 62 32)"><rect x="55.4" y="14" width="13.2" height="36" rx="6.6"/></g><circle cx="50" cy="64" r="21.6"/></g><circle cx="41.6" cy="61" r="3.8" fill="#E8658E"/><circle cx="58.4" cy="61" r="3.8" fill="#E8658E"/><ellipse cx="34.6" cy="68" rx="4" ry="2.7" fill="#FFB3CC" opacity=".8"/><ellipse cx="65.4" cy="68" rx="4" ry="2.7" fill="#FFB3CC" opacity=".8"/><path d="M47.4,68 C48.6,67.3 51.4,67.3 52.6,68 C52,70.2 51.1,71.2 50,71.2 C48.9,71.2 48,70.2 47.4,68 Z" fill="#E8658E"/><path d="M50,71.2 L50,72.8" fill="none" stroke="#E8658E" stroke-width="2.3" stroke-linecap="round"/><path d="M50,72.6 Q48.4,75 46.4,74.6" fill="none" stroke="#E8658E" stroke-width="2.3" stroke-linecap="round"/><path d="M50,72.6 Q51.6,75 53.6,74.6" fill="none" stroke="#E8658E" stroke-width="2.3" stroke-linecap="round"/></svg>';
 var NG_CARROT_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#FFF0DC"/><circle cx="50" cy="50" r="46" fill="none" stroke="#FFD9B0" stroke-width="2.4"/><path d="M50,88 C44.4,71 38.8,53 37.4,45.6 C35.8,37 41.6,33 50,33 C58.4,33 64.2,37 62.6,45.6 C61.2,53 55.6,71 50,88 Z" fill="#FF9E52"/><path d="M46,50 C45.4,53.6 46,56 47,58" fill="none" stroke="#E8792F" stroke-width="2.6" stroke-linecap="round" opacity=".4"/><path d="M50,34.5 C44.6,32.4 40.4,27 39.6,20.4 C45.4,21 49.6,26.6 50,34.5 Z" fill="#4FAE78"/><path d="M50,34.5 C55.6,32.6 60.2,27.6 61.4,21 C65.4,26.4 56.6,33.6 50,34.5 Z" fill="#5CBE88"/><path d="M50,35 C48.8,27 50,19.6 53.2,15.4 C56.4,19.6 55,29 50,35 Z" fill="#5CBE88"/></svg>';
 var NG={key:'math',diff:'easy',mode:'practice',seed:0,solved:false,startAt:0,timer:null,endAt:0,elapsed:0,remaining:0,lock:false,pk:null,
@@ -3360,17 +3363,28 @@ function ngCubeSVG(shape){
   return s+'</svg>';
 }
 /* ===== 脑锻炼系列新游戏：倒序复述/翻牌记忆/视角转换/重量天平 ===== */
-var NG_SHAPES=['circle','square','triangle','star','diamond'];
+var NG_SHAPES=['circle','square','triangle','diamond','star','heart','hexagon','drop'];
+/* 双圈贴纸：8 形状 × 明亮六色。外白圈 + 内品牌紫描边，贴合奶油紫 UI。
+   质感靠纯色叠加，不用 SVG filter / url(#id)（卓易通 WebView 同页重复插图会整机不渲染）。
+   选项图 ngSymSVG 与天平托盘 ngSymInner 共用同一几何本体，保证两处视觉一致。 */
+function ngSymGeom(sh,attr){
+  var a=' '+attr;
+  if(sh==='circle') return '<circle cx="50" cy="50" r="29"'+a+'/>';
+  if(sh==='square') return '<rect x="22" y="22" width="56" height="56" rx="15"'+a+'/>';
+  if(sh==='triangle') return '<polygon points="50,16 85,78 15,78"'+a+'/>';
+  if(sh==='diamond') return '<polygon points="50,11 89,50 50,89 11,50"'+a+'/>';
+  if(sh==='star') return '<polygon points="50,11 62,37 90,39 68,56 75,84 50,68 25,84 32,56 10,39 38,37"'+a+'/>';
+  if(sh==='heart') return '<path d="M50,88 C14,63 10,38 25,25 C37,15 48,23 50,36 C52,23 63,15 75,25 C90,38 86,63 50,88 Z"'+a+'/>';
+  if(sh==='hexagon') return '<polygon points="50,11 85,31 85,69 50,89 15,69 15,31"'+a+'/>';
+  return '<path d="M50,13 C50,13 21,47 21,61 A29,29 0 0,0 79,61 C79,47 50,13 50,13 Z"'+a+'/>'; /* drop */
+}
+function ngSymSticker(c,sh){
+  var white='<g transform="translate(50 50) scale(1.08) translate(-50 -50)">'+ngSymGeom(sh,'fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round"')+'</g>';
+  return white+ngSymGeom(sh,'fill="'+c+'" stroke="#7E52CE" stroke-width="4.6" stroke-linejoin="round"');
+}
 function ngSymSVG(c,sh,sz){
-  var st=' stroke="#4E3390" stroke-width="5" stroke-linejoin="round"', vb='viewBox="0 0 100 100"', w=sz?'width="'+sz+'" height="'+sz+'"':'width="100%" height="100%"';
-  var inner;
-  if(sh==='circle') inner='<circle cx="50" cy="50" r="30" fill="'+c+'"'+st+'/>';
-  else if(sh==='square') inner='<rect x="23" y="23" width="54" height="54" rx="10" fill="'+c+'"'+st+'/>';
-  else if(sh==='triangle') inner='<polygon points="50,18 82,74 18,74" fill="'+c+'"'+st+'/>';
-  else if(sh==='diamond') inner='<polygon points="50,16 80,50 50,84 20,50" fill="'+c+'"'+st+'/>';
-  else if(sh==='heart') inner='<path d="M50,84 C18,62 14,40 26,28 C36,18 48,24 50,36 C52,24 64,18 74,28 C86,40 82,62 50,84 Z" fill="'+c+'"'+st+'/>';
-  else inner='<polygon points="50,16 59.4,38.2 83.4,40.4 65.2,56.6 70.6,80.2 50,67.6 29.4,80.2 34.8,56.6 16.6,40.4 40.6,38.2" fill="'+c+'"'+st+'/>';
-  return '<svg xmlns="http://www.w3.org/2000/svg" '+vb+' '+w+' preserveAspectRatio="xMidYMid meet" role="img">'+inner+'</svg>';
+  var w=sz?'width="'+sz+'" height="'+sz+'"':'width="100%" height="100%"';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" '+w+' preserveAspectRatio="xMidYMid meet" role="img">'+ngSymSticker(c,sh)+'</svg>';
 }
 function ngShuffleOpts(arr,rng){ var a=arr.slice(); ngShuffle(a,rng); return a; }
 function ngShowTimer(st){
@@ -3434,7 +3448,7 @@ function ngReverseNext(){
 function ngMemoSpec(diff){ if(diff==='easy') return {cols:3,rows:2,show:4200}; if(diff==='medium') return {cols:4,rows:3,show:4200}; return {cols:4,rows:4,show:3600}; }
 function ngMemoNext(){
   var st=NG.memo,rng=st.rng,sp=ngMemoSpec(NG.diff),i;
-  var combos=[]; for(i=0;i<NG_COLORS.length;i++) for(var j=0;j<NG_SHAPES.length;j++) combos.push([NG_COLORS[i].c,NG_SHAPES[j]]);
+  var combos=[]; for(i=0;i<NG_ICON_COLORS.length;i++) for(var j=0;j<NG_SHAPES.length;j++) combos.push([NG_ICON_COLORS[i],NG_SHAPES[j]]);
   ngShuffle(combos,rng);
   var n=sp.cols*sp.rows, cards=[];
   for(i=0;i<n;i++) cards.push(combos[i]);
@@ -3543,7 +3557,7 @@ function ngViewNext(){
 }
 function ngBalanceSpec(diff){ return diff; }
 function ngBalanceItems(rng){
-  var combos=[]; for(var i=0;i<NG_COLORS.length;i++) for(var j=0;j<NG_SHAPES.length;j++) combos.push([NG_COLORS[i].c,NG_SHAPES[j]]);
+  var combos=[]; for(var i=0;i<NG_ICON_COLORS.length;i++) for(var j=0;j<NG_SHAPES.length;j++) combos.push([NG_ICON_COLORS[i],NG_SHAPES[j]]);
   ngShuffle(combos,rng); return combos.slice(0,4);
 }
 function ngBalanceBuild(diff,rng){
@@ -3624,15 +3638,7 @@ function ngBalanceSVG(rel,items){
   s+=pan(lx,ly,rel.l)+pan(rx,ry,rel.r);
   return s+'</svg>';
 }
-function ngSymInner(c,sh){
-  var st=' stroke="#4E3390" stroke-width="5" stroke-linejoin="round"';
-  if(sh==='circle') return '<circle cx="50" cy="50" r="32" fill="'+c+'"'+st+'/>';
-  if(sh==='square') return '<rect x="22" y="22" width="56" height="56" rx="10" fill="'+c+'"'+st+'/>';
-  if(sh==='triangle') return '<polygon points="50,16 84,76 16,76" fill="'+c+'"'+st+'/>';
-  if(sh==='diamond') return '<polygon points="50,14 82,50 50,86 18,50" fill="'+c+'"'+st+'/>';
-  if(sh==='heart') return '<path d="M50,86 C16,62 12,38 25,26 C36,16 48,22 50,36 C52,22 64,16 75,26 C88,38 84,62 50,86 Z" fill="'+c+'"'+st+'/>';
-  return '<polygon points="50,14 59.4,36.2 83.4,38.4 65.2,54.6 70.6,78.2 50,65.6 29.4,78.2 34.8,54.6 16.6,38.4 40.6,36.2" fill="'+c+'"'+st+'/>';
-}
+function ngSymInner(c,sh){ return ngSymSticker(c,sh); }
 function ngBalanceNext(){
   var st=NG.balance,rng=st.rng;
   var b=ngBalanceBuild(NG.diff,rng);
@@ -3898,7 +3904,7 @@ function ngTutRender(i){
     else mini.innerHTML='<div style="font-size:20px;font-weight:900;color:#5B3FA6">'+t.demo+'</div>';
   }
   else if(NG.key==='reverse'){ mini.innerHTML='<div class="ng-seq" style="justify-content:center"><span class="ng-chip">5</span><span class="ng-chip">2</span><span class="ng-chip">8</span><span class="ng-op">→</span><span class="ng-chip q">8</span><span class="ng-chip q">2</span><span class="ng-chip q">5</span></div>'; }
-  else if(NG.key==='memo'){ mini.innerHTML='<div class="ng-memo" style="width:170px;grid-template-columns:repeat(3,1fr)"><div class="mc">'+ngSymSVG('#FF5E7E','heart')+'</div><div class="mc back gold"><span class="mcq">?</span></div><div class="mc">'+ngSymSVG('#4D7CFE','circle')+'</div><div class="mc">'+ngSymSVG('#2FB86E','triangle')+'</div><div class="mc">'+ngSymSVG('#F4B400','star')+'</div><div class="mc">'+ngSymSVG('#9B5DE5','diamond')+'</div></div>'; }
+  else if(NG.key==='memo'){ mini.innerHTML='<div class="ng-memo" style="width:170px;grid-template-columns:repeat(3,1fr)"><div class="mc">'+ngSymSVG('#FF5E7E','heart')+'</div><div class="mc back gold"><span class="mcq">?</span></div><div class="mc">'+ngSymSVG('#4D9BF5','circle')+'</div><div class="mc">'+ngSymSVG('#3FCB7A','triangle')+'</div><div class="mc">'+ngSymSVG('#FFD23F','star')+'</div><div class="mc">'+ngSymSVG('#A76BE8','diamond')+'</div></div>'; }
   else if(NG.key==='view'){ mini.innerHTML='<div class="ng-cube" style="width:130px">'+ngCubeSVG({gw:2,gh:2,hs:[1,2,1,0]})+'</div>'; }
   else if(NG.key==='balance'){ mini.innerHTML='<div style="width:180px">'+ngBalanceSVG({l:[0],r:[1],tilt:1},[['#FF5E7E','heart'],['#4D7CFE','circle']])+'</div>'; }
   else if(t.demo==='{{RABBIT_CARROT}}'){
