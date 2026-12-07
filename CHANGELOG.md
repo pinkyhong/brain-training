@@ -3,6 +3,16 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 1.2.6 — 2026-12-07
+
+壳版本 `versionCode 18` / `versionName 1.2.6`，网页版本 `1.2.6`。
+
+### 兼容性修复：老 WebView 设备无法滑动 / 布局错乱
+
+- 修复华为 Mate 20 等搭载老系统 WebView（约 Chromium 84-86）的设备上：页面无法上下滑动、棋盘塌陷成竖条的适配问题。
+- 原因：滚动容器使用了 `inset`（Chromium 87+）、棋盘使用了 `aspect-ratio`（Chromium 88+），老内核不支持。
+- `inset` 全部改为显式 `top/right/bottom/left`；新增 `aspect-ratio` 运行时兜底（不支持时由 JS 把正方形棋盘高度钉为宽度），现代浏览器不受任何影响。
+
 ## 1.2.5 — 2026-12-07
 
 壳版本 `versionCode 17` / `versionName 1.2.5`，网页版本 `1.2.5`。
