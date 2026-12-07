@@ -3946,17 +3946,34 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
     var latest=data.app||'';
     var box=$('verUpdate');
     if(!box) return;
-    if(latest && appVer && verNum(latest)>verNum(appVer)){
-      setText('verUpdateText','有新版本 v'+latest);
-      var btn=$('verDownload');
-      if(btn) btn.onclick=function(){ window.open(data.apk||APK_URL,'_blank'); };
+    var apk=data.apk||APK_URL;
+    var btn=$('verDownload');
+    var show=function(txt,btnTxt){
+      setText('verUpdateText',txt);
+      if(btn){ btn.textContent=btnTxt; btn.onclick=function(){ location.href=apk; }; }
       box.classList.add('on');
+    };
+    if(latest && appVer && verNum(latest)>verNum(appVer)){
+      show('有新版本 v'+latest,'下载更新');
+    } else if(!appVer && latest){
+      /* 浏览器打开：没有版本号可比，也给出直接下载入口，点击跳 apk 直链 */
+      show('下载 App v'+latest,'下载');
     }
   }
   // 首屏先显示本地能确定的值，再异步拉版本清单
   setText('verWeb', WEB_VER);
   setText('verApp', window.BT_APP_VERSION?('v'+window.BT_APP_VERSION):'浏览器');
-  tryMirrors(0).then(apply).catch(function(){});
+  tryMirrors(0).then(apply).catch(function(){
+    /* 兜底：版本清单拉不到（如全部镜像失败）时，浏览器打开也要有直接下载入口 */
+    if(!window.BT_APP_VERSION){
+      var box2=$('verUpdate'), btn2=$('verDownload');
+      if(box2){
+        setText('verUpdateText','下载 App');
+        if(btn2) btn2.onclick=function(){ location.href=APK_URL; };
+        box2.classList.add('on');
+      }
+    }
+  });
 })();
 </script>
 <!--I18N-START-->
