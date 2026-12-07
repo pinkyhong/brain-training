@@ -3008,18 +3008,46 @@ function ngPatternNext(){
  * 两个坑一起堵死；相邻（非斜向）同高层顶菱形只会相切，不受影响。 */
 function ngCubeSpec(diff){
   if(diff==='easy')   return {gw:3,gh:3,hmax:2,cols:[3,4],tot:[3,5]};
-  if(diff==='medium') return {gw:3,gh:3,hmax:3,cols:[4,5],tot:[5,9]};
-  return {gw:4,gh:4,hmax:4,cols:[5,8],tot:[8,14]};
+  if(diff==='medium') return {gw:3,gh:3,hmax:3,cols:[5,6],tot:[5,9],edgeR:true};
+  return {gw:4,gh:4,hmax:4,cols:[7,10],tot:[8,14],edgeR:true};
 }
 function ngCubeGen(diff,rng){
   var sp=ngCubeSpec(diff);
-  for(var t=0;t<300;t++){
-    var hs=[]; for(var i=0;i<sp.gw*sp.gh;i++) hs.push(0);
-    var cols=[]; for(i=0;i<hs.length;i++) cols.push(i);
-    ngShuffle(cols,rng);
-    var nCol=sp.cols[0]+((rng()*(sp.cols[1]-sp.cols[0]+1))|0), total=0;
-    for(var c=0;c<nCol;c++){ var h=1+((rng()*sp.hmax)|0); hs[cols[c]]=h; total+=h; }
+  for(var t=0;t<800;t++){
+    var gw=sp.gw,gh=sp.gh,hs=[],i;
+    for(i=0;i<gw*gh;i++) hs.push(0);
+    /* 底部铺满不镂空：前排(y=gh-1)整行必放；edgeR 难度连右侧缘(x=gw-1)也放满，
+       两道可见前缘不留豁口；其余柱只从已占格的正交邻格里「生长」出来，footprint 必连通 */
+    var occ={};
+    for(var x0=0;x0<gw;x0++) occ[(gh-1)*gw+x0]=1;
+    if(sp.edgeR) for(var y0=0;y0<gh-1;y0++) occ[y0*gw+gw-1]=1;
+    var nB=0; for(i=0;i<gw*gh;i++) if(occ[i]) nB++;
+    var nCol=nB+((rng()*(sp.cols[1]-sp.cols[0]+1))|0); if(nCol<sp.cols[0]) nCol=sp.cols[0];
+    for(i=nB;i<nCol;i++){
+      var fr=[];
+      for(var y2=0;y2<gh;y2++)for(var x2=0;x2<gw;x2++){
+        var id=y2*gw+x2;
+        if(occ[id]) continue;
+        if((x2>0&&occ[id-1])||(x2<gw-1&&occ[id+1])||(y2>0&&occ[id-gw])||(y2<gh-1&&occ[id+gw])) fr.push(id);
+      }
+      if(!fr.length) break;
+      occ[fr[(rng()*fr.length)|0]]=1;
+    }
+    var total=0;
+    for(i=0;i<gw*gh;i++){ if(occ[i]){ var h0=1+((rng()*sp.hmax)|0); hs[i]=h0; total+=h0; } }
     if(total<sp.tot[0]||total>sp.tot[1]) continue;
+    /* 无中心洞：空格四邻全占（被包围的镂空天井）→ 重试 */
+    var hole=false;
+    for(var y3=0;y3<gh&&!hole;y3++)for(var x3=0;x3<gw;x3++){
+      if(occ[y3*gw+x3]) continue;
+      var nn=0;
+      if(x3>0&&occ[y3*gw+x3-1]) nn++;
+      if(x3<gw-1&&occ[y3*gw+x3+1]) nn++;
+      if(y3>0&&occ[(y3-1)*gw+x3]) nn++;
+      if(y3<gh-1&&occ[(y3+1)*gw+x3]) nn++;
+      if(nn===4){ hole=true; break; }
+    }
+    if(hole) continue;
     var ok=true;
     /* 斜向纵深 (x+k,y+k)（屏幕同列、沿视向）：k=1 时靠前更高会整柱藏掉（正确性）；
        k≥2 高出差 ≥k 会从正后方压埋我的顶面。统一约束：高出差必须 < k */
@@ -3040,7 +3068,7 @@ function ngCubeGen(diff,rng){
     }
     if(ok) return {gw:sp.gw,gh:sp.gh,hs:hs,total:total};
   }
-  return {gw:3,gh:3,hs:[1,0,2, 0,1,0, 2,0,1],total:7};
+  return {gw:3,gh:3,hs:[0,0,2, 0,0,0, 1,1,1],total:5};
 }
 function ngCubeSVG(shape){
   /* 脑灵活学院式俯视：投影更陡（顶面大、侧面矮 b=15/hgt=17），整柱紧凑堆叠不散开，
