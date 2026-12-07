@@ -1836,6 +1836,7 @@ function finish(){
   S.elapsed=Math.floor((Date.now()-S.startAt)/1000);
   var secs=S.elapsed;
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(S.mode==='practice'){
     showWin(GLYPH.party,'完成！','用时'+fmtTime(secs)+' · '+S.moves+' 步',
       [ {t:'再来一局',p:true,fn:function(){ startPlay(S.n,'practice',rndSeed()); }},
@@ -2060,6 +2061,7 @@ function finishMem(){
   if(M.solved) return; M.solved=true; clearProgress('memory'); stopMemTimer(); M.elapsed=Math.floor((Date.now()-M.startAt)/1000);
   var secs=M.elapsed;
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(M.mode==='practice'){
     showWin(GLYPH.party,'全部配对完成！','用时'+fmtTime(secs)+' · '+M.moves+' 步',
       [{t:'再来一局',p:true,fn:function(){ hideWin(); memStart(M.total,'practice',rndSeed()); }},
@@ -2240,6 +2242,7 @@ function finishLink(){
   if(L.solved) return; L.solved=true; clearProgress('link'); stopLinkTimer(); L.elapsed=Math.floor((Date.now()-L.startAt)/1000);
   var secs=L.elapsed;
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(L.mode==='practice'){
     showWin(GLYPH.party,'全部消除！','用时'+fmtTime(secs)+' · '+L.moves+' 步',
       [{t:'再来一局',p:true,fn:function(){ hideWin(); linkStart(L.cols,L.rows,'practice',rndSeed()); }},
@@ -2351,6 +2354,7 @@ function finishSch(){
   if(C.solved) return; C.solved=true; clearProgress('schulte'); stopSchTimer(); C.elapsed=Math.floor((Date.now()-C.startAt)/1000); C.finalTime=C.elapsed+C.errors;
   var secs=C.elapsed, errs=C.errors, adj=C.finalTime;
   if(window.IRON&&IRON.active){ ironEventDone(adj); return; }
+  if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(adj); return; }
   if(C.mode==='practice'){
     showWin(GLYPH.party,'全部点完！','用时'+fmtTime(secs)+' · 失误'+errs+' · 计入'+fmtTime(adj),
       [{t:'再来一局',p:true,fn:function(){ hideWin(); schStart(C.n,'practice',rndSeed()); }},
@@ -2470,6 +2474,7 @@ function flFinish(){
   if(F.solved) return; F.solved=true; clearProgress('flash'); stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT);
   F.elapsed=Math.floor((Date.now()-F.startAt)/1000); var c=F.correct, secs=F.elapsed;
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(F.mode==='practice'){
     showWin(GLYPH.party,'挑战完成！','正确 '+c+'/8 · 用时'+fmtTime(secs),
       [{t:'再来一局',p:true,fn:function(){ hideWin(); flStart('practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('fldetail'); }}]);
@@ -2583,6 +2588,7 @@ function finishMg(win){
   clearProgress('merge'); stopMgTimer(); D.elapsed=Math.floor((Date.now()-D.startAt)/1000);
   var secs=D.elapsed, sc=D.score, tg=D.target, dl=MG_DIFFS[D.diff].label;
   if(window.IRON&&IRON.active){ if(win) ironEventDone(secs); else ironEventFail(); return; }
+  if(win&&window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(D.mode==='practice'){
     if(win) showWin(GLYPH.party,'合成达成！','目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
       [{t:'再来一局',p:true,fn:function(){ hideWin(); mgStart(D.diff,'practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpractice'); }}]);
@@ -2880,6 +2886,7 @@ function finishSd(){
   if(SD.solved) return; SD.solved=true; clearProgress('sudoku'); stopSdTimer(); SD.elapsed=Math.floor((Date.now()-SD.startAt)/1000);
   var secs=SD.elapsed,errs=SD.errors,lvl=SD_SIZES[SD.n].name+' '+SD_DIFF_CN[SD.diff];
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
+  if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(SD.mode==='practice'){
     showWin(GLYPH.party,'数独完成！','用时 '+fmtTime(secs)+' · 失误 '+errs+' · '+lvl,
       [{t:'再来一局',p:true,fn:function(){ hideWin(); sdStart(SD.n,SD.diff,'practice',rndSeed()); }},
@@ -2984,6 +2991,8 @@ function openOnline(proj){
 }
 $('#onlineStart').addEventListener('click', function(){
   var p=onlineProj, v=onlineVal;
+  /* 在线连通时优先走实时PK频道（选对手+上报+静默通知+最终名次）；未连通回退挑战码 */
+  if(window.BT_RT&&BT_RT.ready&&BT_RT.gpkPick(p,v)) return;
   if(p==='slide'){ pkSize=v; setSegOn('.size-card[data-pksize]','data-pksize',v); show('pk'); }
   else if(p==='memory'){ memPkSize=v; setSegOn('.size-card[data-memsize]','data-memsize',v); show('mempk'); }
   else if(p==='link'){ linkPkDim={cols:+String(v).split('x')[0], rows:+String(v).split('x')[1]}; setSegOn('.size-card[data-linksize]','data-linksize',v); show('linkpk'); }
@@ -3922,6 +3931,7 @@ function ngDecode(code){
 function ngFinish(){
   if(NG.solved) return; NG.solved=true; ngStopTimer();
   if(window.IRON&&IRON.active){ var ir=ngResult(); ironEventDone(ir.time); return; }
+  if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(ngResult()); return; }
   if(NG.mode==='practice') clearProgress(NG.key);
   if(NG.mode!=='practice'){ ngPkFinish(); return; }
   showWin(GLYPH.party,'完成！',ngResultText(ngResult()),
@@ -4303,6 +4313,8 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
   var selfId='u'+Math.random().toString(36).slice(2,9);
   var stt={name:'',accept:true,ch:null,ready:false};
   var OL={role:null,roomId:null,hostId:null,hostName:'',events:null,seeds:null,invited:[],accepted:[],results:{},progress:{},mySplits:[],rankSent:false,players:0,boardOpen:false,started:false};
+  /* 单游戏实时PK：与铁人赛 OL 完全独立，共用同一频道/Send，事件前缀 gpk- */
+  var GPK={role:null,roomId:null,hostId:null,hostName:'',proj:null,val:null,seed:null,invited:[],accepted:[],results:{},players:0,rankSent:false,active:false,boardOpen:false};
   var liveT=null;
   function el(id){return document.getElementById(id);}
   function clean(v){return String(v||'').replace(/[^A-Za-z0-9]/g,'').slice(0,5);}
@@ -4312,7 +4324,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
   try{stt.accept=localStorage.getItem('bt_accept')!=='0';}catch(e){}
   function configured(){return !!(window.supabase&&CFG.url&&CFG.anonKey);}
   function client(){if(!window.__btClient){window.__btClient=window.supabase.createClient(CFG.url,CFG.anonKey);}return window.__btClient;}
-  function track(){if(stt.ch&&stt.ready){try{stt.ch.track({name:stt.name,accept:stt.accept,busy:!!OL.role});}catch(e){}}}
+  function track(){if(stt.ch&&stt.ready){try{stt.ch.track({name:stt.name,accept:stt.accept,busy:!!(OL.role||GPK.role)});}catch(e){}}}
   function send(ev,payload){try{if(stt.ch) stt.ch.send({type:'broadcast',event:ev,payload:payload||{}});}catch(e){}}
   function presenceList(){var ch=stt.ch; if(!ch||!ch.presenceState)return[]; var st=ch.presenceState()||{},arr=[]; Object.keys(st).forEach(function(k){(st[k]||[]).forEach(function(m){arr.push({key:k,name:m.name||'?',accept:m.accept!==false,busy:!!m.busy});});}); return arr;}
   function others(){var seen={};return presenceList().filter(function(u){if(u.key===selfId)return false;if(seen[u.key])return false;seen[u.key]=1;return true;});}
@@ -4333,6 +4345,12 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
       ch.on('broadcast',{event:'iron-rank'},function(m){onRank(m.payload||{});});
       ch.on('broadcast',{event:'iron-progress'},function(m){onProgress(m.payload||{});});
       ch.on('broadcast',{event:'iron-split'},function(m){onSplit(m.payload||{});});
+      ch.on('broadcast',{event:'gpk-invite'},function(m){onGpkInvite(m.payload||{});});
+      ch.on('broadcast',{event:'gpk-accept'},function(m){onGpkAccept(m.payload||{});});
+      ch.on('broadcast',{event:'gpk-reject'},function(m){onGpkReject(m.payload||{});});
+      ch.on('broadcast',{event:'gpk-start'},function(m){onGpkStart(m.payload||{});});
+      ch.on('broadcast',{event:'gpk-done'},function(m){onGpkDone(m.payload||{});});
+      ch.on('broadcast',{event:'gpk-rank'},function(m){onGpkRank(m.payload||{});});
       ch.subscribe(function(s){if(s==='SUBSCRIBED'){stt.ready=true;track();updateHub();}});
       stt.ch=ch;
     }catch(e){}
@@ -4371,7 +4389,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
 
   function onInvite(p){
     if(!p.to||p.to.indexOf(selfId)<0)return;
-    if(OL.role||!stt.accept){send('iron-reject',{to:p.from,from:selfId,name:stt.name});return;}
+    if(OL.role||GPK.role||!stt.accept){send('iron-reject',{to:p.from,from:selfId,name:stt.name});return;}
     var card=el('olInviteCard');
     var evs=(p.events||[]).map(function(e){return e.name+(e.label?('（'+e.label+'）'):'');}).join('、');
     card.innerHTML='<div class="we">'+GLYPH.players+'</div><h2>PK 邀请</h2><div class="ws">'+p.name+' 邀请你参加铁人赛<br>'+evs+'</div><div class="win-btns"><button class="primary" id="olAccBtn">接受</button><button id="olRejBtn">拒绝</button></div>';
@@ -4477,7 +4495,154 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
     renderBoard();
   }
 
-  window.BT_RT={init:init,toggleAccept:toggleAccept,openPick:openPick,reportSplit:reportSplit,reportResult:reportResult,get accept(){return stt.accept;},get ready(){return stt.ready;},get users(){return others();}};
+  /* ===== 单游戏实时 PK（gpk-*）===== */
+  function gpkName(){ return (window.ONLINE_CFG&&ONLINE_CFG[GPK.proj]&&ONLINE_CFG[GPK.proj].name)||'在线PK'; }
+  function gpkText(r){
+    if(!r) return '—';
+    if(r.correct!=null) return '对 '+r.correct+' / 错 '+r.wrong+' · '+fmtTime(r.time||0);
+    return fmtTime(r.time||0);
+  }
+  function gpkCmp(a,b){
+    var ac=(a.correct!=null)?a.correct:-1, bc=(b.correct!=null)?b.correct:-1;
+    if(ac!==bc) return bc-ac;
+    var at=a.time||0, bt=b.time||0;
+    if(at!==bt) return at-bt;
+    return (a.at||0)-(b.at||0);
+  }
+  function gpkList(){ var a=[],k,m=GPK.results||{}; for(k in m) if(m.hasOwnProperty(k)) a.push(m[k]); a.sort(gpkCmp); return a; }
+  function gpkRankOf(id){ var l=gpkList(),i; for(i=0;i<l.length;i++) if(l[i].from===id) return i+1; return 0; }
+  function gpkBoardHtml(final){
+    var list=gpkList(), tp=GPK.players||Math.max(2,list.length), me=gpkRankOf(selfId), full=list.length>=tp;
+    var h='<div class="we">'+GLYPH.flag+'</div><h2>'+(final?'最终名次':'在线PK · 成绩')+'</h2>';
+    h+='<div class="ws">'+gpkName()+' · '+(me?('你 第 '+(final?'':'暂列')+' <b class="rk-hi">'+me+'</b> 名'):'')+' · 已完成 '+list.length+'/'+tp+'</div>';
+    h+='<div class="ol-rank">';
+    list.forEach(function(r,i){
+      var isMe=(r.from===selfId);
+      h+='<div'+(isMe?' class="me"':'')+'><b>'+(i+1)+'. '+(r.name||'选手')+(isMe?'（你）':'')+'</b> — '+gpkText(r)+'</div><br>';
+    });
+    if(!full) h+='<div class="ws">等待其他选手完成…（'+list.length+'/'+tp+'）</div>';
+    h+='</div><div class="win-btns"><button class="primary" id="gpkBoardClose">完成</button></div>';
+    return h;
+  }
+  function renderGpkBoard(final){
+    if(!GPK.role) return;
+    var card=el('olPickCard'); if(!card) return;
+    card.innerHTML=gpkBoardHtml(final);
+    el('olPickOverlay').classList.add('on'); GPK.boardOpen=true;
+    var c=el('gpkBoardClose');
+    if(c) c.onclick=function(){ el('olPickOverlay').classList.remove('on'); GPK.boardOpen=false; GPK.role=null; GPK.active=false; track(); show('hub'); };
+  }
+  /* 单游戏在线PK：选对手（复用 olPickOverlay）。返回 true=已接管，false=未连通走挑战码 */
+  function gpkPick(proj,val){
+    if(!configured()||!stt.ready) return false;
+    GPK.role=null; GPK.active=false;
+    var cfg=(window.ONLINE_CFG&&ONLINE_CFG[proj])||{name:proj};
+    var list=others().filter(function(u){return u.accept&&!u.busy;});
+    var card=el('olPickCard');
+    card.innerHTML='<div class="we">'+GLYPH.players+'</div><h2>在线PK · '+cfg.name+'</h2><div class="ws">同题竞速 · 每局完成即上报，最多选 5 名对手</div><div class="ol-list" id="olPickList"></div><div class="win-btns" id="olPickBtns"></div>';
+    var box=el('olPickList');
+    if(!list.length){ box.innerHTML='<div class="ws">暂无其他在线用户（对方需打开本页并开启「接受PK」）</div>'; }
+    else list.forEach(function(u){ var row=document.createElement('label'); row.className='ol-user'; row.innerHTML='<input type="checkbox" value="'+u.key+'"><span class="nm">'+u.name+'</span><span class="st">空闲</span>'; box.appendChild(row); });
+    box.addEventListener('change',function(){ var ck=box.querySelectorAll('input:checked'); if(ck.length>5){ ck[ck.length-1].checked=false; toast('最多选择 5 名对手'); } });
+    var btns=el('olPickBtns');
+    var b1=document.createElement('button'); b1.className='primary'; b1.textContent='发起挑战';
+    b1.onclick=function(){
+      var ids=[].map.call(box.querySelectorAll('input:checked'),function(x){return x.value;});
+      if(!ids.length){ toast('请至少选择 1 名对手'); return; }
+      GPK.role='host'; GPK.roomId='r'+Math.random().toString(36).slice(2,8); GPK.proj=proj; GPK.val=val; GPK.seed=rndSeed();
+      GPK.invited=ids.slice(0,5); GPK.accepted=[]; GPK.results={}; GPK.players=0; GPK.rankSent=false; GPK.active=false; GPK.boardOpen=false; GPK.hostId=selfId; GPK.hostName=stt.name;
+      send('gpk-invite',{to:GPK.invited,from:selfId,name:stt.name,roomId:GPK.roomId,proj:proj,val:val,seed:GPK.seed});
+      gpkShowWait(); track();
+    };
+    var b2=document.createElement('button'); b2.textContent='取消（用挑战码）';
+    b2.onclick=function(){ el('olPickOverlay').classList.remove('on'); show('online'); };
+    btns.appendChild(b1); btns.appendChild(b2);
+    el('olPickOverlay').classList.add('on');
+    return true;
+  }
+  function gpkShowWait(){
+    var card=el('olPickCard'); if(!card) return;
+    var names=(GPK.accepted||[]).map(function(a){return a.name;});
+    card.innerHTML='<div class="we">'+GLYPH.mega+'</div><h2>等待对手接受</h2><div class="ws">在线PK · '+gpkName()+'<br>已邀请 '+GPK.invited.length+' 人，已接受 '+names.length+' 人'+(names.length?('：'+names.join('、')):'')+'</div><div class="win-btns"><button class="primary" id="gpkStartBtn">开始比赛</button><button id="gpkCancelBtn">取消</button></div>';
+    var sb=el('gpkStartBtn'); sb.disabled=names.length<1; sb.style.opacity=names.length<1?'.5':'1';
+    sb.onclick=function(){ if(!(GPK.accepted||[]).length){ toast('还没有对手接受'); return; } gpkHostStart(); };
+    el('gpkCancelBtn').onclick=function(){ GPK.role=null; track(); el('olPickOverlay').classList.remove('on'); show('online'); };
+    el('olPickOverlay').classList.add('on');
+  }
+  function gpkHostStart(){
+    var ids=(GPK.accepted||[]).map(function(a){return a.id;});
+    GPK.players=ids.length+1; GPK.results={}; GPK.rankSent=false;
+    send('gpk-start',{to:ids,from:selfId,hostName:stt.name,proj:GPK.proj,val:GPK.val,seed:GPK.seed,players:GPK.players});
+    el('olPickOverlay').classList.remove('on');
+    gpkLaunch(GPK.proj,GPK.val,GPK.seed,GPK.hostName);
+  }
+  /* 用同一 seed 启动对应游戏；mode 用 pkguest 仅为了显示 PK 标签，finish 里由 gpkActive 拦截上报 */
+  function gpkLaunch(proj,val,seed,opp){
+    var pk={name:opp||'对手',time:0};
+    GPK.active=true;
+    if(proj==='slide') startPlay(+val,'pkguest',seed,pk);
+    else if(proj==='memory') memStart(+val,'pkguest',seed,pk);
+    else if(proj==='link'){ var q=String(val).split('x'); linkStart(+q[0],+q[1],'pkguest',seed,pk); }
+    else if(proj==='schulte') schStart(+val,'pkguest',seed,pk);
+    else if(proj==='flash') flStart('pkguest',seed,pk);
+    else if(proj==='merge') mgStart(String(val),'pkguest',seed,pk);
+    else if(proj==='sudoku') sdStart(+val,(window.sdPkDiff||'easy'),'pkguest',seed,pk);
+    else if(window.NG_CFG&&NG_CFG[proj]) ngStart(proj,String(val),seed,'pkguest',pk);
+  }
+  function gpkDone(res){
+    if(!GPK.active) return;
+    if(!GPK.results[selfId]){
+      var rec={from:selfId,name:stt.name,time:0,at:Date.now()};
+      if(res&&typeof res==='object'){ rec.time=res.time||0; rec.correct=res.correct; rec.wrong=res.wrong; rec.steps=res.steps; }
+      else rec.time=(typeof res==='number'?res:0);
+      GPK.results[selfId]=rec;
+      send('gpk-done',{from:selfId,name:stt.name,time:rec.time,correct:rec.correct,wrong:rec.wrong,steps:rec.steps,at:rec.at});
+    }
+    if(GPK.role==='host') gpkMaybeFinal();
+    renderGpkBoard(false);
+  }
+  function gpkMaybeFinal(){
+    if(GPK.role!=='host'||GPK.rankSent) return;
+    var tp=GPK.players||Math.max(2,Object.keys(GPK.results).length);
+    if(Object.keys(GPK.results).length>=tp){ GPK.rankSent=true; send('gpk-rank',{list:gpkList()}); renderGpkBoard(true); }
+  }
+  function onGpkInvite(p){
+    if(!p.to||p.to.indexOf(selfId)<0) return;
+    if(OL.role||GPK.role||!stt.accept){ send('gpk-reject',{to:p.from,from:selfId,name:stt.name}); return; }
+    var card=el('olInviteCard');
+    var cfg=(window.ONLINE_CFG&&ONLINE_CFG[p.proj])||{name:p.proj||'在线PK'};
+    card.innerHTML='<div class="we">'+GLYPH.players+'</div><h2>在线PK 邀请</h2><div class="ws">'+(p.name||'对手')+' 邀请你参加「'+cfg.name+'」同题竞速<br>双方同题，每局完成即上报名次</div><div class="win-btns"><button class="primary" id="gpkAccBtn">接受</button><button id="gpkRejBtn">拒绝</button></div>';
+    el('gpkAccBtn').onclick=function(){
+      send('gpk-accept',{to:p.from,from:selfId,name:stt.name});
+      GPK.role='guest'; GPK.roomId=p.roomId; GPK.hostId=p.from; GPK.hostName=p.name||''; GPK.proj=p.proj; GPK.val=p.val; GPK.seed=p.seed; GPK.results={}; GPK.active=false; GPK.boardOpen=false;
+      track(); el('olInviteOverlay').classList.remove('on'); toast('已接受，等待开始');
+    };
+    el('gpkRejBtn').onclick=function(){ send('gpk-reject',{to:p.from,from:selfId,name:stt.name}); el('olInviteOverlay').classList.remove('on'); };
+    el('olInviteOverlay').classList.add('on');
+  }
+  function onGpkAccept(p){ if(GPK.role!=='host'||p.to!==selfId) return; if(!(GPK.accepted||[]).some(function(a){return a.id===p.from;})) GPK.accepted.push({id:p.from,name:p.name||'对手'}); gpkShowWait(); }
+  function onGpkReject(p){ if(GPK.role!=='host'||p.to!==selfId) return; toast((p.name||'对手')+' 拒绝了邀请'); }
+  function onGpkStart(p){
+    if(!p.to||p.to.indexOf(selfId)<0||GPK.role!=='guest') return;
+    GPK.hostId=p.from; GPK.hostName=p.hostName||''; GPK.proj=p.proj; GPK.val=p.val; GPK.seed=p.seed; GPK.players=p.players||2; GPK.results={}; GPK.rankSent=false;
+    el('olPickOverlay').classList.remove('on'); el('olInviteOverlay').classList.remove('on');
+    gpkLaunch(GPK.proj,GPK.val,GPK.seed,GPK.hostName);
+  }
+  function onGpkDone(p){
+    if(!GPK.active||!p.from||p.from===selfId||GPK.results[p.from]) return;
+    GPK.results[p.from]={from:p.from,name:p.name||'对手',time:p.time||0,correct:p.correct,wrong:p.wrong,steps:p.steps,at:p.at||Date.now()};
+    livePill((p.name||'对手')+' 已完成 · '+gpkText(GPK.results[p.from]));
+    if(GPK.role==='host') gpkMaybeFinal();
+    if(GPK.boardOpen && !GPK.rankSent) renderGpkBoard(false);
+  }
+  function onGpkRank(p){
+    if(!GPK.active) return;
+    var l=p.list||[],i;
+    for(i=0;i<l.length;i++) if(l[i]&&l[i].from) GPK.results[l[i].from]=l[i];
+    if(GPK.role==='host') return;
+    renderGpkBoard(true);
+  }
+  window.BT_RT={init:init,toggleAccept:toggleAccept,openPick:openPick,reportSplit:reportSplit,reportResult:reportResult,gpkPick:gpkPick,gpkDone:gpkDone,gpkActive:function(){return GPK.active;},get accept(){return stt.accept;},get ready(){return stt.ready;},get users(){return others();}};
   window.ironBeginOnline=function(events,seeds){
     IRON.kind=events.length===8?'octa':(events.length===5?'penta':'tri');IRON.need=events.length;
     IRON.events=events.slice();IRON.idx=0;IRON.times=[];IRON.seeds=[];IRON.total=0;IRON.retries=0;
