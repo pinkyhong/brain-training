@@ -205,3 +205,108 @@
 420	5 questions per game; wrong answers just count against accuracy. Ranked by accuracy and time.
 421	How many cubes are there in total?
 422	hidden
+423	10 questions
+424	3 digits · 2.6s
+425	3×2 · 4s reveal
+426	4×3 · 4s reveal
+427	4×4 · 3.6s reveal
+428	4–5 digits · 3.4s
+429	5 questions
+430	6–7 digits · 5s
+431	8 questions
+432	If A beats B and B beats C, A beats C. Follow the chain.
+433	Three directions
+434	Top
+435	Top view is the footprint
+436	Don't wait for it to fully clear — grab the telltale feature: the umbrella's arc, the moon's bite.
+437	Pairwise compare
+438	Two A balancing one B means B equals two A.
+439	Medium blur
+440	On medium and hard the silhouette may rotate or mirror — flip it back in your head.
+441	From the top you only see which cells are occupied, not heights.
+442	Viewed from the side, a row's height is its tallest cube.
+443	You will be asked for front / side / top; front looks along one row, side along the other.
+444	Chain the logic
+445	More digits, harder
+446	The spot is marked
+447	Side
+448	Multiple reasoning
+449	Reverse Recall
+450	Reversed means backwards
+451	Spot the big card first
+452	Eliminate first
+453	Rule out the obviously different ones, then compare the rest.
+454	Cards bigger than the target are out; subtract a big card from the target to find its partner.
+455	Check the target first
+456	Remember spots and symbols
+457	Memorize the digits first
+458	Missed? Try another pair
+459	Sum Pairs
+460	Don't guess blindly
+461	All cards show for a few seconds — memorize what is where.
+462	Cards show for a few seconds, then flip. Pick the symbol at the marked spot. 8 questions, accuracy + time.
+463	Which picture matches the shadow?
+464	Which is heaviest?
+465	The picture clears up gradually — pick as soon as you recognize it.
+466	Tree
+467	The lower pan is heavier; balanced means equal.
+468	Cat
+469	Boat
+470	Fish
+471	Shadow Match
+472	Shadows show only the outline — grab the signature part: umbrella arc, key teeth.
+473	Quick Focus
+474	House
+475	Catch the feature
+476	Pick the digits in reverse order
+477	Group by color or shape — sticks better than one by one.
+478	Convert multiples
+479	Digits flash for seconds; pick the reversed sequence from 4 options. 10 questions, accuracy + time.
+480	Digits flash briefly — chant them in chunks like 52-97-13 while they last.
+481	Count the tallest stack
+482	Rotate
+483	Rotated silhouette
+484	Star
+485	Tallest
+486	Moon
+487	Cup
+488	A blurry picture sharpens over time — recognize it early. Pick from 4 names. 10 questions, accuracy + time.
+489	Upright silhouette
+490	Front
+491	Mixed arithmetic
+492	Tap two cards that add up to the target. 10 questions, accuracy + time.
+493	Tap two cards that add up to the target
+494	A miss only counts as an error, no time penalty; keep tapping on the same question.
+495	Heart
+496	Feature
+497	After flipping, one spot is marked with a gold frame — pick what was there.
+498	Target − big card
+499	Target ≤ 12
+500	Target ≤ 24
+501	Target ≤ 40
+502	Watch the outline
+503	See a 3D stack, pick how it looks from the given direction. 10 questions, accuracy + time.
+504	Read the tilt
+505	Read the balances and tilts, deduce the heaviest shape. 8 questions, accuracy + time.
+506	5 2 8 reversed is 8 2 5 — count back from the last digit.
+507	Pick the picture matching the silhouette; higher levels rotate it more. 10 questions, accuracy + time.
+508	Wrong picks still count as errors; wait a second if unsure and it gets clearer.
+509	Flip Memory
+510	Viewpoint
+511	Read the outline
+512	Recognize it rotated
+513	Light blur
+514	Heavy blur
+515	Weight Scale
+516	Gold frame
+517	What was on the gold-framed card?
+518	Key
+519	Bell
+520	Mirrored silhouette
+521	Higher levels: more digits, shorter flash. Accuracy first, speed second.
+522	Umbrella
+523	A target is given; tap two cards that sum to it exactly.
+524	What is this picture?
+525	How does it look from the front?
+526	How does it look from the side?
+527	How does it look from the top?

@@ -15,7 +15,8 @@ CHROME = os.environ.get('CHROME_PATH', '/Applications/Google Chrome.app/Contents
 
 BRAND_SIZES = [16, 32, 40, 60, 76, 87, 120, 152, 167, 180, 192, 512, 1024]
 TILES = ['slide', 'memory', 'link', 'merge', 'schulte', 'flash', 'sudoku',
-         'math', 'maze', 'pattern', 'stroop', 'cube']
+         'math', 'maze', 'pattern', 'stroop', 'cube', 'reverse', 'memo', 'view',
+         'shadow', 'balance', 'focus', 'add']
 
 
 def render(svg_name, size, out_png):
