@@ -48,7 +48,7 @@ done
 cp -R icons "$DIST/"
 # 在线更新中转：APK + 版本清单（由 android-apk-build/build_bt.sh 生成）
 CF_UP="$(cd .. && pwd)/android-apk-build/cf_update"
-for f in version.json brain-training.apk; do
+for f in version.json brain-training.apk brain-training-legacy.apk; do
   [ -f "$CF_UP/$f" ] && cp "$CF_UP/$f" "$DIST/"
 done
 
