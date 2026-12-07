@@ -191,3 +191,17 @@
 406	New version v
 407	Download update
 408	Browser
+409	Cube Count
+410	Count the cubes in the stack
+411	Each round shows a faux-3D cube stack — count the total and pick from 4 options; 5 rounds, ranked by accuracy and time.
+412	3–6 cubes
+413	6–11 cubes
+414	10–17 cubes
+415	Count them all
+416	Cubes are stacked together — count the total and pick from 4 options.
+417	Count hidden ones too
+418	Cubes stack continuously from the ground; infer hidden lower cubes from the stacking pattern.
+419	5 per round
+420	5 questions per game; wrong answers just count against accuracy. Ranked by accuracy and time.
+421	How many cubes are there in total?
+422	hidden
