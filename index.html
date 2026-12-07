@@ -3383,20 +3383,52 @@ function ngReverseSpec(diff){ if(diff==='easy') return {lens:[3,3],show:2600}; i
 function ngReverseNext(){
   var st=NG.reverse,rng=st.rng,sp=ngReverseSpec(NG.diff),i;
   var L=sp.lens[0]+((rng()*(sp.lens[1]-sp.lens[0]+1))|0);
-  var seq=[]; for(i=0;i<L;i++) seq.push((rng()*10)|0);
-  var rev=seq.slice().reverse(), opts=[], seen={};
-  var cand=[seq.join(' ')];
-  for(i=0;i<L-1;i++) cand.push(seq.slice(0,i).concat(seq[i+1],seq[i],seq.slice(i+2)).join(' '));
-  var tries=0;
-  while(opts.length<3&&tries<80){
+  /* 题干至少 3 个不同数字：保证有足够多「同长度、同数字」的排列当干扰项。
+     原来的兜底会生成 1~5 位随机数，长度和题干不同，一眼排除＝白送分。 */
+  var seq,u,nu,tries=0;
+  do{
+    seq=[]; u={}; nu=0;
+    for(i=0;i<L;i++){ var v=(rng()*10)|0; seq.push(v); if(!u[v]){ u[v]=1; nu++; } }
     tries++;
-    var c=cand.length?cand.splice((rng()*cand.length)|0,1)[0]:seq.slice().sort(function(){ return rng()-0.5; }).join(' ');
-    if(seen[c]||c===rev.join(' ')||c===seq.join(' ')) continue;
-    seen[c]=1; opts.push(c);
+  }while(nu<Math.min(3,L)&&tries<60);
+  var rev=seq.slice().reverse(), rk=rev.join(' '), sk=seq.join(' ');
+  var cand=[], seen={}; seen[rk]=1; seen[sk]=1;
+  function addCand(arr){
+    var k=arr.join(' ');
+    if(seen[k]) return;
+    seen[k]=1; cand.push(k);
   }
-  while(opts.length<3){ var c2=(rng()*100000|0)+''; if(!seen[c2]&&c2!==rev.join(' ')){ seen[c2]=1; opts.push(c2); } }
-  var all=ngShuffleOpts(opts.concat([rev.join(' ')]),rng);
-  st.current={seq:seq,phase:'show',showMs:sp.show,options:all,correct:all.indexOf(rev.join(' '))};
+  /* 干扰项全部与题干等长、且复用题干数字（多重集相同）：
+     ① 相邻位交换——与题干几乎一样；
+     ② 部分反转（前 k 位 / 后 k 位）——与正确答案接近但不完全，
+        逼玩家真记住倒序，而不是「找最不像题干的那个」。 */
+  for(i=0;i<L-1;i++){
+    var sw=seq.slice(), t=sw[i]; sw[i]=sw[i+1]; sw[i+1]=t; addCand(sw);
+  }
+  for(i=1;i<L;i++){
+    addCand(seq.slice(0,i).reverse().concat(seq.slice(i)));
+    addCand(seq.slice(0,L-i).concat(seq.slice(L-i).reverse()));
+  }
+  for(var rr=0;rr<40&&cand.length<8;rr++){
+    var rs=seq.slice(); ngShuffle(rs,rng); addCand(rs);
+  }
+  ngShuffle(cand,rng);
+  var picks=[];
+  /* 先确保至少有一个「部分反转」型干扰项，避免 4 个选项全是题干的近似副本 */
+  var partial=cand.filter(function(k){ return k!==sk&&k!==rk; });
+  if(partial.length) picks.push(partial.shift());
+  while(picks.length<3&&partial.length){
+    var pk=partial.shift(); if(picks.indexOf(pk)<0) picks.push(pk);
+  }
+  /* 极端兜底也只用题干数字的等长重排，绝不生成位数不同的随机数 */
+  var guard=0;
+  while(picks.length<3&&guard++<200){
+    var fb=seq.slice(); ngShuffle(fb,rng);
+    var fk=fb.join(' ');
+    if(fk!==rk&&fk!==sk&&picks.indexOf(fk)<0) picks.push(fk);
+  }
+  var all=ngShuffleOpts(picks.concat([rk]),rng);
+  st.current={seq:seq,phase:'show',showMs:sp.show,options:all,correct:all.indexOf(rk)};
   st.qIndex++; ngRender(); ngShowTimer(st);
 }
 function ngMemoSpec(diff){ if(diff==='easy') return {cols:3,rows:2,show:4200}; if(diff==='medium') return {cols:4,rows:3,show:4200}; return {cols:4,rows:4,show:3600}; }
