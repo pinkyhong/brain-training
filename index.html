@@ -3073,7 +3073,7 @@ function ngPatternNext(){
 function ngCubeSpec(diff){
   if(diff==='easy')   return {gw:3,gh:3,hmax:2,cols:[3,4],tot:[3,5]};
   if(diff==='medium') return {gw:3,gh:3,hmax:3,cols:[5,6],tot:[5,9],edgeR:true};
-  return {gw:4,gh:4,hmax:4,cols:[7,10],tot:[8,14],edgeR:true};
+  return {gw:4,gh:4,hmax:4,cols:[13,16],tot:[18,23],edgeR:true};
 }
 function ngCubeGen(diff,rng){
   var sp=ngCubeSpec(diff);
@@ -3097,8 +3097,30 @@ function ngCubeGen(diff,rng){
       if(!fr.length) break;
       occ[fr[(rng()*fr.length)|0]]=1;
     }
+    /* 小块在前、大块在后（参考灵活脑学校阶梯式）：底座全 1，再往深处随机「加块」。
+       每格高度永远 ≤ 距前角深度+1，前排恒为 1，天然形成前排矮后排高的楼梯 */
     var total=0;
-    for(i=0;i<gw*gh;i++){ if(occ[i]){ var h0=1+((rng()*sp.hmax)|0); hs[i]=h0; total+=h0; } }
+    for(i=0;i<gw*gh;i++){ if(occ[i]){ hs[i]=1; total++; } }
+    var T=sp.tot[0]+((rng()*(sp.tot[1]-sp.tot[0]+1))|0);
+    var guard=0;
+    while(total<T&&guard++<300){
+      var cand=[];
+      for(i=0;i<gw*gh;i++){ if(!occ[i]) continue;
+        var x5=i%gw, y5=(i/gw)|0;
+        var dep5=(gw-1-x5)+(gh-1-y5);
+        if(hs[i]>=sp.hmax||hs[i]>dep5) continue;
+        hs[i]++; var okb=true;
+        for(var y6=0;okb&&y6<gh;y6++)for(var x6=0;x6<gw&&okb;x6++){
+          var h6=hs[y6*gw+x6]; if(!h6) continue;
+          var r6=x6+1<gw?hs[y6*gw+x6+1]:0, d6=y6+1<gh?hs[(y6+1)*gw+x6]:0;
+          if(r6>h6||d6>h6){ okb=false; break; }
+          for(var k6=1;k6<gw&&k6<gh;k6++){ if(x6+k6<gw&&y6+k6<gh&&hs[(y6+k6)*gw+x6+k6]-h6>=k6){ okb=false; break; } }
+        }
+        if(!okb){ hs[i]--; continue; }
+        total++;
+        if(rng()<0.6) break;
+      }
+    }
     if(total<sp.tot[0]||total>sp.tot[1]) continue;
     /* 无中心洞：空格四邻全占（被包围的镂空天井）→ 重试 */
     var hole=false;
@@ -3126,19 +3148,21 @@ function ngCubeGen(diff,rng){
         var f=hh, n=hs[(y+1)*sp.gw+(x+1)];
         if(n>0&&f-n>1){ ok=false; break; }
       }
-      /* 正交前邻（屏幕右前 x+1 / 左前 y+1）盖我顶面：两个都更高→近全盖；高 2+→盖掉大半 */
+      /* 正交前邻（屏幕右前 x+1 / 左前 y+1）：hgt=2b 正方体投影下，前邻只要比我高 1
+         就会把我整列的右半（顶面右半 + 右侧面）完全盖住——正确性要求前邻不许更高，
+         高度只能从前排向后排递增（小块在前），这与脑学院阶梯式视觉一致 */
       var r=x+1<sp.gw?hs[y*sp.gw+x+1]:0, d2=y+1<sp.gh?hs[(y+1)*sp.gw+x]:0;
-      if((r>hh&&d2>hh)||r-hh>1||d2-hh>1){ ok=false; }
+      if(r>hh||d2>hh){ ok=false; }
     }
     if(ok) return {gw:sp.gw,gh:sp.gh,hs:hs,total:total};
   }
   return {gw:3,gh:3,hs:[0,0,2, 0,0,0, 1,1,1],total:5};
 }
 function ngCubeSVG(shape){
-  /* 脑灵活学院式俯视：投影更陡（顶面大、侧面矮 b=15/hgt=17），整柱紧凑堆叠不散开，
-     层数靠每块自带的描边接缝分辨。深度排序按真实视向 (1,1,2b/hgt) 的
-     D=hgt(x+y)+2b·z（投影不满足 2b=hgt，不能用 x+y+z）。 */
-  var a=26,b=15,hgt=17,gw=shape.gw,gh=shape.gh,hs=shape.hs,i;
+  /* 标准 2:1 等距正方体（2026-12-07 用户定稿）：a=26/2b=26/侧面高 hgt=26，
+     每块轮廓为真正方体；高度从前排向后排递增（小块在前），阶梯式不遮挡。
+     深度排序按真实视向 D=hgt(x+y)+2b·z（hgt=2b 时等价于 x+y+z，保留通用式）。 */
+  var a=26,b=13,hgt=26,gw=shape.gw,gh=shape.gh,hs=shape.hs,i;
   var maxZ=0; for(i=0;i<hs.length;i++) if(hs[i]>maxZ) maxZ=hs[i];
   var cubes=[];
   for(var y=0;y<gh;y++)for(var x=0;x<gw;x++)for(var z=0;z<hs[y*gw+x];z++) cubes.push([x,y,z]);
@@ -3947,8 +3971,19 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.8';
+  var WEB_VER='1.2.9';
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
+  var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
+  /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
+     浏览器打开时从 UA 猜（Android 13+ ≈ API 33+）。API≤32 走兼容版 APK（targetSdk 28），
+     其余走标准版（targetSdk 34，鸿蒙卓易通等新运行时验证过）。 */
+  function deviceApi(){
+    if(window.BT_ANDROID_API) return window.BT_ANDROID_API|0;
+    var m=navigator.userAgent.match(/Android\s+(\d+)/);
+    if(!m) return 99;
+    var v=+m[1];
+    return v>=13?33:(v>=12?32:(v>=11?30:(v>=10?29:28)));
+  }
   var MIRRORS=[
     'https://brain-training-cn.pages.dev/version.json',
     'https://pinkyhong.github.io/brain-training/version.json',
@@ -3982,7 +4017,8 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
     var latest=data.app||'';
     var box=$('verUpdate');
     if(!box) return;
-    var apk=data.apk||APK_URL;
+    var api=deviceApi();
+    var apk=(data.apkOld&&api<=(data.oldMaxApi||32))?data.apkOld:(data.apk||APK_URL);
     var btn=$('verDownload');
     var show=function(txt,btnTxt){
       setText('verUpdateText',txt);
@@ -4014,7 +4050,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
       var box2=$('verUpdate'), btn2=$('verDownload');
       if(box2){
         setText('verUpdateText','下载 App');
-        if(btn2) btn2.onclick=function(){ location.href=APK_URL; };
+        if(btn2) btn2.onclick=function(){ location.href=deviceApi()<=32?APK_OLD:APK_URL; };
         box2.classList.add('on');
       }
     }
