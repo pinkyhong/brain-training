@@ -573,6 +573,11 @@
           <span id="verUpdateText">有新版本</span>
           <button class="verbar-dl" id="verDownload">下载更新</button>
         </div>
+        <div class="verbar-update" id="verInstall">
+          <span>新版本已下载</span>
+          <button class="verbar-dl" id="verInstallGo">立即安装</button>
+          <button class="verbar-dl" id="verInstallNo">忽略</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1719,6 +1724,27 @@ function toast(msg){
   document.body.appendChild(d); setTimeout(function(){ d.style.opacity='0'; d.style.transition='opacity .4s'; },900);
   setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },1400);
 }
+
+/* ===== App 更新包安装提示：用户感受优先，游戏中绝不打扰 =====
+   壳后台下载完成后只置 window.BT_APK_READY；这里轮询，仅当用户回到
+   首页（hub 屏）时才在版本栏显示「立即安装 / 忽略」，点安装弹系统确认。 */
+var btApkShown=false;
+window.BTAppEvents={ ready:function(){ if(window.BT_APK_READY) btApkCheck(); } };
+function btApkCheck(){
+  var hub=document.getElementById('hub');
+  if(!hub||!hub.classList.contains('active')) return; /* 不在首页 → 继续等，不打扰 */
+  var box=document.getElementById('verInstall');
+  if(!box||btApkShown||!window.BT_APK_READY) return;
+  if(window.BTApp && BTApp.installApk){
+    document.getElementById('verInstallGo').onclick=function(){ BTApp.installApk(); };
+    document.getElementById('verInstallNo').onclick=function(){
+      box.classList.remove('on'); btApkShown=true; /* 本次忽略，不再打扰 */
+    };
+    box.classList.add('on');
+    btApkShown=true;
+  }
+}
+setInterval(btApkCheck,1500);
 
 /* ===== 选择状态 ===== */
 var practiceSize=3, pkSize=3;
@@ -3911,7 +3937,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.6';
+  var WEB_VER='1.2.7';
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var MIRRORS=[
     'https://brain-training-cn.pages.dev/version.json',
@@ -3950,7 +3976,16 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
     var btn=$('verDownload');
     var show=function(txt,btnTxt){
       setText('verUpdateText',txt);
-      if(btn){ btn.textContent=btnTxt; btn.onclick=function(){ location.href=apk; }; }
+      if(btn){
+        btn.textContent=btnTxt;
+        btn.onclick=function(){
+          /* App 内走桥后台下载（不打扰游戏）；浏览器/旧壳直接跳 apk 直链下载 */
+          if(window.BTApp && BTApp.downloadApk){
+            BTApp.downloadApk(apk);
+            toast('新版本开始后台下载，下载好回到首页会提示安装');
+          } else location.href=apk;
+        };
+      }
       box.classList.add('on');
     };
     if(latest && appVer && verNum(latest)>verNum(appVer)){
