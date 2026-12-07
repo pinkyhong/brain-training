@@ -41,7 +41,7 @@
     -webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);
     pointer-events:none;}
 
-  .screen{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:flex-start;
+  .screen{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:flex-start;
     overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;
     padding:calc(var(--sat) + 14px) calc(var(--sar) + 16px) calc(var(--sab) + 22px) calc(var(--sal) + 16px);}
   #play,#flplay,#mgplay,#sdplay,#linkplay,#memplay,#schplay,#triplay,#ngplay{overflow:hidden;-webkit-overflow-scrolling:auto;}
@@ -133,7 +133,7 @@
   .tut-btns button{flex:1;border:none;border-radius:14px;padding:13px;font-weight:900;font-family:inherit;font-size:15px;background:#F2EFF8;color:#5b4a86;cursor:pointer;}
   .tut-btns button.primary{background:linear-gradient(135deg,#9B5DE5,#FF6B9D);color:#fff;}
 
-  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(30,20,60,.45);padding:18px;}
+  .overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(30,20,60,.45);padding:18px;}
   .overlay.on{display:flex;}
   .win-card{background:#fff;border-radius:24px;padding:24px 20px;width:min(92vw,380px);box-shadow:0 24px 60px rgba(90,70,140,.3);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
   .win-card .we{font-size:52px;line-height:1;}
@@ -159,7 +159,7 @@
   .mcard:active{transform:scale(.97);}
   .mcard .mi{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.75,.25,1.05);will-change:transform;}
   .mcard.flipped .mi{transform:rotateY(180deg);}
-  .mface{position:absolute;inset:0;border-radius:16px;display:flex;align-items:center;justify-content:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 6px 14px rgba(90,70,140,.14);}
+  .mface{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:16px;display:flex;align-items:center;justify-content:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 6px 14px rgba(90,70,140,.14);}
   .mface.back{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%2C4%20C57.36%2C36.2%2063.8%2C42.64%2096%2C50%20C63.8%2C57.36%2057.36%2C63.8%2050%2C96%20C42.64%2C63.8%2036.2%2C57.36%204%2C50%20C36.2%2C42.64%2042.64%2C36.2%2050%2C4%20Z%22%20fill%3D%22%237B4CDB%22%20fill-opacity%3D%22.90%22%2F%3E%3C%2Fsvg%3E") center/44% no-repeat,radial-gradient(circle at 50% 118%,rgba(155,93,229,.16) 0 22%,transparent 23%),radial-gradient(circle at 50% 118%,rgba(255,201,60,.22) 0 38%,transparent 39%),radial-gradient(circle at 50% 118%,rgba(255,107,157,.16) 0 54%,transparent 55%),linear-gradient(180deg,#FFFCF4,#FFF0DC);box-shadow:inset 0 -5px rgba(0,0,0,.05),inset 0 4px rgba(255,255,255,.85),0 6px 14px rgba(90,70,140,.14);}
   .mface.front{transform:rotateY(180deg);background:#fff;box-shadow:inset 0 -5px rgba(0,0,0,.08),inset 0 4px rgba(255,255,255,.8),0 6px 14px rgba(90,70,140,.16);}
   .mface.front svg{width:70%;height:70%;filter:drop-shadow(0 2px 2.6px rgba(90,70,140,.20));}
@@ -1502,6 +1502,34 @@
 <script src="supabase.js"></script>
 <script>
 "use strict";
+/* ===== 老内核兼容：aspect-ratio 需要 Chromium 88+ =====
+   部分安卓机（如华为老系统 WebView，约 Chromium 84-86）不支持 aspect-ratio，
+   棋盘/卡片高度会塌成一行，连带布局错乱。检测到不支持时用 JS 把这些
+   正方形元素的高度钉成与宽度相等；MutationObserver 兜住动态生成的元素。
+   现代浏览器 CSS.supports 为 true，整段不激活、零影响。 */
+if(!(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1/1'))){
+  var SQ_SEL='.board,.tut-mini,.mcard,.mtut-mini .mc,.lcell,.ltut-mini .lc,.stile,.sch-mini .sc,.mg-board,.mg-mini,.ng-memo .mc,.ng-cell,.sd-board,.sd-mini .sdc';
+  var sqScheduled=false;
+  var sqFix=function(){
+    sqScheduled=false;
+    var els=document.querySelectorAll(SQ_SEL);
+    for(var i=0;i<els.length;i++){
+      var r=els[i].getBoundingClientRect();
+      var h=r.width+'px';
+      if(r.width>0&&els[i].style.height!==h) els[i].style.height=h; /* 高度没变就不写，避免 style 变更再触发 Observer 死循环 */
+    }
+  };
+  var sqSchedule=function(){
+    if(sqScheduled) return;
+    sqScheduled=true;
+    if(window.requestAnimationFrame) requestAnimationFrame(sqFix); else setTimeout(sqFix,16);
+  };
+  window.addEventListener('resize',sqSchedule);
+  window.addEventListener('orientationchange',sqSchedule);
+  new MutationObserver(sqSchedule).observe(document.documentElement,
+    {childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+  sqSchedule();
+}
 /* ===== 通用 ===== */
 const $ = function(s){ return document.querySelector(s); };
 const $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
