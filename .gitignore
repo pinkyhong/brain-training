@@ -31,3 +31,6 @@ softcopyright/
 
 # 立方体算法调试页（开发中间物）
 cube-demo.html
+
+# itch 素材中间产物（抓图原图），只保留合成后的成品
+docs/itch/raw/
