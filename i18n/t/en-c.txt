@@ -57,3 +57,17 @@
 568	3–5 cubes
 569	5–9 cubes
 570	18–23 cubes
+571	Faster than last time: 
+572	Slower than last time: 
+573	Above average: 
+574	Below average: 
+575	More than last time: 
+576	Fewer than last time: 
+577	Faster than average: 
+578	Slower than average: 
+579	My records
+580	No records yet — play a round
+581	My records →
+582	Paused
+583	Timer stopped. Take your time
+584	Resume

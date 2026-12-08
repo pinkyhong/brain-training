@@ -17,14 +17,25 @@
 | 定价 | Free（可开 "Name your own price" 收打赏，建议先 Free 攒量） |
 | 平台 | HTML5（勾选 Mobile friendly） |
 | 语言 | English / 简体中文 / 繁體中文 / 日本語（游戏内右上 ⚙ 可切） |
+| Average session | `A few minutes`（单款 30 秒 – 5 分钟；每日训练 3 项约 5 分钟） |
+| Languages | `English, Chinese (Simplified), Chinese (Traditional), Japanese` |
+| Inputs | `Keyboard, Mouse, Touchscreen`（键盘：方向键/数字键已覆盖迷宫、滑块、数独与判分题） |
+| AI Disclosure | `No generative AI was used` — 美术是 Twemoji/OpenMoji + 内联 SVG 程序绘制，无 AI 生成素材 |
+| Content | `No generative AI was used` |
+| Code license | `MIT`（仓库含 LICENSE） |
 
 > Title 必须与游戏内 `<h1>` 一致。以前商店写 `Brain Training Camp`、游戏里是 `Dopamine Brain Gym`，玩家会以为自己点错了。
+>
+> 「No generative AI」在当前 itch 环境是明确加分项，不填是浪费——已逐项核对素材来源，属实。
 
 ### Tagline（卡片副标题，一行）
 
 ```
-16 brain games in one page. Same daily puzzle for everyone. No install, no signup.
+16 brain tests in one page. No signup, no reloads. Send a code, race the same puzzle.
 ```
+
+> 这句先把自己放进 Human Benchmark 的坐标系（玩家立刻懂「测试」），再亮出同类做不到的：免登录发码对战、同题同盘、离线可玩。
+> 不要写成「scientific brain training」——那是 Peak/Lumosity 的战场，打不赢也没必要。
 
 ### 短描述（搜索结果与卡片摘要，≤200 字符）
 
