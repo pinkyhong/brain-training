@@ -16,3 +16,6 @@ tests/_*.js
 
 # wrangler OAuth 本地会话缓存
 .wrangler/
+
+# itch 打包中间产物（deploy_itch.sh 生成）
+dist_itch/
