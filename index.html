@@ -3323,7 +3323,7 @@ var IRON_RAIL=(function(){
         if(g&&typeof g.qIndex==='number'&&g.total>0) return {cur:Math.min(g.qIndex,g.total),total:g.total};
         return null;                                   /* 迷宫是整题，无小进度 */
       }
-      if(active('flplay')) return {cur:F.q,total:FL_LEVELS.length};
+      if(active('flplay')) return {cur:Math.min(F.q+1,FL_LEVELS.length),total:FL_LEVELS.length};
       if(active('memplay')) return {cur:M.matched,total:M.pairs};
       if(active('linkplay')) return {cur:L.total-L.remaining,total:L.total};
       if(active('schplay')) return {cur:Math.min(C.next-1,C.total),total:C.total};
