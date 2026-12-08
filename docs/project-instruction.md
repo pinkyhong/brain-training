@@ -29,6 +29,14 @@
 - 保留 `-webkit-text-size-adjust:100%`
 - 保留横屏矮屏（`max-height:540px`）的分栏 media query
 
+【布局基线，默认生效，不需要用户重复交代】
+居中、横竖屏适配、安全区三件事一律照 `.codebuddy/rules/layout.md` 执行，要点：
+- 新页面必须复用 `.screen`+`.wrap`+`.topbar`（自带 `--sat/--sab` 安全区 padding + 毛玻璃状态栏带），**禁止自造 fixed 铺满布局**
+- 尺寸一律 `min(vw,vh,px)` 三元夹取，且必须写成三段式（静态回退 + `--btfwN` + 原值）——老 WebView <79 不支持 `min()/clamp()`，裸写会让元素塌成内容宽
+- 新游戏必须同时补横屏 `max-height:540px` 与矮竖屏 `max-height:700px` 两块 media query（对局页不可滚动，超高即裁）
+- 提交前跑 `tests/centering_check.js`、`tests/newgames_safe.js`；动过 `min/clamp` 再跑 `tests/mathfn_fallback.js`
+- 验证安全区必须注入 `--sys-top:28px / --sys-bottom:24px` 模拟 APK 壳，否则等于没验
+
 【详细规则】见 `.codebuddy/rules/release.md`（四通道发版与 jsDelivr 假成功）、`redlines.md`（红线）、`testing.md`（测试要求）；人读文档见 `docs/协作指南.md`。
 
 ---

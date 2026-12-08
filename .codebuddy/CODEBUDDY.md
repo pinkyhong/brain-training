@@ -58,6 +58,12 @@ git push git@gitee.com:pinkyhong/sudoku-pwa.git master:brain-training   # 国内
 3. **对局页 `overflow:hidden`**，菜单页才允许滚动。新增全屏页面要加进禁滚名单。
 4. **输入框字号不得低于 16px**，否则 iOS 聚焦会放大整页。
 5. **`index.html` 太大，不要整份读进上下文**。用 `grep -n` 定位 + `sed -n 'a,bp'` 局部读。
+6. **布局三件事是默认基线，不需要用户重复交代**（居中 / 横竖屏 / 安全区）：
+   - 新页面一律 `.screen` + `.wrap` + `.topbar`（自带 `--sat/--sab` padding + 毛玻璃状态栏带），**禁止自造 fixed 铺满**
+   - 尺寸一律 `min(vw,vh,px)` 三元夹取，且必须写成**三段式**（静态回退 + `--btfwN` + 原值），老 WebView <79 不支持 `min()/clamp()`
+   - 新游戏必须同时补横屏 `max-height:540px` 和矮竖屏 `max-height:700px` 两块 media query
+   - 提交前跑 `tests/centering_check.js`、`tests/newgames_safe.js`、动过 `min/clamp` 再跑 `mathfn_fallback.js`
+   → **完整细则与自检清单见 `.codebuddy/rules/layout.md`，改动布局前必读**。
 
 ## 五、代码分区（多人协作的分工边界）
 
@@ -80,3 +86,5 @@ git push git@gitee.com:pinkyhong/sudoku-pwa.git master:brain-training   # 国内
 - Gitee 的 `gitee.com/.../raw/...` 被审核拦成 451，必须用裸域名 `raw.giteeusercontent.com`
 - `push` 到 `master` 会**直接上线生产**，没有缓冲
 - 测试仓里不能有 `.github/workflows`，否则 Pages 部署会打架
+- APK 里顶部被状态栏压住 / 底部按钮按不到 → 见 `rules/layout.md`（安全区变量链 + 布局铁律）
+- 横屏 / 360×640 矮屏内容被裁 → 见 `rules/layout.md` §4 §5
