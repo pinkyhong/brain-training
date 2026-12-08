@@ -181,9 +181,23 @@
 
   .overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(30,20,60,.45);padding:18px;}
   .overlay.on{display:flex;}
-  .win-card{background:#fff;border-radius:24px;padding:24px 20px;width:92vw;--btfw12-width:min(92vw,380px);width:min(92vw,380px);box-shadow:0 24px 60px rgba(90,70,140,.3);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
-  .win-card .we{font-size:52px;line-height:1;}
+  .win-card{background:#fff;border-radius:24px;padding:24px 20px;width:92vw;--btfw12-width:min(92vw,380px);width:min(92vw,380px);box-shadow:0 24px 60px rgba(90,70,140,.3);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;position:relative;}
+  /* 结算页大 emoji：弹入 + 光环扩散 + 四周撒花（撒花粒子由 winBurst() 动态生成） */
+  .win-card .we{font-size:56px;line-height:1;position:relative;z-index:1;
+    animation:wePop .66s cubic-bezier(.34,1.56,.64,1) both;}
   .win-card .we svg{width:52px;height:52px;display:block;margin:0 auto;}
+  .win-card .we::after{content:'';position:absolute;left:50%;top:50%;width:62px;height:62px;
+    margin:-31px 0 0 -31px;border-radius:50%;border:3px solid rgba(255,201,60,.95);
+    animation:weRing 1s ease-out .1s both;pointer-events:none;}
+  @keyframes wePop{0%{transform:scale(.15) rotate(-22deg);opacity:0}
+    58%{transform:scale(1.2) rotate(7deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+  @keyframes weRing{0%{transform:scale(.5);opacity:.95}100%{transform:scale(2.6);opacity:0}}
+  .win-burst{position:absolute;left:50%;top:36px;width:9px;height:9px;border-radius:2px;
+    pointer-events:none;z-index:0;will-change:transform,opacity;}
+  /* 题号胶囊：与对局页顶栏「题号 XXXX」同源（种子 36 进制） */
+  .win-card .qno{display:inline-block;padding:5px 13px;border-radius:999px;background:#F3EDFF;
+    color:#6E4FD0;font-weight:800;font-size:12px;}
+  .win-card .qno b{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.5px;margin-left:3px;}
   .sd-act .ic svg{width:17px;height:17px;vertical-align:-3px;}
   .icon-btn.save-mini svg{width:20px;height:20px;}
   #flPrompt svg{width:19px;height:19px;vertical-align:-3px;margin-right:4px;}
@@ -470,6 +484,14 @@
     box-shadow:0 6px 16px rgba(90,70,140,.10);transition:transform .15s;}
   .ach-entry:active{transform:scale(.99);}
   .ae-c{font-size:11.5px;background:#EFEAF9;border-radius:9px;padding:2px 9px;}
+  /* 「接受好友挑战」入口：暖橙调，和紫色的成就入口区分开 */
+  .ch-entry{color:#B45309;background:linear-gradient(135deg,#FFF8EF,#FFEEDD);}
+  .ch-entry .ae-c{background:#FFE3C7;color:#B45309;}
+  /* 手动粘贴挑战信息的输入框（字体 ≥16px，避免 iOS 聚焦时页面缩放） */
+  .ch-ta{width:100%;min-height:62px;border:1.5px solid #DDD3F5;border-radius:14px;padding:10px 12px;
+    font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#3A2E5C;background:#FAF8FF;
+    resize:none;box-sizing:border-box;line-height:1.45;text-align:left;}
+  .ch-ta:focus{outline:2px solid #C9BFF0;}
   .ach-banner{position:fixed;left:50%;top:calc(var(--sat) + 12px);transform:translate(-50%,-160%);
     z-index:80;display:flex;align-items:center;gap:9px;max-width:88vw;
     background:linear-gradient(135deg,#FFD86B,#FF9F1C);color:#5A3A00;
@@ -664,6 +686,10 @@
       <button class="ach-entry" id="achEntry" type="button" data-noi18n>
         <span id="achLabel">成就</span>
         <span class="ae-c" id="achCount">0 / 10</span>
+      </button>
+      <button class="ach-entry ch-entry" id="chEntry" type="button" data-noi18n>
+        <span>接受好友挑战</span>
+        <span class="ae-c">粘贴题号</span>
       </button>
       <div id="resumeBox" class="resume-box" style="display:none">
         <div class="resume-title">继续上一局 <span id="resumeDevice" class="resume-device"></span><button class="resume-clear" id="resumeClear" type="button">清除</button></div>
@@ -1721,6 +1747,8 @@
   <div id="olPickOverlay" class="overlay"><div class="win-card" id="olPickCard"></div></div>
   <div id="olInviteOverlay" class="overlay"><div class="win-card" id="olInviteCard"></div></div>
   <div id="olLive" class="ol-live" aria-live="polite"></div>
+  <!-- 好友挑战确认（剪贴板检测到题号时弹出） -->
+  <div id="chOv" class="overlay"><div class="win-card" id="chCard"></div></div>
 
 <script src="supabase.js"></script>
 <script>
@@ -1975,16 +2003,17 @@ function finish(){
   if(S.solved) return; S.solved=true; clearProgress('slide'); stopTimer();
   S.elapsed=Math.floor((Date.now()-S.startAt)/1000);
   var secs=S.elapsed;
+  BT_CODE.set('slide', S.n, S.seed, secs);
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
   if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(S.mode==='practice'){
-    showWin(GLYPH.party,'完成！','用时'+fmtTime(secs)+' · '+S.moves+' 步',
+    showWin('🎉','完成！','用时'+fmtTime(secs)+' · '+S.moves+' 步',
       [ {t:'再来一局',p:true,fn:function(){ startPlay(S.n,'practice',rndSeed()); }},
         {t:'返回',fn:function(){ hideWin(); show('practice'); }} ],
       {pb:PB.hit('slide','n'+S.n,{time:secs})});
   } else if(S.mode==='pkhost'){
     var code=pkEncode();
-    showWin(GLYPH.flag,'本局完成','用时'+fmtTime(secs)+' · '+S.moves+' 步',
+    showWin('🚩','本局完成','用时'+fmtTime(secs)+' · '+S.moves+' 步',
       [ {t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
         {t:'再来一局',fn:function(){ hideWin(); startPlay(S.n,'pkhost',rndSeed()); }},
         {t:'返回',fn:function(){ hideWin(); show('pk'); }} ], {code:code});
@@ -1992,7 +2021,7 @@ function finish(){
     var op=S.pk?S.pk.time:0, win = secs<op, tie = secs===op;
     var head = win?'你更快！':(tie?'打平！':'再接再厉');
     var line = '你 '+fmtTime(secs)+' · 对手 '+(S.pk?S.pk.name:'对手')+' '+fmtTime(op);
-    showWin(win?GLYPH.trophy:(tie?GLYPH.equal:GLYPH.spark), head, line,
+    showWin(win?'🏆':(tie?'🤝':'✨'), head, line,
       [ {t:'再挑战一次',p:true,fn:function(){ hideWin(); startPlay(S.n,'pkguest',S.seed,S.pk); }},
         {t:'返回',fn:function(){ hideWin(); show('pk'); }} ]);
   }
@@ -2609,6 +2638,192 @@ var ACH=(function(){
           count:function(){ var g=got(),n=0,k; for(k in g){ if(g[k]) n++; } return n; }};
 })();
 
+/* ===== 题号 / 好友挑战（离线 PK 的统一入口） =====
+   对局页顶栏一直有「题号 XXXX」（种子 36 进制），但结算卡片里没有，分享出去也没法一键开局。
+   这里把它做成能流通的东西：
+     1. 结算页显示题号胶囊（与顶栏同一个值，不另造概念）；
+     2. 「分享给好友」复制一段自然语言 + 一个自包含的分享码 #GAME-DIFF-SEED-TIME；
+     3. 对方粘贴后，剪贴板监听识别到分享码 → 弹窗问「是否进入挑战」→ 同种子同难度开局。
+   分享码末段 TIME 是分享者成绩，用于对方结算时比时间；没有成绩就只报完成、不比胜负。
+   全 16 款游戏共用一套码，不再各写各的 encode/decode。 */
+var BT_CODE=(function(){
+  var SHORT={slide:'SLID',memory:'MEMO',link:'LINK',schulte:'SCHU',flash:'FLSH',merge:'MRGE',sudoku:'SUDO',
+             math:'MATH',maze:'MAZE',pattern:'PATT',stroop:'STRP',cube:'CUBE',reverse:'REVR',memo:'FLIP',
+             view:'VIEW',balance:'BALA'};
+  var NAME={slide:'滑块归位',memory:'记忆配对',link:'图形连连看',schulte:'舒尔特方格',flash:'快闪记忆',
+            merge:'数字合成',sudoku:'数独',math:'速算冲刺',maze:'迷宫逃脱',pattern:'找规律',
+            stroop:'色词干扰',cube:'数立方体',reverse:'倒序复述',memo:'翻牌记忆',view:'视角转换',balance:'重量天平'};
+  var DIFFCN={easy:'简单',medium:'中等',hard:'困难'};
+  var BACK={}, k; for(k in SHORT) BACK[SHORT[k]]=k;
+  var cur=null;
+
+  function seed36(s){ return (s>>>0).toString(36).toUpperCase(); }
+  /* 难度统一压成一个字符：easy→E / medium→M / hard→H；数字规格（3、12、7、6x4）原样 */
+  function shortDiff(d){
+    if(typeof d==='number' || /^\d+$/.test(String(d))) return String(d);
+    var s=String(d).toLowerCase();
+    return s==='easy'?'E':(s==='medium'?'M':(s==='hard'?'H':String(d).toUpperCase()));
+  }
+  function fullDiff(d){ return {E:'easy',M:'medium',H:'hard'}[d] || String(d).toLowerCase(); }
+  function make(g,d,seed,time){
+    var sg=SHORT[g]||String(g).toUpperCase().slice(0,4);
+    return '#'+sg+'-'+String(d).toUpperCase()+'-'+seed36(seed)+(time>0?('-'+Math.round(time)):'');
+  }
+  /* 各游戏结算前调一次：把「刚打完的这一局」记下来，showWin / 分享按钮都读它 */
+  function set(g,d,seed,time){
+    cur={g:g,d:shortDiff(d),seed:seed>>>0,time:time>0?Math.round(time):0,code:make(g,shortDiff(d),seed,time)};
+  }
+  function get(){ return cur; }
+
+  var RE=/#([A-Z]{4})-([A-Z0-9]{1,6})-([0-9A-Z]{1,7})(?:-(\d{1,5}))?/;
+  function parse(text){
+    var m=RE.exec(String(text||'').toUpperCase());
+    if(!m) return null;
+    var g=BACK[m[1]]; if(!g) return null;
+    var seed=parseInt(m[3],36);
+    if(isNaN(seed)) return null;
+    return {g:g,d:m[2],seed:seed>>>0,time:m[4]?(+m[4]):0,code:m[0]};
+  }
+  function title(c){ return NAME[c.g]||c.g; }
+  function diffLabel(c){
+    var d=c.d;
+    if(d==='E'||d==='M'||d==='H') return DIFFCN[fullDiff(d)];
+    if(c.g==='link') return d.charAt(0)+'×'+d.charAt(1);
+    if(c.g==='maze') return d+'×'+d;
+    if(/^\d+$/.test(d)) return d+'×'+d;
+    return d;
+  }
+  /* 同种子同难度开局；pk 用分享者成绩，没有就 null（结算只报完成） */
+  function launch(c){
+    var pk = c.time>0 ? {time:c.time,name:'好友'} : null;
+    var d=c.d;
+    if(c.g==='slide') startPlay(+d,'pkguest',c.seed,pk);
+    else if(c.g==='memory') memStart(+d,'pkguest',c.seed,pk);
+    else if(c.g==='link') linkStart(+d.charAt(0),+d.charAt(1),'pkguest',c.seed,pk);
+    else if(c.g==='schulte') schStart(+d,'pkguest',c.seed,pk);
+    else if(c.g==='flash') flStart('pkguest',c.seed,pk);
+    else if(c.g==='merge') mgStart(fullDiff(d),'pkguest',c.seed,pk);
+    else if(c.g==='sudoku') sdStart(+d.charAt(0),fullDiff(d.charAt(1)),'pkguest',c.seed,pk);
+    else ngStart(c.g,/^\d+$/.test(d)?(+d):fullDiff(d),c.seed,'pkguest',pk);
+  }
+  return {set:set,get:get,make:make,parse:parse,launch:launch,title:title,diffLabel:diffLabel,
+          seed36:seed36,shortDiff:shortDiff,names:NAME};
+})();
+
+/* ===== 分享给好友 ===== */
+var BT_SHARE=(function(){
+  function text(c){
+    var head='我在「多巴胺脑力锻炼营」玩了「'+BT_CODE.title(c)+'」'+BT_CODE.diffLabel(c)+'，题号 '+c.code;
+    var tail=c.time>0?('，用时 '+c.time+' 秒'):'';
+    return head+tail+'。同一套题，来挑战我！';
+  }
+  function send(c){
+    if(!c) return;
+    if(window.BT_CHALLENGE && BT_CHALLENGE.markShared) BT_CHALLENGE.markShared(c.code);
+    var t=text(c);
+    /* 手机优先走系统分享面板；桌面/不支持时退回剪贴板 */
+    if(navigator.share){
+      try{
+        navigator.share({text:t}).catch(function(){ copyText(t); toast('分享文案已复制，发给好友即可'); });
+        return;
+      }catch(e){}
+    }
+    copyText(t); toast('分享文案已复制，发给好友即可');
+  }
+  return {text:text,send:send};
+})();
+
+/* ===== 好友挑战：剪贴板监听 + 确认弹窗 =====
+   浏览器对 clipboard.readText() 有权限门槛（需用户手势或已授权），所以做三层：
+     ① 页面重新获得焦点 / 从后台切回 → 静默读一次（已授权才成功，未授权静默失败不打扰）；
+     ② 全局 paste 事件 → 用户手动 Ctrl+V 时一定能读到；
+     ③ 首页「接受挑战」入口（clipTry）→ 借用户点击这个手势正式请求权限。
+   读到分享码且不是自己刚发出去的那个，才弹窗。 */
+var BT_CHALLENGE=(function(){
+  var seen='', sharedCode='', ov=null, card=null;
+  function markShared(code){ sharedCode=code||''; }
+  function el(){ if(!ov){ ov=$('#chOv'); card=$('#chCard'); } return ov; }
+  function hide(){ var o=el(); if(o) o.classList.remove('on'); }
+
+  function ask(c){
+    if(!el()) return;
+    var dl=BT_CODE.diffLabel(c);
+    var line=c.time>0?('好友用时 '+fmtTime(c.time)):'好友只发了题号';
+    card.innerHTML='<div class="we">🤝</div><h2>好友向你发起挑战</h2>'
+      +'<div class="ws">'+BT_CODE.title(c)+' · '+dl+'<br>'+line+'</div>'
+      +'<div class="qno">题号<b>'+BT_CODE.seed36(c.seed)+'</b></div>'
+      +'<div class="win-btns" id="chBtns"></div>';
+    var box=card.querySelector('#chBtns');
+    var b1=document.createElement('button');
+    b1.className='primary'; b1.textContent='开始挑战';
+    b1.addEventListener('click',function(){ hide(); try{ SFX.tap(); }catch(e){} BT_CODE.launch(c); });
+    var b2=document.createElement('button');
+    b2.textContent='以后再说';
+    b2.addEventListener('click',hide);
+    box.appendChild(b1); box.appendChild(b2);
+    ov.classList.add('on');
+    try{ SFX.ok(); }catch(e){}
+  }
+
+  function check(txt){
+    if(!txt) return;
+    var t=String(txt).trim();
+    if(!t || t===seen) return;
+    var c=BT_CODE.parse(t);
+    if(!c) return;
+    seen=t;
+    var mine=BT_CODE.get();
+    if(mine && mine.code===c.code) return;   /* 自己刚打完的那一局，不弹给自己 */
+    if(sharedCode && sharedCode===c.code) return;  /* 自己刚分享出去的码，切回页面不该弹 */
+    ask(c);
+  }
+  function tryRead(){
+    if(!navigator.clipboard || !navigator.clipboard.readText) return;
+    navigator.clipboard.readText().then(check).catch(function(){});
+  }
+  /* 手动粘贴：剪贴板读不到时的兜底（APK 的 WebView、iOS 未授权、用户主动粘贴都走这里） */
+  function manual(){
+    if(!el()) return;
+    card.innerHTML='<div class="we">📋</div><h2>粘贴好友的挑战</h2>'
+      +'<div class="ws">把好友发来的整段文字粘进来，识别到题号就直接开局</div>'
+      +'<textarea id="chTa" class="ch-ta" placeholder="例：#CUBE-H-2N9C-42" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>'
+      +'<div class="win-btns" id="chBtns"></div>';
+    var box=card.querySelector('#chBtns');
+    var b1=document.createElement('button');
+    b1.className='primary'; b1.textContent='开始挑战';
+    b1.addEventListener('click',function(){
+      var ta=card.querySelector('#chTa');
+      var c=BT_CODE.parse(ta?ta.value:'');
+      if(!c){ toast('没找到题号，把好友发的整段文字粘进来试试'); return; }
+      hide(); try{ SFX.tap(); }catch(e){} BT_CODE.launch(c);
+    });
+    var b2=document.createElement('button');
+    b2.textContent='取消';
+    b2.addEventListener('click',hide);
+    box.appendChild(b1); box.appendChild(b2);
+    ov.classList.add('on');
+    setTimeout(function(){ var ta=card.querySelector('#chTa'); if(ta && ta.focus) ta.focus(); },140);
+  }
+  /* 首页「接受好友挑战」：先借这次点击手势读剪贴板，读不到就退到手动粘贴 */
+  function entry(){
+    if(!navigator.clipboard || !navigator.clipboard.readText){ manual(); return; }
+    navigator.clipboard.readText().then(function(t){
+      var c=BT_CODE.parse(t);
+      if(c){ ask(c); } else { manual(); }
+    }).catch(function(){ manual(); });
+  }
+  window.addEventListener('focus',function(){ setTimeout(tryRead,160); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(tryRead,160); });
+  document.addEventListener('paste',function(e){
+    var tg=e.target;
+    if(tg && /^(INPUT|TEXTAREA)$/.test(tg.tagName)) return;  /* 输入框内交给原有粘贴流程 */
+    try{ var dt=e.clipboardData||window.clipboardData; if(dt) check(dt.getData('text')); }catch(err){}
+  });
+  var eb=$('#chEntry');
+  if(eb) eb.addEventListener('click',entry);
+  return {ask:ask,check:check,tryRead:tryRead,hide:hide,manual:manual,entry:entry,markShared:markShared};
+})();
+
 function showWin(emoji,title,sub,buttons,opt){
   opt=opt||{};
   SFX.win();
@@ -2616,6 +2831,9 @@ function showWin(emoji,title,sub,buttons,opt){
   try{ if(window.DAILY) dRec=DAILY.onWin(sub); }catch(e){}
   var card=$('#winCard');
   var html='<div class="we">'+emoji+'</div><h2>'+title+'</h2><div class="ws">'+sub+'</div>';
+  /* 题号：与对局页顶栏同一个值（种子 36 进制），打完也能看到、能念给朋友听 */
+  var cur=(window.BT_CODE&&BT_CODE.get())||null;
+  if(cur) html+='<div class="qno">题号<b>'+BT_CODE.seed36(cur.seed)+'</b></div>';
   if(dRec){
     var dl=DAILY.lbl();
     html+='<div class="daily-line">'+dl.line+(dRec.days>1?(' · '+dl.streak(dRec.days)):'')+'</div>';
@@ -2627,11 +2845,39 @@ function showWin(emoji,title,sub,buttons,opt){
   var box=$('#winBtns');
   var list=buttons.slice(0);
   if(dRec && window.SHARE) list.push({t:DAILY.lbl().tag, fn:function(){ SHARE.open(dRec); }});
+  if(cur && window.BT_SHARE) list.push({t:'分享给好友', fn:function(){ BT_SHARE.send(cur); }});
   list.forEach(function(b){
     var el=document.createElement('button'); el.textContent=b.t; if(b.p) el.className='primary';
     el.addEventListener('click', b.fn); box.appendChild(el);
   });
   $('#winOverlay').classList.add('on');
+  setTimeout(winBurst,70);
+}
+/* 结算页撒花：14 颗彩纸从 emoji 中心飞散。用 Web Animations（Chrome 36+），
+   不支持的浏览器直接跳过；prefers-reduced-motion 时也不放。 */
+function winBurst(){
+  var card=$('#winCard'); if(!card) return;
+  try{
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  }catch(e){}
+  var colors=['#FF6B9D','#FFC93C','#4ECDC4','#9B5DE5','#FF9F1C','#5B8DEF'];
+  var n=14, i;
+  for(i=0;i<n;i++){
+    var p=document.createElement('span');
+    p.className='win-burst';
+    p.style.background=colors[i%colors.length];
+    if(i%3===0) p.style.borderRadius='50%';
+    card.appendChild(p);
+    if(!p.animate) continue;
+    var ang=(Math.PI*2/n)*i + Math.random()*0.42;
+    var dist=72+Math.random()*48;
+    var dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist*0.86-20;
+    p.animate([
+      {transform:'translate(-50%,-50%) scale(1) rotate(0deg)', opacity:1},
+      {transform:'translate(calc(-50% + '+dx.toFixed(1)+'px),calc(-50% + '+dy.toFixed(1)+'px)) scale(.35) rotate('+((Math.random()*360)|0)+'deg)', opacity:0}
+    ],{duration:820+Math.random()*260, delay:i*14, easing:'cubic-bezier(.16,.7,.3,1)', fill:'forwards'});
+    (function(node){ setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); },1500); })(p);
+  }
 }
 function hideWin(){ $('#winOverlay').classList.remove('on'); }
 
@@ -2826,22 +3072,23 @@ function flipMem(i){
 function finishMem(){
   if(M.solved) return; M.solved=true; clearProgress('memory'); stopMemTimer(); M.elapsed=Math.floor((Date.now()-M.startAt)/1000);
   var secs=M.elapsed;
+  BT_CODE.set('memory', M.total, M.seed, secs);
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
   if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(M.mode==='practice'){
-    showWin(GLYPH.party,'全部配对完成！','用时'+fmtTime(secs)+' · '+M.moves+' 步',
+    showWin('🎉','全部配对完成！','用时'+fmtTime(secs)+' · '+M.moves+' 步',
       [{t:'再来一局',p:true,fn:function(){ hideWin(); memStart(M.total,'practice',rndSeed()); }},
        {t:'返回',fn:function(){ hideWin(); show('mempractice'); }}],
       {pb:PB.hit('memory','p'+M.pairs,{time:secs})});
   } else if(M.mode==='pkhost'){
     var code=memEncode();
-    showWin(GLYPH.flag,'本局完成','用时'+fmtTime(secs)+' · '+M.moves+' 步',
+    showWin('🚩','本局完成','用时'+fmtTime(secs)+' · '+M.moves+' 步',
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
        {t:'再来一局',fn:function(){ hideWin(); memStart(M.total,'pkhost',rndSeed()); }},
        {t:'返回',fn:function(){ hideWin(); show('mempk'); }}],{code:code});
   } else {
     var op=M.pk?M.pk.time:0, win=secs<op, tie=secs===op;
-    showWin(win?GLYPH.trophy:(tie?GLYPH.equal:GLYPH.spark), win?'你更快！':(tie?'打平！':'再接再厉'),
+    showWin(win?'🏆':(tie?'🤝':'✨'), win?'你更快！':(tie?'打平！':'再接再厉'),
       '你 '+fmtTime(secs)+' · 对手 '+(M.pk?M.pk.name:'对手')+' '+fmtTime(op),
       [{t:'再挑战一次',p:true,fn:function(){ hideWin(); memStart(M.total,'pkguest',M.seed,M.pk); }},
        {t:'返回',fn:function(){ hideWin(); show('mempk'); }}]);
@@ -3010,22 +3257,23 @@ function linkRemove(a,b){
 function finishLink(){
   if(L.solved) return; L.solved=true; clearProgress('link'); stopLinkTimer(); L.elapsed=Math.floor((Date.now()-L.startAt)/1000);
   var secs=L.elapsed;
+  BT_CODE.set('link', ''+L.cols+L.rows, L.seed, secs);
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
   if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(L.mode==='practice'){
-    showWin(GLYPH.party,'全部消除！','用时'+fmtTime(secs)+' · '+L.moves+' 步',
+    showWin('🎉','全部消除！','用时'+fmtTime(secs)+' · '+L.moves+' 步',
       [{t:'再来一局',p:true,fn:function(){ hideWin(); linkStart(L.cols,L.rows,'practice',rndSeed()); }},
        {t:'返回',fn:function(){ hideWin(); show('linkpractice'); }}],
       {pb:PB.hit('link',L.cols+'x'+L.rows,{time:secs})});
   } else if(L.mode==='pkhost'){
     var code=linkEncode();
-    showWin(GLYPH.flag,'本局完成','用时'+fmtTime(secs)+' · '+L.moves+' 步',
+    showWin('🚩','本局完成','用时'+fmtTime(secs)+' · '+L.moves+' 步',
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
        {t:'再来一局',fn:function(){ hideWin(); linkStart(L.cols,L.rows,'pkhost',rndSeed()); }},
        {t:'返回',fn:function(){ hideWin(); show('linkpk'); }}],{code:code});
   } else {
     var op=L.pk?L.pk.time:0, win=secs<op, tie=secs===op;
-    showWin(win?GLYPH.trophy:(tie?GLYPH.equal:GLYPH.spark), win?'你更快！':(tie?'打平！':'再接再厉'),
+    showWin(win?'🏆':(tie?'🤝':'✨'), win?'你更快！':(tie?'打平！':'再接再厉'),
       '你 '+fmtTime(secs)+' · 对手 '+(L.pk?L.pk.name:'对手')+' '+fmtTime(op),
       [{t:'再挑战一次',p:true,fn:function(){ hideWin(); linkStart(L.cols,L.rows,'pkguest',L.seed,L.pk); }},
        {t:'返回',fn:function(){ hideWin(); show('linkpk'); }}]);
@@ -3125,22 +3373,23 @@ function clickSch(i){
 function finishSch(){
   if(C.solved) return; C.solved=true; clearProgress('schulte'); stopSchTimer(); C.elapsed=Math.floor((Date.now()-C.startAt)/1000); C.finalTime=C.elapsed+C.errors;
   var secs=C.elapsed, errs=C.errors, adj=C.finalTime;
+  BT_CODE.set('schulte', C.n, C.seed, adj);
   if(window.IRON&&IRON.active){ ironEventDone(adj); return; }
   if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(adj); return; }
   if(C.mode==='practice'){
-    showWin(GLYPH.party,'全部点完！','用时'+fmtTime(secs)+' · 失误'+errs+' · 计入'+fmtTime(adj),
+    showWin('🎉','全部点完！','用时'+fmtTime(secs)+' · 失误'+errs+' · 计入'+fmtTime(adj),
       [{t:'再来一局',p:true,fn:function(){ hideWin(); schStart(C.n,'practice',rndSeed()); }},
        {t:'返回',fn:function(){ hideWin(); show('schpractice'); }}],
       {pb:PB.hit('schulte','n'+C.n,{time:adj})});
   } else if(C.mode==='pkhost'){
     var code=schEncode();
-    showWin(GLYPH.flag,'本局完成','用时'+fmtTime(secs)+' · 失误'+errs+' · 计入'+fmtTime(adj),
+    showWin('🚩','本局完成','用时'+fmtTime(secs)+' · 失误'+errs+' · 计入'+fmtTime(adj),
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
        {t:'再来一局',fn:function(){ hideWin(); schStart(C.n,'pkhost',rndSeed()); }},
        {t:'返回',fn:function(){ hideWin(); show('schpk'); }}],{code:code});
   } else {
     var op=C.pk?C.pk.time:0, win=adj<op, tie=adj===op;
-    showWin(win?GLYPH.trophy:(tie?GLYPH.equal:GLYPH.spark), win?'你更快！':(tie?'打平！':'再接再厉'),
+    showWin(win?'🏆':(tie?'🤝':'✨'), win?'你更快！':(tie?'打平！':'再接再厉'),
       '你 '+fmtTime(adj)+' · 对手 '+(C.pk?C.pk.name:'对手')+' '+fmtTime(op),
       [{t:'再挑战一次',p:true,fn:function(){ hideWin(); schStart(C.n,'pkguest',C.seed,C.pk); }},
        {t:'返回',fn:function(){ hideWin(); show('schpk'); }}]);
@@ -3248,20 +3497,21 @@ function flCheck(){
 function flFinish(){
   if(F.solved) return; F.solved=true; clearProgress('flash'); stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT);
   F.elapsed=Math.floor((Date.now()-F.startAt)/1000); var c=F.correct, secs=F.elapsed;
+  BT_CODE.set('flash', '1', F.seed, secs);
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
   if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(F.mode==='practice'){
-    showWin(GLYPH.party,'挑战完成！','正确 '+c+'/8 · 用时'+fmtTime(secs),
+    showWin('🎉','挑战完成！','正确 '+c+'/8 · 用时'+fmtTime(secs),
       [{t:'再来一局',p:true,fn:function(){ hideWin(); flStart('practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('fldetail'); }}],
       {pb:PB.hit('flash','8',{correct:c,time:secs,n:8})});
   } else if(F.mode==='pkhost'){
     var code=flEncode();
-    showWin(GLYPH.flag,'本局完成','正确 '+c+'/8 · 用时'+fmtTime(secs),
+    showWin('🚩','本局完成','正确 '+c+'/8 · 用时'+fmtTime(secs),
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},{t:'再来一局',fn:function(){ hideWin(); flStart('pkhost',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('flpk'); }}],{code:code});
   } else {
     var opc=F.pk?F.pk.correct:0, opt=F.pk?F.pk.time:0;
     var win=(c>opc)||(c===opc&&secs<opt), tie=(c===opc&&secs===opt);
-    showWin(win?GLYPH.trophy:(tie?GLYPH.equal:GLYPH.spark), win?'你更强！':(tie?'打平！':'再接再厉'),
+    showWin(win?'🏆':(tie?'🤝':'✨'), win?'你更强！':(tie?'打平！':'再接再厉'),
       '你 正确'+c+'/8 用时'+fmtTime(secs)+' · 对手 正确'+opc+'/8 用时'+fmtTime(opt),
       [{t:'再挑战一次',p:true,fn:function(){ hideWin(); flStart('pkguest',F.seed,F.pk); }},{t:'返回',fn:function(){ hideWin(); show('flpk'); }}]);
   }
@@ -3364,28 +3614,29 @@ function checkMg(){
 function finishMg(win){
   clearProgress('merge'); stopMgTimer(); D.elapsed=Math.floor((Date.now()-D.startAt)/1000);
   var secs=D.elapsed, sc=D.score, tg=D.target, dl=MG_DIFFS[D.diff].label;
+  BT_CODE.set('merge', D.diff, D.seed, secs);
   if(window.IRON&&IRON.active){ if(win) ironEventDone(secs); else ironEventFail(); return; }
   if(win&&window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(D.mode==='practice'){
-    if(win) showWin(GLYPH.party,'合成达成！','目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
+    if(win) showWin('🎉','合成达成！','目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
       [{t:'再来一局',p:true,fn:function(){ hideWin(); mgStart(D.diff,'practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpractice'); }}],
       {pb:PB.hit('merge',D.diff,{score:sc,time:secs})});
-    else showWin(GLYPH.spark,'本局结束','未到目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
+    else showWin('✨','本局结束','未到目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
       [{t:'再来一局',p:true,fn:function(){ hideWin(); mgStart(D.diff,'practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpractice'); }}],
       {pb:PB.hit('merge',D.diff,{score:sc,time:secs})});
   } else if(D.mode==='pkhost'){
     if(win){ var code=mgEncode();
-      showWin(GLYPH.flag,'达成目标！','目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
+      showWin('🚩','达成目标！','目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
         [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},{t:'再来一局',fn:function(){ hideWin(); mgStart(D.diff,'pkhost',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpk'); }}],{code:code});
-    } else showWin(GLYPH.spark,'未达成目标','未到'+tg+'，无法生成挑战码',
+    } else showWin('✨','未达成目标','未到'+tg+'，无法生成挑战码',
       [{t:'再来一局',p:true,fn:function(){ hideWin(); mgStart(D.diff,'pkhost',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpk'); }}]);
   } else {
     var op=D.pk?D.pk.time:0;
     if(win){ var w=secs<op, tie=secs===op;
-      showWin(w?GLYPH.trophy:(tie?GLYPH.equal:GLYPH.spark), w?'你更快！':(tie?'打平！':'对手更快'),
+      showWin(w?'🏆':(tie?'🤝':'✨'), w?'你更快！':(tie?'打平！':'对手更快'),
         '你 '+fmtTime(secs)+' · 对手 '+fmtTime(op),
         [{t:'再挑战一次',p:true,fn:function(){ hideWin(); mgStart(D.diff,'pkguest',D.seed,D.pk); }},{t:'返回',fn:function(){ hideWin(); show('mgpk'); }}]);
-    } else showWin(GLYPH.spark,'未达成目标','未到'+tg+'，本局失败',
+    } else showWin('✨','未达成目标','未到'+tg+'，本局失败',
       [{t:'再挑战一次',p:true,fn:function(){ hideWin(); mgStart(D.diff,'pkguest',D.seed,D.pk); }},{t:'返回',fn:function(){ hideWin(); show('mgpk'); }}]);
   }
 }
@@ -3710,22 +3961,23 @@ function sdCheckWin(){ for(var r=0;r<SD.n;r++)for(var c=0;c<SD.n;c++){ if(SD.gri
 function finishSd(){
   if(SD.solved) return; SD.solved=true; clearProgress('sudoku'); stopSdTimer(); SD.elapsed=Math.floor((Date.now()-SD.startAt)/1000);
   var secs=SD.elapsed,errs=SD.errors,lvl=SD_SIZES[SD.n].name+' '+SD_DIFF_CN[SD.diff];
+  BT_CODE.set('sudoku', ''+SD.n+BT_CODE.shortDiff(SD.diff), SD.seed, secs);
   if(window.IRON&&IRON.active){ ironEventDone(secs); return; }
   if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(SD.mode==='practice'){
-    showWin(GLYPH.party,'数独完成！','用时 '+fmtTime(secs)+' · 失误 '+errs+' · '+lvl,
+    showWin('🎉','数独完成！','用时 '+fmtTime(secs)+' · 失误 '+errs+' · '+lvl,
       [{t:'再来一局',p:true,fn:function(){ hideWin(); sdStart(SD.n,SD.diff,'practice',rndSeed()); }},
        {t:'返回',fn:function(){ hideWin(); show('sdpractice'); }}],
       {pb:PB.hit('sudoku',SD.n+'-'+SD.diff,{time:secs})});
   } else if(SD.mode==='pkhost'){
     var code=sdEncode();
-    showWin(GLYPH.flag,'本局完成','用时 '+fmtTime(secs)+' · '+lvl,
+    showWin('🚩','本局完成','用时 '+fmtTime(secs)+' · '+lvl,
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
        {t:'再来一局',fn:function(){ hideWin(); sdStart(SD.n,SD.diff,'pkhost',rndSeed()); }},
        {t:'返回',fn:function(){ hideWin(); show('sdpk'); }}],{code:code});
   } else {
     var op=SD.pk?SD.pk.time:0, win=secs<op, tie=secs===op;
-    showWin(win?GLYPH.trophy:(tie?GLYPH.equal:GLYPH.spark), win?'你更快！':(tie?'打平！':'再接再厉'),
+    showWin(win?'🏆':(tie?'🤝':'✨'), win?'你更快！':(tie?'打平！':'再接再厉'),
       '你 '+fmtTime(secs)+' · 对手 '+(SD.pk?SD.pk.name:'对手')+' '+fmtTime(op),
       [{t:'再挑战一次',p:true,fn:function(){ hideWin(); sdStart(SD.n,SD.diff,'pkguest',SD.seed,SD.pk); }},
        {t:'返回',fn:function(){ hideWin(); show('sdpk'); }}]);
@@ -3920,7 +4172,7 @@ function ironStartEvent(e){
 function ironEventFail(){
   IRON.retries=(IRON.retries||0)+1;
   hideWin();
-  showWin(GLYPH.retry,'本项未通过','铁人赛需完成每一项才能继续，不能跳过<br>已重试 '+IRON.retries+' 次',
+  showWin('🔄','本项未通过','铁人赛需完成每一项才能继续，不能跳过<br>已重试 '+IRON.retries+' 次',
     [{t:'重试本项',p:true,fn:function(){ hideWin(); ironStartEvent(IRON.events[IRON.idx]); }}]);
 }
 function ironEventDone(secs){
@@ -3928,7 +4180,7 @@ function ironEventDone(secs){
   try{ IRON_RAIL.paint(); }catch(e){}
   var no=(IRON.seeds[IRON.idx]||0).toString(36).toUpperCase();
   if(window.BT_RT&&IRON.online){ try{ BT_RT.reportSplit(IRON.idx,secs,IRON.seeds[IRON.idx]); }catch(e){} }
-  hideWin(); showWin(GLYPH.check,'第 '+k+' 项完成','题号 '+no+' · 用时 '+fmtTime(secs)+' · 累计 '+fmtTime(IRON.total),[]);
+  hideWin(); showWin('✅','第 '+k+' 项完成','题号 '+no+' · 用时 '+fmtTime(secs)+' · 累计 '+fmtTime(IRON.total),[]);
   setTimeout(function(){ hideWin(); IRON.idx++; if(IRON.idx>=IRON.events.length) ironFinish(); else ironStartEvent(IRON.events[IRON.idx]); },1100);
 }
 function ironFinish(){
@@ -3937,7 +4189,7 @@ function ironFinish(){
   var _onl=IRON.online; IRON.online=false; IRON.fixedSeeds=null;
   if(window.BT_RT&&_onl){ try{ BT_RT.reportResult(); }catch(e){} hideWin(); return; }
   var lines=IRON.events.map(function(e,i){ var no=(IRON.seeds[i]||0).toString(36).toUpperCase(); return (i+1)+'. '+e.name+(e.label?('（'+e.label+'）'):'')+' · 题号 '+no+' — '+fmtTime(IRON.times[i]||0); }).join('<br>');
-  showWin(GLYPH.flag,'全部完成！','累计用时 '+fmtTime(IRON.total)+'<br>'+lines,
+  showWin('🚩','全部完成！','累计用时 '+fmtTime(IRON.total)+'<br>'+lines,
     [{t:'再挑战',p:true,fn:function(){ hideWin(); ironBegin(); }},{t:'返回首页',fn:function(){ hideWin(); show('hub'); }}]);
 }
 /* ===== 铁人赛进度条：项目节点 + 当前项目的小题微进度 ===== */
@@ -4807,12 +5059,13 @@ function ngDecode(code){
 }
 function ngFinish(){
   if(NG.solved) return; NG.solved=true; ngStopTimer();
+  try{ var _nr=ngResult(); BT_CODE.set(NG.key, NG.diff, NG.seed, _nr.time); }catch(e){}
   if(window.IRON&&IRON.active){ var ir=ngResult(); ironEventDone(ir.time); return; }
   if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(ngResult()); return; }
   if(NG.mode==='practice') clearProgress(NG.key);
   if(NG.mode!=='practice'){ ngPkFinish(); return; }
   var res0=ngResult(), cfg0=NG_CFG[NG.key]||{};
-  showWin(GLYPH.party,'完成！',ngResultText(res0),
+  showWin('🎉','完成！',ngResultText(res0),
     [{t:'再来一局',p:true,fn:function(){ hideWin(); ngStart(NG.key,NG.diff,rndSeed()); }},
      {t:'返回',fn:function(){ hideWin(); show('ngdetail'); }}],
     {pb:PB.hit(NG.key,String(NG.diff),{correct:res0.correct,steps:res0.steps,time:res0.time,n:cfg0.total||0})});
@@ -4822,13 +5075,13 @@ function ngPkFinish(){
   var res=ngResult(), sub=ngResultText(res);
   if(NG.mode==='pkhost'){
     var code=ngEncode(res);
-    showWin(GLYPH.flag,'本局完成',sub,
+    showWin('🚩','本局完成',sub,
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
        {t:'再来一局',fn:function(){ hideWin(); ngStart(NG.key,NG.diff,rndSeed(),'pkhost'); }},
        {t:'返回',fn:function(){ hideWin(); show('ngpk'); }}],{code:code});
   } else {
     var op=NG.pk, c=ngCompare(res,op), win=c>0, tie=c===0;
-    showWin(win?GLYPH.trophy:(tie?GLYPH.equal:GLYPH.spark), win?'你赢了！':(tie?'打平！':'再接再厉'),
+    showWin(win?'🏆':(tie?'🤝':'✨'), win?'你赢了！':(tie?'打平！':'再接再厉'),
       '你 '+sub+' · 对手 '+(op.name||'对手')+' '+ngResultText(op),
       [{t:'再挑战一次',p:true,fn:function(){ hideWin(); ngStart(NG.key,NG.diff,NG.seed,'pkguest',op); }},
        {t:'返回',fn:function(){ hideWin(); show('ngpk'); }}]);
@@ -5732,7 +5985,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.13'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.14'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
