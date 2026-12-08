@@ -26,11 +26,19 @@ mkdir -p "$OUT_DIR/icons"
 echo "→ 拷贝网页与资源"
 cp "$SRC/index.html" "$OUT_DIR/index.html"
 cp "$SRC/supabase.js" "$OUT_DIR/supabase.js" 2>/dev/null || true
-cp "$SRC"/icons/*.svg "$OUT_DIR/icons/" 2>/dev/null || true
-# 只带页面实际引用到的 PNG（图标位图），别把 89 个文件全塞进去
-for f in icon-192 icon-512 logo-512 favicon; do
-  [ -f "$SRC/icons/$f.png" ] && cp "$SRC/icons/$f.png" "$OUT_DIR/icons/"
-done
+
+# 图标只带 index.html 里真正引用到的（27 个 SVG + 8 个 PNG 里有 66 个是给
+# PWA / 各尺寸 favicon / 历史方案留的，itch 包里全是死重）
+grep -o 'icons/[A-Za-z0-9._-]*\.\(svg\|png\)' "$SRC/index.html" | sort -u > /tmp/_itch_refs.txt
+MISS=0
+while read -r rel; do
+  if [ -f "$SRC/$rel" ]; then
+    cp "$SRC/$rel" "$OUT_DIR/$rel"
+  else
+    echo "  ⚠ 引用了但文件不存在：$rel"; MISS=$((MISS+1))
+  fi
+done < /tmp/_itch_refs.txt
+echo "   图标引用 $(wc -l < /tmp/_itch_refs.txt | tr -d ' ') 个，缺失 $MISS 个"
 
 echo "→ 写入 itch 单机模式标记"
 python3 - "$OUT_DIR/index.html" << 'PY'
@@ -45,16 +53,19 @@ if not m:
 if not m:
     print("✗ 找不到 ITCH 开关，index.html 结构变了？"); sys.exit(1)
 s = s[:m.start()] + "var ITCH=true; /* itch build: 单机模式，在线功能全部关闭 */" + s[m.end():]
+# itch 是 iframe 托管，PWA manifest 无意义且会 404 它的图标，直接摘掉
+s = re.sub(r"\s*<link[^>]*rel=\"manifest\"[^>]*>", "", s)
 open(p, 'w', encoding='utf-8').write(s)
-print("   ITCH=true 已写入")
+print("   ITCH=true 已写入，manifest 链接已移除")
 PY
 
 echo "→ 校验产物"
 grep -q "var ITCH=true" "$OUT_DIR/index.html" || { echo "✗ ITCH 未生效"; exit 1; }
 [ -f "$OUT_DIR/index.html" ] || { echo "✗ 缺 index.html"; exit 1; }
 SVG_N=$(ls "$OUT_DIR"/icons/*.svg 2>/dev/null | wc -l | tr -d ' ')
+PNG_N=$(ls "$OUT_DIR"/icons/*.png 2>/dev/null | wc -l | tr -d ' ')
 SIZE=$(du -sh "$OUT_DIR" | cut -f1)
-echo "   index.html $(wc -c < "$OUT_DIR/index.html" | tr -d ' ') 字节 · ${SVG_N} 个 SVG · 共 ${SIZE}"
+echo "   index.html $(wc -c < "$OUT_DIR/index.html" | tr -d ' ') 字节 · ${SVG_N} SVG + ${PNG_N} PNG · 共 ${SIZE}"
 
 echo "→ 打包 ZIP（根目录即 index.html）"
 rm -f "$ZIP_OUT"
