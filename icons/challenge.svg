@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><filter id="fA0" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#4D2E72" flood-opacity=".20"/></filter></defs>
+<g filter="url(#fA0)">
+<g transform="rotate(-45 50 50)" ><polygon points="50,15 57,34 57,84 43,84 43,34" fill="#FF6B9D"/></g><g transform="rotate(45 50 50)"><polygon points="50,15 57,34 57,84 43,84 43,34" fill="#9B5DE5"/></g>
+</g>
+</svg>

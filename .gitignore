@@ -5,6 +5,7 @@ icon-options/
 # 图标生成器目录下只提交 .py，预览页与测试 SVG 不入库
 icon-styles/*.html
 icon-styles/t*.svg
+icon-styles/challenge-options/
 
 # tests
 node_modules/

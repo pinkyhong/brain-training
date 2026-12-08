@@ -485,8 +485,10 @@
   .ach-entry:active{transform:scale(.99);}
   .ae-c{font-size:11.5px;background:#EFEAF9;border-radius:9px;padding:2px 9px;}
   /* 「接受好友挑战」入口：暖橙调，和紫色的成就入口区分开 */
-  .ch-entry{color:#B45309;background:linear-gradient(135deg,#FFF8EF,#FFEEDD);}
-  .ch-entry .ae-c{background:#FFE3C7;color:#B45309;}
+  .ch-entry{color:#B45309;background:linear-gradient(135deg,#FFF8EF,#FFEEDD);
+    justify-content:flex-start;gap:9px;}
+  .ch-entry .ae-c{background:#FFE3C7;color:#B45309;margin-left:auto;}
+  .ch-entry .che-ico{width:28px;height:28px;flex:0 0 auto;display:block;}
   /* 手动粘贴挑战信息的输入框（字体 ≥16px，避免 iOS 聚焦时页面缩放） */
   .ch-ta{width:100%;min-height:62px;border:1.5px solid #DDD3F5;border-radius:14px;padding:10px 12px;
     font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#3A2E5C;background:#FAF8FF;
@@ -688,6 +690,7 @@
         <span class="ae-c" id="achCount">0 / 10</span>
       </button>
       <button class="ach-entry ch-entry" id="chEntry" type="button" data-noi18n>
+        <img class="che-ico" src="icons/challenge.svg" alt="" width="28" height="28">
         <span>接受好友挑战</span>
         <span class="ae-c">粘贴题号</span>
       </button>
@@ -5985,7 +5988,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.14'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.15'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
