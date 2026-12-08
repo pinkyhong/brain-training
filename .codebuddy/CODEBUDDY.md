@@ -64,6 +64,11 @@ git push git@gitee.com:pinkyhong/sudoku-pwa.git master:brain-training   # 国内
    - 新游戏必须同时补横屏 `max-height:540px` 和矮竖屏 `max-height:700px` 两块 media query
    - 提交前跑 `tests/centering_check.js`、`tests/newgames_safe.js`、动过 `min/clamp` 再跑 `mathfn_fallback.js`
    → **完整细则与自检清单见 `.codebuddy/rules/layout.md`，改动布局前必读**。
+7. **图标必须先出 ≥4 组候选给用户挑，选定后才接入**：新图标要与现有 UI 同族（外壳 rx28 + 2.5px 描边 +
+   左上淡黄点 `cx24 cy22 r15` + `feDropShadow #4D2E72 .20`，主体两色只取品牌色板），
+   对比页落 `icon-styles/pick.html`，**必须同时展示 126px / 46px / 32px** 三个尺寸（小尺寸糊的淘汰），
+   用户明确选定后才写 `icons/` 与页面常量。内联 SVG 落地时禁 `<filter id>`，改 CSS `drop-shadow`。
+   → **完整流程见 `.codebuddy/rules/icons.md`**。
 
 ## 五、代码分区（多人协作的分工边界）
 

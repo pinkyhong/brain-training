@@ -37,6 +37,13 @@
 - 提交前跑 `tests/centering_check.js`、`tests/newgames_safe.js`；动过 `min/clamp` 再跑 `tests/mathfn_fallback.js`
 - 验证安全区必须注入 `--sys-top:28px / --sys-bottom:24px` 模拟 APK 壳，否则等于没验
 
+【图标，默认生效，不需要用户重复交代】
+- 新图标必须与现有 UI **同族**：外壳 `rx=28` + 2.5px 同色描边 + 左上淡黄点 `cx=24 cy=22 r=15` + `feDropShadow #4D2E72 .20`；主体两色只取品牌色板（紫/粉/青/黄各一暗一亮）
+- **一次至少出 4 组候选（A/B/C/D，每组差异一句话说清）给用户挑选，明确选定后才推进接入**，不许只出一版就直接替换
+- 对比页放 `icon-styles/pick.html`，必须同时展示 **126px / 46px / 32px** 三个尺寸，小尺寸糊的方案直接淘汰
+- 内联 SVG 落地时禁写 `<filter id>` / `url(#id)`（卓易通 WebView 白屏），改 CSS `drop-shadow`
+- 详见 `.codebuddy/rules/icons.md`
+
 【详细规则】见 `.codebuddy/rules/release.md`（四通道发版与 jsDelivr 假成功）、`redlines.md`（红线）、`testing.md`（测试要求）；人读文档见 `docs/协作指南.md`。
 
 ---
