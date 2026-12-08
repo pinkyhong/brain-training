@@ -505,6 +505,8 @@
   /* itch.io 单机模式：在线人数/接受PK/在线入口全隐藏，避免 iframe 里露出假数据 */
   html.itch .hub-net,html.itch .hub-stats,html.itch [data-online],
   html.itch #ngOnlineBtn,html.itch #ironOnline{display:none!important;}
+  /* 卡片角标写着「可练习 / PK / 在线」，itch 包里没有在线，整行隐藏免得骗人 */
+  html.itch .p-badge{display:none!important;}
   /* itch 包没有 APK 壳：App 版本行与更新/安装按钮一并隐藏 */
   html.itch #verBar .verbar-row:nth-child(2),html.itch #verUpdate,html.itch #verInstall{display:none!important;}
   .resume-box{background:linear-gradient(135deg,#E7F7EE,#EAF4FF);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 24px rgba(90,70,140,.10);}
