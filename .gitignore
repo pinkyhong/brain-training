@@ -20,8 +20,5 @@ tests/_*.js
 # itch 打包中间产物（deploy_itch.sh 生成）
 dist_itch/
 
-# 软著申请材料：只保留生成脚本，PDF/截图/中间 HTML 不入库（体积大且会随 Pages 发布）
-softcopyright/*.pdf
-softcopyright/*.html
-softcopyright/shots/
-softcopyright/申请表填写草稿.md
+# 软著申请材料：与游戏无关，整目录不入库、不上测试站（本地保留即可）
+softcopyright/
