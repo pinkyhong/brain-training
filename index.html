@@ -5226,7 +5226,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), vEl=document.getElementById('verWeb'), ver=(vEl&&vEl.textContent&&vEl.textContent!=='—')?vEl.textContent:'1.2.13';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.13';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -5731,7 +5731,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.13';
+  var WEB_VER='1.2.13'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
