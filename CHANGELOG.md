@@ -65,6 +65,13 @@
 ### 版本
 - `WEB_VER` → `1.2.12`。
 
+### 单机包瘦身 + 商店页文案
+- **`supabase.js`（222KB）不再进 itch 包**：`ITCH=true` 时 `BT_RT.init()` 第一行就 `return`，主页统计与版本清单两段也都提前 `return`，SDK 永远不会被用到；`configured()` 本来也判 `window.supabase` 存在。`deploy_itch.sh` 同时从 HTML 里摘掉它的 `<script>` 标签。
+  产物 808K → **588K**，ZIP 220K → **164K**。
+- 新增 `html.itch .p-badge{display:none}`：16 张卡片角标原本写着「可练习 / PK / 在线」，itch 包里没有在线，露出来就是骗人。
+- 新增 `tests/itch_build.js` 专项检查：16 卡片齐全、在线人数/统计/在线按钮/更新提示全不可见、无 `manifest` 链接、`window.supabase` 未加载、零外部请求、能从详情页进对局。对 `dist_itch/` 产物跑，`BASE_URL` 指过去即可。
+- `docs/itch-store.md`：Title / Tagline / 短描述 / 10 个标签 / 可直接粘贴的 HTML 描述 / 素材清单 / 上架 checklist。描述末尾保留一句「这是离线构建，完整网页版另有实时对战」——不写清楚，玩家发现没有对战会直接差评。
+
 ## 未发布 · 产品化批次 2（仅测试站验证）
 
 ### 判定反馈闭环：答完题立刻知道对错
