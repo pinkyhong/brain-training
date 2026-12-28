@@ -31,7 +31,7 @@
 ### Tagline（卡片副标题，一行）
 
 ```
-16 brain tests in one page. No signup, no reloads. Send a code, race the same puzzle.
+18 brain tests in one page. No signup, no reloads. Send a code, race the same puzzle.
 ```
 
 > 这句先把自己放进 Human Benchmark 的坐标系（玩家立刻懂「测试」），再亮出同类做不到的：免登录发码对战、同题同盘、离线可玩。
@@ -40,7 +40,7 @@
 ### 短描述（搜索结果与卡片摘要，≤200 字符）
 
 ```
-16 brain games in a single page — memory, math, logic, spatial. Quick rounds, a daily puzzle, challenge codes to race friends offline, and an 8-game Iron Run for a longer session. Free, no signup, built for phones.
+18 brain games in a single page — memory, math, logic, spatial, plus a tile match-3. Quick rounds, a daily puzzle, challenge codes to race friends offline, and an 8-game Iron Run for a longer session. Free, no signup, built for phones.
 ```
 
 ### 标签（最多 10 个，itch 用小写连字符）
@@ -54,7 +54,7 @@ brain-training, puzzle, memory, math, daily-challenge, mobile, casual, time-atta
 ## 2. 英文描述（粘贴到 itch Description，支持 HTML）
 
 ```html
-<p><strong>16 small games that fit in one page.</strong> Think of Human Benchmark, except there are 16 tests instead of one, they never reload the page, and there is a puzzle waiting for you every day. No install, no account, no loading screen between rounds — pick a game and start in two taps.</p>
+<p><strong>18 small games that fit in one page.</strong> Think of Human Benchmark, except there are 18 tests instead of one, they never reload the page, and there is a puzzle waiting for you every day. No install, no account, no loading screen between rounds — pick a game and start in two taps.</p>
 
 <p>Some test memory. Some test mental arithmetic. Some test whether you can hold a 3D shape in your head. <strong>Most rounds are short</strong> — around 30 seconds to a few minutes, short enough for a bus ride — though the big ones (9x9 sudoku, merging to 1024, a 4x4 sliding puzzle) can run 10–15 minutes. There is also an <strong>8-game Iron Run</strong> at the bottom of the page for when you have half an hour to spare.</p>
 
