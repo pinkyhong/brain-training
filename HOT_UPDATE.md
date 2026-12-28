@@ -1,12 +1,33 @@
-# 在线热更新说明（APK 1.2.1 起；1.1.4 为旧壳）
+# 在线热更新说明（当前 APK 1.2.10；1.1.4 起为 WebView 壳）
 
 ## 结论
 
-从 **1.1.4** 开始 APK 是 WebView 壳；**1.1.6** 起主通道改为 GitHub Pages，解决 jsDelivr `@master` 分支缓存导致新网页不生效的问题；**1.1.8** 修了三处通道隐患（见下）；**1.2.0** 换整套图标并把内置页面升到四语言；**1.2.1** 让桌面应用名也跟着系统语言走。
+从 **1.1.4** 开始 APK 是 WebView 壳；**1.1.6** 起主通道改为 GitHub Pages，解决 jsDelivr `@master` 分支缓存导致新网页不生效的问题；**1.1.8** 修了三处通道隐患（见下）；**1.2.0** 换整套图标并把内置页面升到四语言；**1.2.1** 让桌面应用名也跟着系统语言走；**1.2.9** 起双版本包（标准版 targetSdk 34 / 兼容版 targetSdk 28，按设备 API 自动选包）；**1.2.10** 加原生 `saveImage` 相册直存桥。
 
 - 启动时优先加载线上网页；
 - 以后改网页只要推 GitHub（并同步 Gitee 备用分支），朋友**重开 App 就是新版**，不需要再发 APK；
 - 只有改原生壳（`MainActivity.java`、权限、图标、应用名、包名、远程地址）才需要重新打 APK。
+
+### 1.2.10 原生存图桥（2026-12-14）
+
+- 新增 `@JavascriptInterface` `BTApp.saveImage(dataUrl, name)`：壳把 PNG dataURL 解码后经 MediaStore 写相册——Android 10+ 用 `RELATIVE_PATH` = `Pictures/BrainTraining`（`IS_PENDING` 两段式），API 28 及以下直接 insert；成功 toast「已保存到相册」，失败返回 false，网页回退「长按图片保存」浮层。
+- 双包：标准版 targetSdk 34 / 兼容版 targetSdk 28，同 `versionName 1.2.10` / `versionCode 22`；`version.json` 的 `apk` / `apkOld` / `oldMaxApi` 与 Cloudflare 中转的两个 APK 同步更新。
+- 内置兜底页为 v1.2.45；首次联网后热更到线上网页（当前 v1.2.53）。
+
+### 1.2.9 双版本包与设备 API（2026-12-07）
+
+- 同一版本号出两个安装包：标准版（targetSdk 34，鸿蒙卓易通等新运行时）与兼容版（targetSdk 28，老安卓最大兼容）。
+- 壳注入 `window.BT_ANDROID_API`，网页按 API ≤ 32 选兼容版、其余选标准版；浏览器打开时按 UA 推断。
+- `version.json` 新增 `apkOld` / `oldMaxApi`，Cloudflare 中转同时放两份安装包（`brain-training.apk` / `brain-training-legacy.apk`）。
+
+### 1.2.2 – 1.2.8 壳演进（2026-12-06 ~ 12-07）
+
+- **1.2.2**：安全区避让（壳注入 `--sys-top` / `--sys-bottom`）、关闭 Android 10+ 透明导航栏对比度蒙层。
+- **1.2.3**：状态栏毛玻璃；首页版本栏 + 在线更新提示（壳注入 `BT_APP_VERSION`）；APK 在线更新改走 Cloudflare Pages 中转。
+- **1.2.4 / 1.2.5**：新增「数立方体」；版本号跟随网页同步递增。
+- **1.2.6**：兼容老 WebView（Chromium 84-86），去 `inset` / `aspect-ratio`。
+- **1.2.7**：App 内后台下载（`DownloadManager` + `BTApp` 桥），下载完回首页再问安装；外部链接转系统浏览器。
+- **1.2.8**：修卓易通等新运行时启动闪退（注册广播补 `RECEIVER_EXPORTED` + 下载状态轮询兜底）。
 
 ### 1.2.1 应用名多语言（2026-12-06）
 
@@ -115,43 +136,35 @@ git push git@gitee.com:pinkyhong/sudoku-pwa.git master:brain-training
 
 ## Cloudflare Pages 怎么更新
 
-项目 `brain-training-cn`（域名 `brain-training-cn.pages.dev`）本机**没有凭据**，两条路：
-
-**A. 手动上传（不需要 Token，最省事）**
+项目 `brain-training-cn`（域名 `brain-training-cn.pages.dev`）。本机已配 wrangler OAuth（`npx -y wrangler@4 login` 一次即可），直接：
 
 ```bash
-./deploy_cf.sh        # 只生成 ../brain-training-cf-upload.zip，index.html 在 zip 根目录
+./deploy_cf.sh        # 自动上传并轮询线上 md5，直到与本地一致才返回 0
 ```
 
-然后 Dashboard → Workers & Pages → `brain-training-cn` → Create deployment → Upload assets → 拖入 zip → Deploy。
-
-**B. 脚本自动（配一次 Token，以后一条命令）**
-
-1. Dashboard → 右上角头像 → My Profile → API Tokens → Create Token，
-   用 "Edit Cloudflare Workers" 模板最省事；自定义则需要 `Account → Cloudflare Pages → Edit`；
-2. 之后：
+没有凭据（OAuth 与 `CLOUDFLARE_API_TOKEN` 都没有）时，脚本会退化为生成 `../brain-training-cf-upload.zip`：
 
 ```bash
-CLOUDFLARE_API_TOKEN=xxxxx ./deploy_cf.sh
+./deploy_cf.sh        # → 只生成 zip，index.html 在 zip 根目录
 ```
 
-脚本会自动查 account id、调 wrangler 上传，最后打印 md5 供核对（`md5 -q index.html` 对比）。
-
-> **先看一眼有没有 Git 集成**：Dashboard → 项目 → Settings → Build。如果当初绑了 GitHub 仓库，
-> 直接点 "Retry deployment" 拉最新 commit 就行，上面两条都不需要。
-> 限制：免费版单次上传 25MB / 20000 文件；本站 49 文件 1.3MB（zip 860KB），远低于上限。
+然后 Dashboard → Workers & Pages → `brain-training-cn` → Create deployment → Upload assets → 拖入 zip → Deploy（免费版单次上传 25MB / 20000 文件，本站远低于上限）。
+部署包内容：`index.html`、图标、`supabase.js`、`sw.js`、manifest、`_headers` 等运行时文件，外加 `android-apk-build/cf_update/` 里的 `version.json` 与两个 APK（`brain-training.apk` / `brain-training-legacy.apk`）。
+凭据优先级与排障见 `docs/开发经验.md` 第 4 节「Cloudflare 部署凭据」。
 
 ## 打包命令
 
 ```bash
 cd <项目目录>/android-apk-build
 ./build_bt.sh
-# 输出：dist_bt/多巴胺脑力锻炼营.apk
+# 输出：dist_bt/多巴胺脑力锻炼营.apk（标准版）+ dist_bt/多巴胺脑力锻炼营-兼容版.apk（兼容版）
+# 同时复制到 ~/Downloads/（含 -v1.2.10 归档名）与 ../android-apk-build/cf_update/（brain-training.apk / brain-training-legacy.apk / version.json）
 ```
 
 当前交付：
 
-- `多巴胺脑力锻炼营.apk`（**1.2.1**，versionCode 13，主通道 GitHub Pages，Gitee 裸域名 / jsDelivr `@master` / Cloudflare Pages 备用，已锁 `setTextZoom(100)`）
+- `多巴胺脑力锻炼营.apk`（**1.2.10**，versionCode 22，标准版 targetSdk 34，线上分发名 `brain-training.apk`；主通道 GitHub Pages，Gitee 裸域名 / jsDelivr `@master` / Cloudflare Pages 备用，已锁 `setTextZoom(100)`）
+- `多巴胺脑力锻炼营-兼容版.apk`（**1.2.10**，versionCode 22，兼容版 targetSdk 28，线上分发名 `brain-training-legacy.apk`；两个包同包名同版本号，一台设备只装其一）
 - 以下为历史版本，仅作回滚参考（1.1.6 及以前的备用通道有缺陷，不要用）：
 - `多巴胺脑力锻炼营-1.1.8.apk`（同名版本副本）
 - `多巴胺脑力锻炼营-1.1.6.apk` / `多巴胺脑力锻炼营-1.1.5.apk`（旧版，备用通道有缺陷）
@@ -173,7 +186,7 @@ adb logcat -s BrainTraining:I
 
 ```text
 html source=pages
-intercept ok, html bytes=262190
+intercept ok, html bytes=829859
 dom {"t":"多巴胺脑力锻炼营","bt":"object","sup":"object","ico":192,"keys":4,...}
 ```
 

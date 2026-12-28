@@ -6,7 +6,7 @@
 
 | 你改了 | 最少要跑 | 为什么 |
 |---|---|---|
-| `index.html` 任意位置 | `npm run smoke` | 单文件，任何语法错误都会让**全部 11 个游戏**白屏 |
+| `index.html` 任意位置 | `npm run smoke` | 单文件，任何语法错误都会让**全部 18 个游戏**白屏 |
 | 某个游戏的逻辑 | `npm run smoke` | 冒烟会逐个进游戏、点一下、抓 console 错误 |
 | `IRON` / 铁人流程 / 任何 `ironStrict()` 相关 | `npm run iron` | 验证「答错不推进、必须重答本题」 |
 | `OL` / 在线 PK / 结算 / 广播 | `npm run pk` | 双人真联机，验证名次与静默推送 |
